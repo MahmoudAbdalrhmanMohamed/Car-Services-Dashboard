@@ -12,9 +12,11 @@
           <!--begin::Content wrapper-->
           <div class="d-flex flex-column flex-column-fluid">
             <KTToolbar />
-            <div id="kt_app_content" class="app-content flex-column-fluid">
-              <KTContent></KTContent>
-            </div>
+            <transition name="fade">
+              <div id="kt_app_content" class="app-content flex-column-fluid">
+                <KTContent></KTContent>
+              </div>
+            </transition>
           </div>
           <!--end::Content wrapper-->
           <KTFooter />
@@ -91,3 +93,19 @@ export default defineComponent({
   },
 });
 </script>
+<style scoped>
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(100px);
+  opacity: 0;
+}
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(0);
+  opacity: 1;
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: 0.3s;
+}
+</style>

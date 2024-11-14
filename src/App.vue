@@ -1,5 +1,9 @@
 <template>
-  <RouterView />
+  <router-view v-slot="{ Component }">
+    <transition name="fade">
+      <component :is="Component" />
+    </transition>
+  </router-view>
 </template>
 
 <script lang="ts">
@@ -66,5 +70,19 @@ export default defineComponent({
 
 #app {
   display: contents;
+}
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(100px);
+  opacity: 0;
+}
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(0);
+  opacity: 1;
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: 0.3s;
 }
 </style>
