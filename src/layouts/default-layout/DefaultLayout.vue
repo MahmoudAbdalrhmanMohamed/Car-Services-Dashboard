@@ -12,11 +12,11 @@
           <!--begin::Content wrapper-->
           <div class="d-flex flex-column flex-column-fluid">
             <KTToolbar />
-            <transition name="fade">
+            
               <div id="kt_app_content" class="app-content flex-column-fluid">
                 <KTContent></KTContent>
               </div>
-            </transition>
+            
           </div>
           <!--end::Content wrapper-->
           <KTFooter />
