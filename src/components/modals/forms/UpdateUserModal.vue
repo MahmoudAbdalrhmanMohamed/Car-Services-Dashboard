@@ -80,6 +80,28 @@
                   />
                 </el-form-item>
               </div>
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2">points</label>
+                <el-form-item prop="points">
+                  <el-input
+                    v-model="formData.points"
+                    type="number"
+                    placeholder="points"
+                  />
+                </el-form-item>
+              </div>
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2"
+                  >Points Transaction</label
+                >
+                <el-form-item prop="points">
+                  <el-input
+                    v-model="formData.pointsTransaction"
+                    type="number"
+                    placeholder="points Transaction"
+                  />
+                </el-form-item>
+              </div>
 
               <!-- Car Model -->
               <div class="fv-row mb-7">
@@ -182,6 +204,8 @@ const formData = ref({
   phoneNum: "",
   carModel: "",
   carYear: "",
+  points: "",
+  pointsTransaction: "",
   verified: false,
   files: [],
 });
@@ -216,6 +240,10 @@ const rules = ref({
   ],
   carModel: [
     { required: true, message: "Car model is required", trigger: "blur" },
+  ],
+  points: [{ required: true, message: "points is required", trigger: "blur" }],
+  pointsTransaction: [
+    { required: true, message: "points is required", trigger: "blur" },
   ],
   files: [
     {
@@ -260,6 +288,8 @@ watch(
         phoneNum: newUser.phone || "",
         carModel: newUser.carModel || "",
         carYear: newUser.carYear || "",
+        points: newUser.points || "",
+        pointsTransaction: newUser.pointsTransaction || "",
         verified: newUser.verified || false,
         files: newUser.photo ? [{ url: newUser.photo }] : [],
       };

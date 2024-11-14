@@ -30,7 +30,7 @@
             data-bs-target="#kt_customers_export_modal"
           >
             <KTIcon icon-name="exit-up" icon-class="fs-2" />
-            Export
+            {{ $t("export") }}
           </button>
           <button
             type="button"
@@ -50,14 +50,14 @@
         >
           <div class="fw-bold me-5">
             <span class="me-2">{{ selectedIds.length }}</span
-            >Selected
+            >{{ $t("selected") }}
           </div>
           <button
             type="button"
             class="btn btn-danger"
             @click="deleteFewCustomers"
           >
-            Delete Selected
+            {{ $t("deleteSelected") }}
           </button>
         </div>
       </div>
@@ -82,6 +82,10 @@
         <template v-slot:photo="{ row: user }">{{ user.photo }}</template>
         <template v-slot:carModel="{ row: user }">{{ user.carModel }}</template>
         <template v-slot:carYear="{ row: user }">{{ user.carYear }}</template>
+        <template v-slot:points="{ row: user }">{{ user.points }}</template>
+        <template v-slot:pointsTransaction="{ row: user }">{{
+          user.pointsTransaction
+        }}</template>
         <template v-slot:verified="{ row: user }">{{ user.verified }}</template>
         <template v-slot:date="{ row: user }">{{ user.date }}</template>
         <template v-slot:actions="{ row: user }">
@@ -92,7 +96,7 @@
             data-kt-menu-placement="bottom-end"
             data-kt-menu-flip="top-end"
           >
-            Actions
+            {{ $t("actions") }}
             <KTIcon icon-name="down" icon-class="fs-5 m-0" />
           </a>
           <div
@@ -102,25 +106,25 @@
             <div class="menu-item px-3">
               <button
                 type="button"
-                class="btn menu-link px-3"
+                class="menu-link px-3"
                 data-bs-toggle="modal"
                 style="width: 100%"
                 data-bs-target="#kt_modal_update_user"
                 @click="openEditModal(user)"
               >
-                Edit
+                {{ $t("edit") }}
               </button>
             </div>
             <div class="menu-item px-3">
-              <a @click="deleteCustomer(user.id)" class="menu-link px-3"
-                >Delete</a
-              >
+              <a @click="deleteCustomer(user.id)" class="menu-link px-3">{{
+                $t("delete")
+              }}</a>
             </div>
             <div class="menu-item px-3">
               <router-link
                 :to="`/apps/users/user/${user.id}`"
                 class="menu-link px-3"
-                >View</router-link
+                >{{ $t("view") }}</router-link
               >
             </div>
           </div>
@@ -143,6 +147,8 @@ import UpdateServiceModal from "@/components/modals/forms/UpdateUserModal.vue";
 import users from "@/core/data/users.js";
 import arraySort from "array-sort";
 import { MenuComponent } from "@/assets/ts/components";
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
 
 const currentUser = ref(null);
 const selectedIds = ref([]);
@@ -161,55 +167,67 @@ onMounted(() => {
 
 const tableHeader = ref([
   {
-    columnName: "First Name",
+    columnName: t("firstName"),
     columnLabel: "firstName",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Last Name",
+    columnName: t("lastName"),
     columnLabel: "lastName",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Phone",
+    columnName: t("phone"),
     columnLabel: "phone",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Image",
+    columnName: t("photo"),
     columnLabel: "photo",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Car Model",
+    columnName: t("carModel"),
     columnLabel: "carModel",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Car Year",
+    columnName: t("carYear"),
     columnLabel: "carYear",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Verified",
+    columnName: t("points"),
+    columnLabel: "points",
+    sortEnabled: true,
+    columnWidth: 175,
+  },
+  {
+    columnName: t("pointsTransaction"),
+    columnLabel: "pointsTransaction",
+    sortEnabled: true,
+    columnWidth: 175,
+  },
+  {
+    columnName: t("verified"),
     columnLabel: "verified",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Created Date",
+    columnName: t("createdDate"),
     columnLabel: "date",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Actions",
+    columnName: t("actions"),
     columnLabel: "actions",
     sortEnabled: false,
     columnWidth: 135,
@@ -270,6 +288,8 @@ const addNewRow = (data) => {
     verified: data.verified,
     carYear: data.carYear,
     carModel: data.carModel,
+    points: data.points,
+    pointsTransaction: data.pointsTransaction,
   };
   tableData.value.push(newUser);
   initCustomers.value.push(newUser);
@@ -288,6 +308,8 @@ const updateData = (updatedUser) => {
       photo: updatedUser.files[0].url,
       carModel: updatedUser.carModel,
       carYear: updatedUser.carYear,
+      points: updatedUser.points,
+      pointsTransaction: updatedUser.pointsTransaction,
       verified: updatedUser.verified,
       date: new Date().toISOString().split("T")[0],
     };

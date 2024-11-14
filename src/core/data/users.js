@@ -10,6 +10,8 @@ const users = [
     verified: true,
     carYear: "2015",
     carModel: "Nassan",
+    points: 50,
+    pointsTransaction: 20,
   },
 ];
 

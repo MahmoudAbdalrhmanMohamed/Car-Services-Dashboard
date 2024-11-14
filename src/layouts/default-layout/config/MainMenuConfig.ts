@@ -59,7 +59,19 @@ const MainMenuConfig: Array<MenuItem> = [
         sub: [
           {
             heading: "workshops",
-            route: "/apps/workshops",
+            route: "/apps/Workshops",
+          },
+        ],
+      },
+      {
+        sectionTitle: "packages",
+        route: "/packages",
+        keenthemesIcon: "graph-up",
+        bootstrapIcon: "bi-printer",
+        sub: [
+          {
+            heading: "packages",
+            route: "/apps/packages",
           },
         ],
       },

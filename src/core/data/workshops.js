@@ -8,7 +8,18 @@ const workshops = [
     photo:
       "https://www.youtube.com/s/desktop/9d2e520a/img/logos/favicon_144x144.png",
     date: new Date().toISOString().split("T")[0],
-    rating: "☆ ☆ ☆ ☆ ☆",
+    services: "services",
+    models: "models",
+    visits: 25,
+    socialMedias: [
+      { platform: "instagram", url: "https://www.instagram.com/" },
+      { platform: "facebook", url: "https://www.facebook.com/" },
+      { platform: "whatsapp", url: "https://web.whatsapp.com/" },
+      { platform: "telegram", url: "https://web.telegram.org/" },
+    ],
+    daysPerWeek: "Days per Week",
+    opening_CloseTime: "Opening - Close Time",
+    rating: "3",
   },
 ];
 

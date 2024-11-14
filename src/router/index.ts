@@ -16,6 +16,15 @@ const routes: Array<RouteRecordRaw> = [
     },
     children: [
       {
+        path: "/apps/packages",
+        name: "apps-packages",
+        component: () => import("@/views/apps/packages/PackagesComponent.vue"),
+        meta: {
+          pageTitle: "Packages",
+          breadcrumbs: ["Apps", "Packages"],
+        },
+      },
+      {
         path: "/apps/workshops",
         name: "apps-workshops",
         component: () =>

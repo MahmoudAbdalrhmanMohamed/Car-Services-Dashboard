@@ -126,9 +126,7 @@
 </template>
 
 <script setup>
-// import { ref } from "vue";
 import { useRoute } from "vue-router";
-import MessengerDrawer from "@/layouts/default-layout/components/extras/MessengerDrawer.vue";
 
 const route = useRoute();
 console.log(route.params.workshop);

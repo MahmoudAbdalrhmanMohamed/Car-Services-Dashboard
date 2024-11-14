@@ -28,7 +28,7 @@
             data-bs-toggle="modal"
             data-bs-target="#kt_customers_export_modal"
           >
-            <KTIcon icon-name="exit-up" icon-class="fs-2" /> Export
+            <KTIcon icon-name="exit-up" icon-class="fs-2" /> {{ $t("export") }}
           </button>
           <button
             type="button"
@@ -36,7 +36,7 @@
             data-bs-toggle="modal"
             data-bs-target="#kt_modal_add_brand"
           >
-            <KTIcon icon-name="plus" icon-class="fs-2" /> Add Brand
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addBrand") }}
           </button>
         </div>
         <div
@@ -45,14 +45,15 @@
           data-kt-customer-table-toolbar="selected"
         >
           <div class="fw-bold me-5">
-            <span class="me-2">{{ selectedIds.length }}</span> Selected
+            <span class="me-2">{{ selectedIds.length }}</span>
+            {{ $t("selected") }}
           </div>
           <button
             type="button"
             class="btn btn-danger"
             @click="deleteSelectedBrands"
           >
-            Delete Selected
+            {{ $t("deleteSelected") }}
           </button>
         </div>
       </div>
@@ -74,18 +75,18 @@
             v-for="(model, index) in brand.models"
             :key="model.name"
             :class="modelBadgeClass(index)"
-            class="m-2"
+            class="m-2 flex w-fit"
           >
             {{ model.name }}
           </span>
         </template>
         <template v-slot:years="{ row: brand }">
-          <div class="m-2" v-for="(model, index) in brand.models" :key="index">
+          <div class="gap-2 flex" v-for="(model, index) in brand.models" :key="index">
             <span
               v-for="(year, idx) in model.years"
               :key="idx"
               :class="yearBadgeClass(index)"
-              class="m-2"
+              class="m-2 w-full text-center"
             >
               {{ year.year }}
             </span>
@@ -100,7 +101,7 @@
             data-kt-menu-placement="bottom-end"
             data-kt-menu-flip="top-end"
           >
-            Actions
+            {{ $t("actions") }}
             <KTIcon icon-name="down" icon-class="fs-5 m-0" />
           </a>
           <div
@@ -110,18 +111,18 @@
             <div class="menu-item px-3">
               <button
                 type="button"
-                class="btn menu-link px-3 w-full"
+                class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
                 data-bs-target="#kt_modal_update_brand"
                 @click="openEditModal(brand)"
               >
-                Edit
+                {{ $t("edit") }}
               </button>
             </div>
             <div class="menu-item px-3">
-              <a @click="deleteBrand(brand.id)" class="menu-link px-3"
-                >Delete</a
-              >
+              <a @click="deleteBrand(brand.id)" class="menu-link px-3">{{
+                $t("delete")
+              }}</a>
             </div>
           </div>
         </template>
@@ -135,7 +136,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted } from "vue";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddBrandModal from "@/components/modals/forms/AddBrandModal.vue";
@@ -143,7 +144,7 @@ import UpdateBrandModal from "@/components/modals/forms/UpdateBrandModal.vue";
 import brandsData from "@/core/data/brands.js";
 import arraySort from "array-sort";
 import { useI18n } from "vue-i18n";
-const { locale } = useI18n();
+const { t,locale } = useI18n();
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
@@ -153,31 +154,31 @@ const initialBrands = ref([...brandsData]);
 
 const tableHeader = ref([
   {
-    columnName: "Brand Name",
+    columnName: t("brandName"),
     columnLabel: "name",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "Models",
+    columnName: t("models"),
     columnLabel: "models",
     sortEnabled: true,
-    columnWidth: 230,
+    columnWidth: 250,
   },
   {
-    columnName: "Years",
+    columnName: t("years"),
     columnLabel: "years",
     sortEnabled: true,
     columnWidth: 230,
   },
   {
-    columnName: "Created Date",
+    columnName: t("createdDate"),
     columnLabel: "date",
     sortEnabled: true,
     columnWidth: 225,
   },
   {
-    columnName: "Actions",
+    columnName: t("actions"),
     columnLabel: "actions",
     sortEnabled: false,
     columnWidth: 135,

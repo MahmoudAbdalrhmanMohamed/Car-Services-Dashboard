@@ -101,6 +101,26 @@
                   />
                 </el-form-item>
               </div>
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2"> points </label>
+                <el-form-item prop="points">
+                  <el-input
+                    v-model.number="formData.points"
+                    type="number"
+                    placeholder="points"
+                  />
+                </el-form-item>
+              </div>
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2"> points Transaction </label>
+                <el-form-item prop="pointsTransaction">
+                  <el-input
+                    v-model.number="formData.pointsTransaction"
+                    type="number"
+                    placeholder="points Transaction"
+                  />
+                </el-form-item>
+              </div>
 
               <!-- Verified Switch -->
               <div class="fv-row mb-7">
@@ -184,6 +204,8 @@ export default defineComponent({
       phoneNum: "",
       carModel: "",
       carYear: "",
+      points: "",
+      pointsTransaction: "",
       verified: false,
       files: [],
     });
@@ -223,6 +245,12 @@ export default defineComponent({
       carModel: [
         { required: true, message: "Car model is required", trigger: "blur" },
       ],
+      points: [
+        { required: true, message: "points is required", trigger: "blur" },
+      ],
+      pointsTransaction: [
+        { required: true, message: "points is required", trigger: "blur" },
+      ],
       files: [
         {
           required: true,
@@ -239,6 +267,7 @@ export default defineComponent({
         phoneNum: "",
         carModel: "",
         carYear: "",
+        pointsTransaction: "",
         verified: false,
         files: [],
       };

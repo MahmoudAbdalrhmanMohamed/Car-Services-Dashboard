@@ -11,6 +11,10 @@ const brands = [
         years: [{ year: "2504" }, { year: "2700" }],
         name: "Model Name 2",
       },
+      {
+        years: [{ year: "2504" }, { year: "2700" }],
+        name: "Model Name 3",
+      },
     ],
     date: new Date().toISOString().split("T")[0],
   },
