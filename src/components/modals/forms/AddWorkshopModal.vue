@@ -68,7 +68,7 @@
                 <label class="required fs-6 fw-semibold mb-2">phone</label>
                 <el-form-item prop="phone">
                   <el-input
-                    v-model="formData.phone"
+                    v-model.number="formData.phone"
                     type="tel"
                     placeholder="phone"
                   />
@@ -78,7 +78,7 @@
                 <label class="required fs-6 fw-semibold mb-2">rating</label>
                 <el-form-item prop="rating">
                   <el-input
-                    v-model="formData.rating"
+                    v-model.number="formData.rating"
                     type="number"
                     min="1"
                     max="5"
@@ -90,7 +90,7 @@
                 <label class="required fs-6 fw-semibold mb-2">services</label>
                 <el-form-item prop="services">
                   <el-input
-                    v-model="formData.services"
+                    v-model.number="formData.services"
                     type="text"
                     placeholder="services"
                   />
@@ -112,7 +112,7 @@
                 <label class="required fs-6 fw-semibold mb-2">visits</label>
                 <el-form-item prop="visits">
                   <el-input
-                    v-model="formData.visits"
+                    v-model.number="formData.visits"
                     type="number"
                     placeholder="visits"
                   />
@@ -173,11 +173,14 @@
                   >Days Per Week</label
                 >
                 <el-form-item prop="daysPerWeek">
-                  <el-input
+                  <el-select-v2
                     v-model="formData.daysPerWeek"
-                    type="text"
-                    placeholder="daysPerWeek sat-fri"
-                  />
+                    multiple
+                    filterable
+                    :options="options"
+                    placeholder="Select working days"
+                  >
+                  </el-select-v2>
                 </el-form-item>
               </div>
               <div class="fv-row mb-7">
@@ -264,7 +267,7 @@ const formData = ref({
     { platform: "whatsapp", url: "" },
     { platform: "telegram", url: "" },
   ],
-  daysPerWeek: "",
+  daysPerWeek: [],
   files: [],
 });
 
@@ -354,8 +357,9 @@ const rules = {
   daysPerWeek: [
     {
       required: true,
-      message: "Days Per Week is required",
-      trigger: "blur",
+      type: "array",
+      message: "At least one working day must be selected",
+      trigger: "change",
     },
   ],
   opening_CloseTime: [
@@ -384,7 +388,7 @@ const resetForm = () => {
       { platform: "whatsapp", url: "" },
       { platform: "telegram", url: "" },
     ],
-    daysPerWeek: "",
+    daysPerWeek: [], // Reset to an empty array
     opening_CloseTime: "",
     files: [],
   };
@@ -395,6 +399,8 @@ const submit = () => {
   formRef.value.validate((valid) => {
     if (valid) {
       loading.value = true;
+      console.log(formData.value.daysPerWeek);
+
       emit("data", formData.value);
       setTimeout(() => {
         loading.value = false;
@@ -404,4 +410,14 @@ const submit = () => {
     }
   });
 };
+
+const options = ref([
+  { label: "Saturday", value: "Saturday" },
+  { label: "Sunday", value: "Sunday" },
+  { label: "Monday", value: "Monday" },
+  { label: "Tuesday", value: "Tuesday" },
+  { label: "Wednesday", value: "Wednesday" },
+  { label: "Thursday", value: "Thursday" },
+  { label: "Friday", value: "Friday" },
+]);
 </script>

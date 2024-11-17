@@ -81,18 +81,18 @@
           </span>
         </template>
         <template v-slot:years="{ row: brand }">
-          <div class="gap-2 flex" v-for="(model, index) in brand.models" :key="index">
+          <div class="my-2" v-for="(model, index) in brand.models" :key="index">
             <span
               v-for="(year, idx) in model.years"
               :key="idx"
               :class="yearBadgeClass(index)"
-              class="m-2 w-full text-center"
+              class="mx-2 w-16 inline-block text-center"
             >
               {{ year.year }}
             </span>
           </div>
         </template>
-        <template v-slot:date="{ row: brand }">{{ brand.date }}</template>
+       
         <template v-slot:actions="{ row: brand }">
           <a
             href="#"
@@ -154,31 +154,26 @@ const initialBrands = ref([...brandsData]);
 
 const tableHeader = ref([
   {
-    columnName: t("brandName"),
+    columnName: "brandName",
     columnLabel: "name",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: t("models"),
+    columnName: "models",
     columnLabel: "models",
     sortEnabled: true,
     columnWidth: 250,
   },
   {
-    columnName: t("years"),
+    columnName: "years",
     columnLabel: "years",
     sortEnabled: true,
     columnWidth: 230,
   },
+  
   {
-    columnName: t("createdDate"),
-    columnLabel: "date",
-    sortEnabled: true,
-    columnWidth: 225,
-  },
-  {
-    columnName: t("actions"),
+    columnName: "actions",
     columnLabel: "actions",
     sortEnabled: false,
     columnWidth: 135,
@@ -244,7 +239,6 @@ const addNewBrand = (newData) => {
       };
     }),
     id: Math.floor(Math.random() * 99999) + 1,
-    date: new Date().toISOString().split("T")[0],
   };
 
   tableData.value.push(newBrand);

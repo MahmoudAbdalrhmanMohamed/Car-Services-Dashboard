@@ -2,6 +2,7 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    updateService: "Update Service",
     packages: "Packages",
     opening_CloseTime: "Opening - Closing Time",
     daysPerWeek: "Work Days Per Week",
@@ -122,6 +123,7 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    updateService: "تعديل الخدمة",
     packages: "الباقات",
     opening_CloseTime: "وقت الفتح - الإغلاق",
     daysPerWeek: "أيام العمل في الأسبوع",
