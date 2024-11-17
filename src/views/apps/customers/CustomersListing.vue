@@ -18,7 +18,7 @@
       </div>
       <div class="card-toolbar">
         <div
-          v-if="selectedIds.length === 0"
+          v-if="!selectedIds.size"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
@@ -45,13 +45,14 @@
           data-kt-customer-table-toolbar="selected"
         >
           <div class="fw-bold me-5">
-            <span class="me-2">{{ selectedIds.length }}</span
-            >{{ $t("selected") }}
+            <span class="me-2">{{ selectedIds.size }}</span>
+            {{ $t("selected") }}
           </div>
           <button
             type="button"
             class="btn btn-danger"
             @click="deleteFewCustomers"
+            aria-label="Delete selected customers"
           >
             {{ $t("deleteSelected") }}
           </button>
@@ -69,30 +70,28 @@
         checkbox-label="id"
       >
         <template v-slot:name="{ row: customer }">{{ customer.name }}</template>
-        <template v-slot:photo="{ row: customer }">{{
-          customer.photo
+        <template v-slot:image="{ row: customer }">{{
+          customer.image
         }}</template>
-        <template v-slot:date="{ row: customer }">{{ customer.date }}</template>
         <template v-slot:actions="{ row: customer }">
           <a
             href="#"
             class="btn btn-sm btn-light btn-active-light-primary"
-            data-kt-menu-trigger="click"
-            data-kt-menu-placement="bottom-end"
-            data-kt-menu-flip="top-end"
-            >{{ $t("actions") }}
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            {{ $t("actions") }}
             <KTIcon icon-name="down" icon-class="fs-5 m-0" />
           </a>
           <div
-            class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
-            data-kt-menu="true"
+            class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
+            aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
               <button
                 type="button"
-                class="menu-link px-3"
+                class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
-                style="width: 100%"
                 data-bs-target="#kt_modal_update_service"
                 @click="openEditModal(customer)"
               >
@@ -101,8 +100,8 @@
             </div>
             <div class="menu-item px-3">
               <a @click="deleteCustomer(customer.id)" class="menu-link px-3">
-                {{ $t("delete") }}</a
-              >
+                {{ $t("delete") }}
+              </a>
             </div>
           </div>
         </template>
@@ -119,105 +118,146 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
+import Swal from "sweetalert2/dist/sweetalert2.js";
+import { Dropdown } from "bootstrap";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddCustomerModal from "@/components/modals/forms/AddCustomerModal.vue";
 import UpdateServiceModal from "@/components/modals/forms/UpdateServiceModal.vue";
-import customers from "@/core/data/customers";
-import arraySort from "array-sort";
-import { MenuComponent } from "@/assets/ts/components";
+import { customers, getData } from "@/core/data/customers.js";
 import { useI18n } from "vue-i18n";
-const { t } = useI18n();
+import { useFetch } from "@vueuse/core";
+
+const { locale } = useI18n();
 
 const currentCustomer = ref(null);
-const tableData = ref([...customers]);
-const initCustomers = ref([...customers]);
-const selectedIds = ref([]);
+const selectedIds = ref(new Set());
 const search = ref("");
+const tableData = ref([]);
+const initCustomers = ref([]);
 
 const tableHeader = ref([
   {
-    columnName: t("servicesName"),
+    columnName: "servicesName",
     columnLabel: "name",
     sortEnabled: true,
-    columnWidth: 175,
+    columnWidth: 150,
   },
   {
-    columnName: t("photo"),
-    columnLabel: "photo",
+    columnName: "photo",
+    columnLabel: "image",
     sortEnabled: true,
-    columnWidth: 230,
+    columnWidth: 150,
   },
   {
-    columnName: t("createdDate"),
-    columnLabel: "date",
-    sortEnabled: true,
-    columnWidth: 225,
-  },
-  {
-    columnName: t("actions"),
+    columnName: "actions",
     columnLabel: "actions",
     sortEnabled: false,
-    columnWidth: 135,
+    columnWidth: 150,
   },
 ]);
+
+const fetching = async () => {
+  try {
+    await getData(locale);
+    tableData.value = [...customers.value];
+    initCustomers.value = [...customers.value];
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
+
+// Fetching directly without onMounted
+fetching(); // Directly calling the function
+
+// Watch for locale changes and re-fetch data if needed
+watch(locale, async () => {
+  await fetching();
+});
 
 const openEditModal = (customer) => {
   currentCustomer.value = { ...customer };
 };
 
 const updateData = (data) => {
-  tableData.value.forEach((item) => {
-    if (item.id === currentCustomer.value.id) {
-      item.name = data.nameAr;
-      item.photo = data.files[0].url;
-    }
-  });
+  const index = tableData.value.findIndex(
+    (item) => item.id === currentCustomer.value.id,
+  );
+  if (index !== -1) {
+    tableData.value[index] = {
+      ...tableData.value[index],
+      name: data.nameAr,
+      image: data.files[0]?.url || "",
+    };
+  }
 };
 
 const addNewRow = (data) => {
   tableData.value.push({
-    id: Math.floor(Math.random() * 99999) + 1,
-    name: data.nameAr,
-    photo: data.files[0].url,
-    date: new Date().toISOString().split("T")[0],
+    id: data.data.id,
+    name: data.data.name,
+    image: data.data.image,
   });
 };
 
 const deleteFewCustomers = () => {
   selectedIds.value.forEach((id) => deleteCustomer(id));
-  selectedIds.value = [];
+  selectedIds.value.clear();
 };
 
-const deleteCustomer = (id) => {
-  tableData.value = tableData.value.filter((customer) => customer.id !== id);
+const deleteCustomer = async (id) => {
+  const { data } = await useFetch(
+    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
+    {
+      method:"DELETE"
+    }
+  ).json();
+  if (data.value.status) {
+    Swal.fire({
+      text: "Service has been successfully deleted!",
+      icon: "success",
+      confirmButtonText: "Ok, got it!",
+      customClass: { confirmButton: "btn btn-primary" },
+    });
+    tableData.value = tableData.value.filter((customer) => customer.id !== id);
+    initCustomers.value = [...tableData.value];
+  }
 };
 
 const searchItems = () => {
-  if (search.value) {
-    const query = search.value.toLowerCase();
-    tableData.value = initCustomers.value.filter((customer) => {
-      return Object.values(customer).some((field) => {
-        return typeof field === "string" && field.toLowerCase().includes(query);
-      });
-    });
+  const query = search.value.toLowerCase();
+  if (query) {
+    tableData.value = initCustomers.value.filter((customer) =>
+      ["name"].some((key) => customer[key]?.toLowerCase().includes(query)),
+    );
   } else {
     tableData.value = [...initCustomers.value];
   }
-  MenuComponent.reinitialization();
 };
 
 const sort = ({ label, order }) => {
-  const reverse = order === "desc";
-  arraySort(tableData.value, label, { reverse });
+  const reverse = order === "desc" ? -1 : 1;
+  tableData.value.sort((a, b) => {
+    const valA = a[label];
+    const valB = b[label];
+    if (typeof valA === "number" && typeof valB === "number") {
+      return reverse * (valA - valB);
+    }
+    return reverse * String(valA).localeCompare(String(valB));
+  });
 };
 
 const onItemSelect = (selectedItems) => {
-  selectedIds.value = selectedItems;
+  selectedIds.value = new Set(selectedItems);
 };
 
 onMounted(() => {
-  initCustomers.value = [...tableData.value];
+  const dropdownElements = document.querySelectorAll(
+    '[data-bs-toggle="dropdown"]',
+  );
+  dropdownElements.forEach((element) => {
+    new Dropdown(element);
+  });
 });
 </script>

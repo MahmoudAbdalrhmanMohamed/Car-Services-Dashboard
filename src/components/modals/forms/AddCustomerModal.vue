@@ -6,18 +6,10 @@
     tabindex="-1"
     aria-hidden="true"
   >
-    <!--begin::Modal dialog-->
     <div class="modal-dialog modal-dialog-centered mw-650px">
-      <!--begin::Modal content-->
       <div class="modal-content">
-        <!--begin::Modal header-->
         <div class="modal-header" id="kt_modal_add_customer_header">
-          <!--begin::Modal title-->
           <h2 class="fw-bold">Add Service</h2>
-
-          <!--end::Modal title-->
-
-          <!--begin::Close-->
           <button
             id="kt_modal_add_customer_close"
             data-bs-dismiss="modal"
@@ -26,20 +18,14 @@
           >
             <KTIcon icon-name="cross" icon-class="fs-1" />
           </button>
-          <!--end::Close-->
         </div>
-        <!--end::Modal header-->
-
-        <!--begin::Form-->
         <el-form
           @submit.prevent="submit"
           :model="formData"
           :rules="rules"
           ref="formRef"
         >
-          <!--begin::Modal body-->
           <div class="modal-body py-10 px-lg-17">
-            <!--begin::Scroll-->
             <div
               class="scroll-y me-n7 pe-7"
               id="kt_modal_add_customer_scroll"
@@ -50,15 +36,10 @@
               data-kt-scroll-wrappers="#kt_modal_add_customer_scroll"
               data-kt-scroll-offset="300px"
             >
-              <!--begin::Input group-->
               <div class="fv-row mb-7">
-                <!--begin::Label-->
                 <label class="required fs-6 fw-semibold mb-2">
                   Name In Arabic
                 </label>
-                <!--end::Label-->
-
-                <!--begin::Input-->
                 <el-form-item prop="nameAr">
                   <el-input
                     v-model="formData.nameAr"
@@ -66,16 +47,11 @@
                     placeholder="الاسم باللغة العربية"
                   />
                 </el-form-item>
-                <!--end::Input-->
               </div>
               <div class="fv-row mb-7">
-                <!--begin::Label-->
                 <label class="required fs-6 fw-semibold mb-2">
                   Name In English
                 </label>
-                <!--end::Label-->
-
-                <!--begin::Input-->
                 <el-form-item prop="nameEn">
                   <el-input
                     v-model="formData.nameEn"
@@ -83,27 +59,23 @@
                     placeholder="Name in English"
                   />
                 </el-form-item>
-                <!--end::Input-->
               </div>
               <div class="fv-row mb-7">
-                <!--begin::Label-->
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Upload Photos</label
-                >
-                <!--end::Label-->
-
-                <!--begin::File Upload Preview-->
+                <label class="required fs-6 fw-semibold mb-2">
+                  Upload Photo
+                </label>
                 <el-form-item prop="files">
                   <el-upload
                     v-model:file-list="formData.files"
                     class="upload-demo"
                     :limit="1"
                     :auto-upload="false"
+                    accept=".jpg,.png"
                     list-type="picture-card"
                     :on-preview="handlePreview"
                     :on-remove="handleRemove"
                   >
-                    <el-button type="primary">Select files</el-button>
+                    <el-button type="primary">Select Image</el-button>
                     <template #tip>
                       <div class="el-upload__tip">
                         jpg/png files with a size less than 500kb
@@ -111,30 +83,18 @@
                     </template>
                   </el-upload>
                 </el-form-item>
-
-                <!--end::File Upload Preview-->
               </div>
-              <!--end::Input group-->
             </div>
-            <!--end::Scroll-->
           </div>
-          <!--end::Modal body-->
-
-          <!--begin::Modal footer-->
           <div class="modal-footer flex-center">
-            <!--begin::Discard Button-->
             <button
               type="button"
               id="kt_modal_add_customer_cancel"
               class="btn btn-light me-3"
               @click="resetForm"
-              aria-label="Discard Changes"
             >
               Discard
             </button>
-            <!--end::Discard Button-->
-
-            <!--begin::Submit Button-->
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary d-flex items-center"
@@ -151,110 +111,111 @@
                 ></span>
               </span>
             </button>
-            <!--end::Submit Button-->
           </div>
-          <!--end::Modal footer-->
         </el-form>
-        <!--end::Form-->
       </div>
     </div>
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, ref } from "vue";
+<script setup>
+import { ref } from "vue";
 import Swal from "sweetalert2/dist/sweetalert2.js";
-import type { UploadUserFile } from "element-plus";
+import { useFetch } from "@vueuse/core";
+import { hideModal } from "../../../core/helpers/modal.ts";
 
-export default defineComponent({
-  name: "add-customer-modal",
-  components: {},
+const emit = defineEmits(["newRow"]);
 
-  setup(_, { emit }) {
-    const formRef = ref<null | HTMLFormElement>(null);
-    const addCustomerModalRef = ref<null | HTMLElement>(null);
-    const loading = ref<boolean>(false);
-    const formData = ref({
-      nameAr: "",
-      nameEn: "",
-      files: [] as UploadUserFile[],
-    });
-
-    const handleRemove = (file: UploadUserFile) => {
-      console.log("File removed:", file);
-    };
-
-    const handlePreview = (file: UploadUserFile) => {
-      console.log("Preview file:", file);
-    };
-
-    const rules = ref({
-      nameAr: [
-        {
-          required: true,
-          message: "Service name in Arabic is required",
-          trigger: "change",
-        },
-      ],
-      nameEn: [
-        {
-          required: true,
-          message: "Service name in English is required",
-          trigger: "change",
-        },
-      ],
-      files: [
-        {
-          required: true,
-          message: "Please select at least one file",
-          trigger: "change",
-        },
-      ],
-    });
-
-    const resetForm = () => {
-      formData.value.nameAr = "";
-      formData.value.nameEn = "";
-      formData.value.files = [];
-      if (formRef.value) formRef.value.resetFields();
-    };
-
-    const submit = async () => {
-      if (!formRef.value) return;
-
-      formRef.value.validate(async (valid: boolean) => {
-        if (valid) {
-          loading.value = true;
-          const formDataToSend = new FormData();
-          formDataToSend.append("nameAr", formData.value.nameAr);
-          formDataToSend.append("nameEn", formData.value.nameEn);
-          formData.value.files.forEach((file) =>
-            formDataToSend.append("files", file.raw!),
-          );
-          emit("newRow", formData.value);
-
-          loading.value = false;
-          Swal.fire({
-            text: "Form has been successfully submitted!",
-            icon: "success",
-            confirmButtonText: "Ok, got it!",
-            customClass: { confirmButton: "btn btn-primary" },
-          });
-        }
-      });
-    };
-
-    return {
-      formData,
-      rules,
-      submit,
-      formRef,
-      loading,
-      addCustomerModalRef,
-      handleRemove,
-      handlePreview,
-      resetForm,
-    };
-  },
+const formRef = ref(null);
+const addCustomerModalRef = ref(null);
+const loading = ref(false);
+const formData = ref({
+  nameAr: "",
+  nameEn: "",
+  files: [],
 });
+
+const handleRemove = (file) => {
+  console.log("File removed:", file.raw);
+};
+
+const handlePreview = (file) => {
+  console.log("Preview file:", file.raw);
+};
+
+const rules = ref({
+  nameAr: [
+    {
+      required: true,
+      message: "Service name in Arabic is required",
+      trigger: "change",
+    },
+  ],
+  nameEn: [
+    {
+      required: true,
+      message: "Service name in English is required",
+      trigger: "change",
+    },
+  ],
+  files: [
+    {
+      required: true,
+      message: "Please select an image file",
+      trigger: "change",
+    },
+  ],
+});
+
+const resetForm = () => {
+  formData.value.nameAr = "";
+  formData.value.nameEn = "";
+  formData.value.files = [];
+  if (formRef.value) formRef.value.resetFields();
+};
+
+const submit = async () => {
+  if (!formRef.value) return;
+
+  formRef.value.validate(async (valid) => {
+    if (valid) {
+      loading.value = true;
+      const formDataToSend = new FormData();
+      formDataToSend.append("name[ar]", formData.value.nameAr);
+      formDataToSend.append("name[en]", formData.value.nameEn);
+      if (formData.value.files.length > 0) {
+        formDataToSend.append("image_file", formData.value.files[0].raw);
+      }
+
+      const { data, error } = await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services`,
+        {
+          method: "POST",
+          body: formDataToSend,
+        },
+      ).json();
+      loading.value = false;
+
+      if (data.value.status) {
+        resetForm();
+        Swal.fire({
+          text: "Form has been successfully submitted!",
+          icon: "success",
+          confirmButtonText: "Ok, got it!",
+          customClass: { confirmButton: "btn btn-primary" },
+        });
+        hideModal(addCustomerModalRef.value);
+        emit("newRow", data.value);
+      }
+      if (error.value) {
+        Swal.fire({
+          text: "There was an error submitting the form.",
+          icon: "error",
+          confirmButtonText: "Try again",
+          customClass: { confirmButton: "btn btn-danger" },
+        });
+      }
+    }
+  });
+};
 </script>

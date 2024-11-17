@@ -16,7 +16,6 @@ const brands = [
         name: "Model Name 3",
       },
     ],
-    date: new Date().toISOString().split("T")[0],
   },
 ];
 

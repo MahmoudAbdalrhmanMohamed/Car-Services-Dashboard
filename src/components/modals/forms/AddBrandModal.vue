@@ -61,7 +61,7 @@
                   :key="modelIndex"
                   class="form-group row mb-5"
                 >
-                  <div class="col-md-4">
+                  <div class="col-md-4 w-1/2">
                     <label class="required fs-6 fw-semibold mb-2"
                       >Model Name (Arabic):</label
                     >
@@ -82,7 +82,7 @@
                     </el-form-item>
                   </div>
 
-                  <div class="col-md-4">
+                  <div class="col-md-4 w-1/2">
                     <label class="fs-6 fw-semibold mb-2 required"
                       >Model Name (English):</label
                     >
@@ -103,7 +103,7 @@
                     </el-form-item>
                   </div>
 
-                  <div class="col-md-8">
+                  <div class="col-md-8 w-full">
                     <!-- Year Repeater within Model -->
                     <label class="required fs-6 fw-semibold mb-2"
                       >Model Year:</label

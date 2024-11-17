@@ -3,31 +3,16 @@
   <div class="d-flex flex-column flex-lg-row flex-column-fluid">
     <!--begin::Body-->
     <div
-      class="d-flex flex-column flex-lg-row-fluid w-lg-50 p-10 order-2 order-lg-1"
+      class="d-flex flex-column flex-lg-row-fluid w-full lg:w-1/2 lg:p-10 order-2 order-lg-1"
     >
       <!--begin::Form-->
       <div class="d-flex flex-center flex-column flex-lg-row-fluid">
         <!--begin::Wrapper-->
-        <div class="w-lg-500px p-10">
+        <div class="w-full lg:w-[500px] p-10">
           <router-view></router-view>
         </div>
         <!--end::Wrapper-->
       </div>
-      <!--end::Form-->
-
-      <!--begin::Footer-->
-      <div class="d-flex flex-center flex-wrap px-5">
-        <!--begin::Links-->
-        <div class="d-flex fw-semibold text-primary fs-base">
-          <a href="#" class="px-5" target="_blank">Terms</a>
-
-          <a href="#" class="px-5" target="_blank">Plans</a>
-
-          <a href="#" class="px-5" target="_blank">Contact Us</a>
-        </div>
-        <!--end::Links-->
-      </div>
-      <!--end::Footer-->
     </div>
     <!--end::Body-->
 
@@ -35,7 +20,7 @@
     <div
       class="d-flex flex-lg-row-fluid w-lg-50 bgi-size-cover bgi-position-center order-1 order-lg-2"
       :style="`background-image: url('${getAssetPath(
-        '/media/misc/auth-bg.png'
+        './media/misc/auth-bg.png',
       )}')`"
     >
       <!--begin::Content-->
@@ -46,7 +31,7 @@
         <router-link to="/" class="mb-0 mb-lg-12">
           <img
             alt="Logo"
-            :src="getAssetPath('media/logos/custom-1.png')"
+            :src="getAssetPath('./logo.svg')"
             class="h-60px h-lg-75px"
           />
         </router-link>
