@@ -7,22 +7,21 @@
       id="kt_login_signin_form"
       @submit="onSubmitLogin"
       :validation-schema="login"
-      :initial-values="{ email: 'admin@demo.com', password: 'demo' }"
     >
       <!--begin::Heading-->
       <div class="text-center mb-10">
         <!--begin::Title-->
-        <h1 class="text-gray-900 mb-3">Sign In</h1>
+        <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">Sign In</h1>
         <!--end::Title-->
 
         <!--begin::Link-->
-        <div class="text-gray-500 fw-semibold fs-4">
+        <!-- <div class="text-gray-500 fw-semibold fs-4">
           New Here?
 
           <router-link to="/sign-up" class="link-primary fw-bold">
             Create an Account
           </router-link>
-        </div>
+        </div> -->
         <!--end::Link-->
       </div>
       <!--begin::Heading-->
@@ -61,9 +60,9 @@
           <!--end::Label-->
 
           <!--begin::Link-->
-          <router-link to="/password-reset" class="link-primary fs-6 fw-bold">
+          <!-- <router-link to="/password-reset" class="link-primary fs-6 fw-bold">
             Forgot Password ?
-          </router-link>
+          </router-link> -->
           <!--end::Link-->
         </div>
         <!--end::Wrapper-->
@@ -113,92 +112,78 @@
   <!--end::Wrapper-->
 </template>
 
-<script lang="ts">
-import { getAssetPath } from "@/core/helpers/assets";
-import { defineComponent, ref } from "vue";
-import { ErrorMessage, Field, Form as VForm } from "vee-validate";
-import { useAuthStore, type User } from "@/stores/auth";
+<script setup>
+import { ref } from "vue";
 import { useRouter } from "vue-router";
 import Swal from "sweetalert2/dist/sweetalert2.js";
+import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
+// import { useFetch } from "@vueuse/core";
+import { useAuthStore } from "@/stores/auth.js";
 
-export default defineComponent({
-  name: "sign-in",
-  components: {
-    Field,
-    VForm,
-    ErrorMessage,
-  },
-  setup() {
-    const store = useAuthStore();
-    const router = useRouter();
+const store = useAuthStore();
+const router = useRouter();
+const submitButton = ref(null);
 
-    const submitButton = ref<HTMLButtonElement | null>(null);
-
-    //Create form validation object
-    const login = Yup.object().shape({
-      email: Yup.string().email().required().label("Email"),
-      password: Yup.string().min(4).required().label("Password"),
-    });
-
-    //Form submit function
-    const onSubmitLogin = async (values: any) => {
-      values = values as User;
-      // Clear existing errors
-      store.logout();
-
-      if (submitButton.value) {
-        // eslint-disable-next-line
-        submitButton.value!.disabled = true;
-        // Activate indicator
-        submitButton.value.setAttribute("data-kt-indicator", "on");
-      }
-
-      // Send login request
-      await store.login(values);
-      const error = Object.values(store.errors);
-
-      if (error.length === 0) {
-        Swal.fire({
-          text: "You have successfully logged in!",
-          icon: "success",
-          buttonsStyling: false,
-          confirmButtonText: "Ok, got it!",
-          heightAuto: false,
-          customClass: {
-            confirmButton: "btn fw-semibold btn-light-primary",
-          },
-        }).then(() => {
-          // Go to page after successfully login
-          router.push({ name: "dashboard" });
-        });
-      } else {
-        Swal.fire({
-          text: error[0] as string,
-          icon: "error",
-          buttonsStyling: false,
-          confirmButtonText: "Try again!",
-          heightAuto: false,
-          customClass: {
-            confirmButton: "btn fw-semibold btn-light-danger",
-          },
-        }).then(() => {
-          store.errors = {};
-        });
-      }
-
-      //Deactivate indicator
-      submitButton.value?.removeAttribute("data-kt-indicator");
-      // eslint-disable-next-line
-      submitButton.value!.disabled = false;
-    };
-
-    return {
-      onSubmitLogin,
-      login,
-      submitButton,
-      getAssetPath,
-    };
-  },
+// Create form validation object
+const login = Yup.object().shape({
+  email: Yup.string().email().required().label("Email"),
+  password: Yup.string().min(4).required().label("Password"),
 });
+
+// Form submit function
+const onSubmitLogin = async (values) => {
+  // Clear existing errors
+  store.logout();
+  localStorage.setItem('authTocken','')
+
+  if (submitButton.value) {
+    submitButton.value.disabled = true;
+    submitButton.value.setAttribute("data-kt-indicator", "on");
+  }
+
+  // const {data} = await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`, {
+  //   method: "POST",
+  //   body: {
+  //     email: values.email,
+  //     password: values.password,
+  //   },
+  // });
+  // Send login request
+  await store.login(values);
+  const error = Object.values(store.errors);
+
+  if (error.length === 0) {
+    Swal.fire({
+      text: "You have successfully logged in!",
+      icon: "success",
+      buttonsStyling: false,
+      confirmButtonText: "Ok, got it!",
+      heightAuto: false,
+      customClass: {
+        confirmButton: "btn fw-semibold btn-light-primary",
+      },
+    }).then(() => {
+      router.push({ name: "dashboard" });
+    });
+  } else {
+    Swal.fire({
+      text: error[0],
+      icon: "error",
+      buttonsStyling: false,
+      confirmButtonText: "Try again!",
+      heightAuto: false,
+      customClass: {
+        confirmButton: "btn fw-semibold btn-light-danger",
+      },
+    }).then(() => {
+      store.errors = {};
+    });
+  }
+
+  if (submitButton.value) {
+    submitButton.value.removeAttribute("data-kt-indicator");
+    submitButton.value.disabled = false;
+  }
+};
 </script>

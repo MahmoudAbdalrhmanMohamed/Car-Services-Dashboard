@@ -38,9 +38,9 @@
               data-kt-scroll-offset="300px"
             >
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Name In Arabic</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">
+                  Name In Arabic
+                </label>
                 <el-form-item prop="nameAr">
                   <el-input
                     v-model="formData.nameAr"
@@ -51,9 +51,9 @@
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Name In English</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">
+                  Name In English
+                </label>
                 <el-form-item prop="nameEn">
                   <el-input
                     v-model="formData.nameEn"
@@ -65,7 +65,7 @@
 
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2"
-                  >Upload images</label
+                  >Upload Images</label
                 >
                 <el-form-item prop="files">
                   <el-upload
@@ -74,13 +74,14 @@
                     :auto-upload="false"
                     list-type="picture-card"
                     :limit="1"
+                    :before-upload="validateFile"
                     :on-preview="handlePreview"
                     :on-remove="handleRemove"
                   >
                     <el-button type="primary">Select Images</el-button>
                     <template #tip>
                       <div class="el-upload__tip">
-                        jpg/png files with a size less than 500kb
+                        Only jpg/png files under 500KB are allowed.
                       </div>
                     </template>
                   </el-upload>
@@ -126,6 +127,8 @@
 import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { hideModal } from "../../../core/helpers/modal.ts";
+import { useI18n } from "vue-i18n";
+import { useFetch } from "@vueuse/core";
 
 // Props
 const props = defineProps({
@@ -139,6 +142,8 @@ const props = defineProps({
 const emit = defineEmits(["newRow"]);
 
 // Refs
+const { locale } = useI18n();
+const changeImg = ref(false);
 const formRef = ref(null);
 const idRef = ref(null);
 const addCustomerModalRef = ref(null);
@@ -168,21 +173,54 @@ const rules = ref({
   files: [
     {
       required: true,
-      message: "Please select at least one file",
+      message: "Please upload a file",
       trigger: "change",
     },
   ],
 });
 
-// Handlers
-const handleRemove = (file) => console.log("File removed:", file);
-const handlePreview = (file) => console.log("Preview file:", file);
+// File Handlers
+const validateFile = (file) => {
+  const isValidType = ["image/jpeg", "image/png"].includes(file.type);
+  const isValidSize = file.size / 1024 / 1024 < 500; // File size in KB
 
+  if (!isValidType) {
+    Swal.fire({
+      text: "Only JPG/PNG files are allowed.",
+      icon: "error",
+      confirmButtonText: "Okay",
+    });
+    return false;
+  }
+
+  if (!isValidSize) {
+    Swal.fire({
+      text: "File size exceeds 500KB limit.",
+      icon: "error",
+      confirmButtonText: "Okay",
+    });
+    return false;
+  }
+
+  return true;
+};
+
+const handleRemove = (file) => {
+  console.log("File removed:", file);
+  changeImg.value = true;
+};
+const handlePreview = (file) => {
+  console.log("Preview file:", file);
+  changeImg.value = true;
+};
+
+// Reset Form
 const resetForm = () => {
   formData.value = { nameAr: "", nameEn: "", files: [] };
   formRef.value?.resetFields();
 };
 
+// Submit Form
 const submit = async () => {
   if (!formRef.value) return;
 
@@ -191,16 +229,18 @@ const submit = async () => {
 
     loading.value = true;
     const formDataToSend = new FormData();
+
     formDataToSend.append("name[ar]", formData.value.nameAr);
     formDataToSend.append("name[en]", formData.value.nameEn);
-    if (formData.value.files.length > 0) {
-      formDataToSend.append("image_file", formData.value.files[0]);
+    if (formData.value.files.length > 0 && changeImg.value) {
+      formDataToSend.append("image_file", formData.value.files[0].raw);
     }
+    // formDataToSend.append("_method", "PUT");
 
     try {
       const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${idRef.value}`,
-        { method: "PUT", body: formDataToSend },
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${idRef.value}?_method=PUT`,
+        { method: "POST", body: formDataToSend },
       ).json();
 
       loading.value = false;
@@ -227,15 +267,41 @@ const submit = async () => {
     }
   });
 };
+// Fetch Service Name
+const fetchServiceName = async (id, lang) => {
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
+      {
+        method: "GET",
+        headers: { "X-localization": lang },
+      },
+    ).json();
+    return data.value.data.name;
+  } catch {
+    return "";
+  }
+};
 
 // Watch for currentService changes
 watch(
   () => props.currentService,
-  (newService) => {
+  async (newService) => {
     if (newService) {
+      idRef.value = newService.id || null;
+
+      const [nameAr, nameEn] = await Promise.all([
+        locale.value === "ar"
+          ? newService.name
+          : fetchServiceName(newService.id, "ar"),
+        locale.value === "en"
+          ? newService.name
+          : fetchServiceName(newService.id, "en"),
+      ]);
+
       formData.value = {
-        nameAr: newService.name || "",
-        nameEn: newService.name || "",
+        nameAr,
+        nameEn,
         files: newService.image
           ? [
               {
@@ -246,7 +312,6 @@ watch(
             ]
           : [],
       };
-      idRef.value = newService.id || null;
     } else {
       resetForm();
     }

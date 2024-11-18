@@ -3,7 +3,7 @@ import {
   createWebHistory,
   type RouteRecordRaw,
 } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
+import { useAuthStore } from "@/stores/auth.js";
 import { useConfigStore } from "@/stores/config";
 
 const routes: Array<RouteRecordRaw> = [
@@ -15,6 +15,15 @@ const routes: Array<RouteRecordRaw> = [
       middleware: "auth",
     },
     children: [
+      {
+        path: "/apps/admins",
+        name: "apps-admins",
+        component: () => import("@/views/apps/admins/addAdmin.vue"),
+        meta: {
+          pageTitle: "Admins",
+          breadcrumbs: ["Apps", "Admins"],
+        },
+      },
       {
         path: "/apps/packages",
         name: "apps-packages",
@@ -62,13 +71,42 @@ const routes: Array<RouteRecordRaw> = [
         },
       },
       {
+        path: "/apps/cars-management/models",
+        name: "apps-carsManagement-models",
+        component: () =>
+          import("@/views/apps/carsManagement/ModelsComponent.vue"),
+        meta: {
+          pageTitle: "Models",
+          breadcrumbs: ["Apps", "Cars Management" , "Models"],
+        },
+      },
+      {
+        path: "/apps/cars-management/years",
+        name: "apps-carsManagement-years",
+        component: () =>
+          import("@/views/apps/carsManagement/YearsComponent.vue"),
+        meta: {
+          pageTitle: "Years",
+          breadcrumbs: ["Apps", "Cars Management","Years"],
+        },
+      },
+      {
+        path: "/apps/cars-management/all",
+        name: "apps-carsManagement-all",
+        component: () => import("@/views/apps/carsManagement/AllBrands.vue"),
+        meta: {
+          pageTitle: "All",
+          breadcrumbs: ["Apps", "Cars Management","All"],
+        },
+      },
+      {
         path: "/apps/cars-management/brands",
         name: "apps-carsManagement-brands",
         component: () =>
           import("@/views/apps/carsManagement/BrandsComponent.vue"),
         meta: {
           pageTitle: "Brands",
-          breadcrumbs: ["Apps", "Cars Management"],
+          breadcrumbs: ["Apps", "Cars Management","Brands"],
         },
       },
       {

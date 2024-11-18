@@ -3,38 +3,30 @@ import { defineStore } from "pinia";
 import ApiService from "@/core/services/ApiService";
 import JwtService from "@/core/services/JwtService";
 
-export interface User {
-  name: string;
-  surname: string;
-  email: string;
-  password: string;
-  api_token: string;
-}
-
 export const useAuthStore = defineStore("auth", () => {
   const errors = ref({});
-  const user = ref<User>({} as User);
+  const user = ref({});
   const isAuthenticated = ref(!!JwtService.getToken());
 
-  function setAuth(authUser: User) {
+  function setAuth(authUser) {
     isAuthenticated.value = true;
     user.value = authUser;
     errors.value = {};
     JwtService.saveToken(user.value.api_token);
   }
 
-  function setError(error: any) {
+  function setError(error) {
     errors.value = { ...error };
   }
 
   function purgeAuth() {
     isAuthenticated.value = false;
-    user.value = {} as User;
-    errors.value = [];
+    user.value = {};
+    errors.value = {};
     JwtService.destroyToken();
   }
 
-  function login(credentials: User) {
+  function login(credentials) {
     return ApiService.post("login", credentials)
       .then(({ data }) => {
         setAuth(data);
@@ -48,7 +40,7 @@ export const useAuthStore = defineStore("auth", () => {
     purgeAuth();
   }
 
-  function register(credentials: User) {
+  function register(credentials) {
     return ApiService.post("register", credentials)
       .then(({ data }) => {
         setAuth(data);
@@ -58,8 +50,8 @@ export const useAuthStore = defineStore("auth", () => {
       });
   }
 
-  function forgotPassword(email: string) {
-    return ApiService.post("forgot_password", email)
+  function forgotPassword(email) {
+    return ApiService.post("forgot_password", { email })
       .then(() => {
         setError({});
       })

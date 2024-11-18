@@ -17,11 +17,7 @@
         </td>
         <template v-for="(properties, j) in header" :key="j">
           <td v-if="properties.columnLabel === 'image'">
-            <img
-              alt="test"
-              style="width: 32px; height: 32px"
-              :src="row.image"
-            />
+            <img alt="test" :src="row.image" class="rounded-full w-16 h-16" />
           </td>
           <td v-else :class="{ 'text-end': j === header.length - 1 }">
             <slot :name="`${properties.columnLabel}`" :row="row">

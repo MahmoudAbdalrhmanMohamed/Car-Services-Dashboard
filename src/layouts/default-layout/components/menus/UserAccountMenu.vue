@@ -22,7 +22,7 @@
             >
           </div>
           <a href="#" class="fw-semibold text-muted text-hover-primary fs-7"
-            >max@kt.com</a
+            >admin@admin.com</a
           >
         </div>
         <!--end::Username-->
@@ -35,15 +35,15 @@
     <!--end::Menu separator-->
 
     <!--begin::Menu item-->
-    <div class="menu-item px-5">
+    <!-- <div class="menu-item px-5">
       <router-link to="/pages/profile/overview" class="menu-link px-5">
         My Profile
       </router-link>
-    </div>
+    </div> -->
     <!--end::Menu item-->
 
     <!--begin::Menu item-->
-    <div class="menu-item px-5">
+    <!-- <div class="menu-item px-5">
       <router-link to="/pages/profile/overview" class="menu-link px-5">
         <span class="menu-text">My Projects</span>
         <span class="menu-badge">
@@ -52,11 +52,11 @@
           >
         </span>
       </router-link>
-    </div>
+    </div> -->
     <!--end::Menu item-->
 
     <!--begin::Menu item-->
-    <div
+    <!-- <div
       class="menu-item px-5"
       data-kt-menu-trigger="hover"
       data-kt-menu-placement="left-start"
@@ -67,33 +67,29 @@
         <span class="menu-arrow"></span>
       </router-link>
 
-      <!--begin::Menu sub-->
+    
       <div class="menu-sub menu-sub-dropdown w-175px py-4">
-        <!--begin::Menu item-->
+        
         <div class="menu-item px-3">
           <router-link to="/pages/profile/overview" class="menu-link px-5">
             Referrals
           </router-link>
         </div>
-        <!--end::Menu item-->
-
-        <!--begin::Menu item-->
+       
         <div class="menu-item px-3">
           <router-link to="/pages/profile/overview" class="menu-link px-5">
             Billing
           </router-link>
         </div>
-        <!--end::Menu item-->
+      
 
-        <!--begin::Menu item-->
+       
         <div class="menu-item px-3">
           <router-link to="/pages/profile/overview" class="menu-link px-5">
             Payments
           </router-link>
         </div>
-        <!--end::Menu item-->
-
-        <!--begin::Menu item-->
+       
         <div class="menu-item px-3">
           <router-link
             to="/pages/profile/overview"
@@ -108,13 +104,9 @@
             ></i>
           </router-link>
         </div>
-        <!--end::Menu item-->
-
-        <!--begin::Menu separator-->
+        
         <div class="separator my-2"></div>
-        <!--end::Menu separator-->
-
-        <!--begin::Menu item-->
+      
         <div class="menu-item px-3">
           <div class="menu-content px-3">
             <label
@@ -132,23 +124,22 @@
               </span>
             </label>
           </div>
-        </div>
-        <!--end::Menu item-->
+        </div>  
       </div>
-      <!--end::Menu sub-->
-    </div>
+    
+    </div> -->
     <!--end::Menu item-->
 
     <!--begin::Menu item-->
-    <div class="menu-item px-5">
+    <!-- <div class="menu-item px-5">
       <router-link to="/pages/profile/overview" class="menu-link px-5">
         My Statements
       </router-link>
-    </div>
+    </div> -->
     <!--end::Menu item-->
 
     <!--begin::Menu separator-->
-    <div class="separator my-2"></div>
+    <!-- <div class="separator my-2"></div> -->
     <!--end::Menu separator-->
 
     <!--begin::Menu item-->
@@ -223,6 +214,11 @@
         Account Settings
       </router-link>
     </div>
+    <div class="menu-item px-5 my-1">
+      <router-link to="/apps/admins" class="menu-link px-5">
+        Add Admin
+      </router-link>
+    </div>
     <!--end::Menu item-->
 
     <!--begin::Menu item-->
@@ -238,7 +234,7 @@
 import { getAssetPath } from "@/core/helpers/assets";
 import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
-import { useAuthStore } from "@/stores/auth";
+import { useAuthStore } from "@/stores/auth.js";
 import { useRouter } from "vue-router";
 
 export default defineComponent({

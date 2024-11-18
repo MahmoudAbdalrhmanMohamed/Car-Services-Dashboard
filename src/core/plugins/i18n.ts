@@ -2,6 +2,9 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    all: "All",
+    admins: "Admins",
+    addAdmins: "Add Admins",
     updateService: "Update Service",
     packages: "Packages",
     opening_CloseTime: "Opening - Closing Time",
@@ -123,6 +126,9 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    all: "الكل",
+    admins: "المسؤولين",
+    addAdmins: "إضافة المسؤولين",
     updateService: "تعديل الخدمة",
     packages: "الباقات",
     opening_CloseTime: "وقت الفتح - الإغلاق",

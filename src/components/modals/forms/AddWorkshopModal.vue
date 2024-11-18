@@ -27,7 +27,6 @@
         >
           <div class="modal-body py-10 px-lg-17">
             <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
-              <!-- Basic Brand Information -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2"
                   >Name In Arabic</label
@@ -90,7 +89,7 @@
                 <label class="required fs-6 fw-semibold mb-2">services</label>
                 <el-form-item prop="services">
                   <el-input
-                    v-model.number="formData.services"
+                    v-model="formData.services"
                     type="text"
                     placeholder="services"
                   />
@@ -118,16 +117,75 @@
                   />
                 </el-form-item>
               </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">models</label>
-                <el-form-item prop="models">
-                  <el-input
-                    v-model="formData.models"
-                    type="text"
-                    placeholder="models"
-                  />
-                </el-form-item>
+
+              <div id="kt_docs_repeater_nested">
+                <div
+                  v-for="(model, modelIndex) in formData.models"
+                  :key="modelIndex"
+                  class="form-group grid gap-2 md:grid-cols-2 my-4 h-fit"
+                >
+                  <div class="w-full">
+                    <label class="required fs-6 fw-semibold mb-2"
+                      >Model Name (Arabic):</label
+                    >
+                    <el-form-item
+                      :prop="`models.${modelIndex}.nameAr`"
+                      :rules="[
+                        {
+                          required: true,
+                          message: 'Model name in Arabic is required',
+                        },
+                      ]"
+                    >
+                      <el-input
+                        v-model="model.nameAr"
+                        type="text"
+                        placeholder="Model name in Arabic"
+                      />
+                    </el-form-item>
+                  </div>
+
+                  <div class="w-full">
+                    <label class="fs-6 fw-semibold mb-2 required"
+                      >Model Name (English):</label
+                    >
+                    <el-form-item
+                      :prop="`models.${modelIndex}.nameEn`"
+                      :rules="[
+                        {
+                          required: true,
+                          message: 'Model name in English is required',
+                        },
+                      ]"
+                    >
+                      <el-input
+                        v-model="model.nameEn"
+                        type="text"
+                        placeholder="Model name in English"
+                      />
+                    </el-form-item>
+                  </div>
+
+                  <div class="col-span-2 justify-self-end">
+                    <button
+                      class="btn btn-sm btn-light-danger"
+                      @click="removeModel(modelIndex)"
+                      type="button"
+                    >
+                      <KTIcon icon-name="trash" icon-class="fs-5" /> Delete
+                      Model
+                    </button>
+                  </div>
+                </div>
+                <button
+                  class="btn btn-flex btn-light-primary mt-5 w-fit mb-2"
+                  @click="addModel"
+                  type="button"
+                >
+                  <KTIcon icon-name="plus" icon-class="fs-3" /> Add Model
+                </button>
               </div>
+
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">instagram</label>
                 <el-form-item prop="socialMedias">
@@ -173,14 +231,18 @@
                   >Days Per Week</label
                 >
                 <el-form-item prop="daysPerWeek">
-                  <el-select-v2
-                    v-model="formData.daysPerWeek"
-                    multiple
-                    filterable
-                    :options="options"
-                    placeholder="Select working days"
-                  >
-                  </el-select-v2>
+                  <div class="d-flex flex-wrap gap-2">
+                    <el-checkbox-group v-model="formData.daysPerWeek">
+                      <el-checkbox
+                        v-for="option in options"
+                        :key="option.value"
+                        :value="option.value"
+                        class="me-3 mb-2"
+                      >
+                        {{ option.label }}
+                      </el-checkbox>
+                    </el-checkbox-group>
+                  </div>
                 </el-form-item>
               </div>
               <div class="fv-row mb-7">
@@ -188,10 +250,12 @@
                   >Opening - CloseTime</label
                 >
                 <el-form-item prop="opening_CloseTime">
-                  <el-input
+                  <el-time-picker
                     v-model="formData.opening_CloseTime"
-                    type="text"
-                    placeholder="Opening - CloseTime"
+                    is-range
+                    range-separator="To"
+                    start-placeholder="Opening time"
+                    end-placeholder="Close time"
                   />
                 </el-form-item>
               </div>
@@ -259,7 +323,7 @@ const formData = ref({
   rating: "",
   services: "",
   visits: "",
-  models: "",
+  models: [{ nameAr: "", nameEn: "" }],
   opening_CloseTime: "",
   socialMedias: [
     { platform: "instagram", url: "" },
@@ -381,14 +445,14 @@ const resetForm = () => {
     rating: "",
     services: "",
     visits: "",
-    models: "",
+    models: [],
     socialMedias: [
       { platform: "instagram", url: "" },
       { platform: "facebook", url: "" },
       { platform: "whatsapp", url: "" },
       { platform: "telegram", url: "" },
     ],
-    daysPerWeek: [], // Reset to an empty array
+    daysPerWeek: [],
     opening_CloseTime: "",
     files: [],
   };
@@ -399,7 +463,8 @@ const submit = () => {
   formRef.value.validate((valid) => {
     if (valid) {
       loading.value = true;
-      console.log(formData.value.daysPerWeek);
+
+      console.log(formData.value);
 
       emit("data", formData.value);
       setTimeout(() => {
@@ -420,4 +485,15 @@ const options = ref([
   { label: "Thursday", value: "Thursday" },
   { label: "Friday", value: "Friday" },
 ]);
+
+const addModel = () => {
+  formData.value.models.push({
+    nameAr: "",
+    nameEn: "",
+  });
+};
+
+const removeModel = (index) => {
+  formData.value.models.splice(index, 1);
+};
 </script>

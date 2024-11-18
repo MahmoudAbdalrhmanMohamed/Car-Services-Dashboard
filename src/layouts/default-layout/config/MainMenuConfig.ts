@@ -34,8 +34,20 @@ const MainMenuConfig: Array<MenuItem> = [
         bootstrapIcon: "bi-printer",
         sub: [
           {
+            heading: "all",
+            route: "/apps/cars-management/all",
+          },
+          {
             heading: "brands",
             route: "/apps/cars-management/brands",
+          },
+          {
+            heading: "models",
+            route: "/apps/cars-management/models",
+          },
+          {
+            heading: "years",
+            route: "/apps/cars-management/years",
           },
         ],
       },
@@ -72,6 +84,18 @@ const MainMenuConfig: Array<MenuItem> = [
           {
             heading: "packages",
             route: "/apps/packages",
+          },
+        ],
+      },
+      {
+        sectionTitle: "admins",
+        route: "/admins",
+        keenthemesIcon: "graph-up",
+        bootstrapIcon: "bi-printer",
+        sub: [
+          {
+            heading: "addAdmins",
+            route: "/apps/admins",
           },
         ],
       },

@@ -34,7 +34,7 @@
             type="button"
             class="btn btn-primary"
             data-bs-toggle="modal"
-            data-bs-target="#kt_modal_add_brand"
+            data-bs-target="#kt_modal_add_brand_name"
           >
             <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addBrand") }}
           </button>
@@ -70,50 +70,27 @@
         checkbox-label="id"
       >
         <template v-slot:name="{ row: brand }">{{ brand.name }}</template>
-        <template v-slot:models="{ row: brand }">
-          <span
-            v-for="(model, index) in brand.models"
-            :key="model.name"
-            :class="modelBadgeClass(index)"
-            class="m-2 flex w-fit"
-          >
-            {{ model.name }}
-          </span>
-        </template>
-        <template v-slot:years="{ row: brand }">
-          <div class="my-2" v-for="(model, index) in brand.models" :key="index">
-            <span
-              v-for="(year, idx) in model.years"
-              :key="idx"
-              :class="yearBadgeClass(index)"
-              class="mx-2 w-16 inline-block text-center"
-            >
-              {{ year.year }}
-            </span>
-          </div>
-        </template>
-       
+
         <template v-slot:actions="{ row: brand }">
           <a
             href="#"
             class="btn btn-sm btn-light btn-active-light-primary"
-            data-kt-menu-trigger="click"
-            data-kt-menu-placement="bottom-end"
-            data-kt-menu-flip="top-end"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
           >
             {{ $t("actions") }}
             <KTIcon icon-name="down" icon-class="fs-5 m-0" />
           </a>
           <div
-            class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
-            data-kt-menu="true"
+            class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
+            aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
               <button
                 type="button"
                 class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
-                data-bs-target="#kt_modal_update_brand"
+                data-bs-target="#kt_modal_update_brand_name"
                 @click="openEditModal(brand)"
               >
                 {{ $t("edit") }}
@@ -136,21 +113,23 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, watch, onMounted } from "vue";
+import { Dropdown } from "bootstrap";
+
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
-import AddBrandModal from "@/components/modals/forms/AddBrandModal.vue";
-import UpdateBrandModal from "@/components/modals/forms/UpdateBrandModal.vue";
-import brandsData from "@/core/data/brands.js";
+import AddBrandModal from "@/components/modals/forms/AddBrandModalName.vue";
+import UpdateBrandModal from "@/components/modals/forms/UpdateBrandModalName.vue";
 import arraySort from "array-sort";
 import { useI18n } from "vue-i18n";
-const { t,locale } = useI18n();
+import { useFetch } from "@vueuse/core";
+const { locale } = useI18n();
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
-const tableData = ref([...brandsData]);
-const initialBrands = ref([...brandsData]);
+const tableData = ref([]);
+const initialBrands = ref([]);
 
 const tableHeader = ref([
   {
@@ -159,19 +138,7 @@ const tableHeader = ref([
     sortEnabled: true,
     columnWidth: 175,
   },
-  {
-    columnName: "models",
-    columnLabel: "models",
-    sortEnabled: true,
-    columnWidth: 250,
-  },
-  {
-    columnName: "years",
-    columnLabel: "years",
-    sortEnabled: true,
-    columnWidth: 230,
-  },
-  
+
   {
     columnName: "actions",
     columnLabel: "actions",
@@ -180,20 +147,30 @@ const tableHeader = ref([
   },
 ]);
 
-const badgeClasses = [
-  "badge-primary",
-  "badge-secondary",
-  "badge-success",
-  "badge-danger",
-  "badge-warning",
-  "badge-info",
-];
+const fetching = async () => {
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale,
+        },
+      },
+    ).json();
+    tableData.value = [...data.value.data];
+    initialBrands.value = [...data.value.data];
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
 
-const modelBadgeClass = (index) => badgeClasses[index % badgeClasses.length];
-const yearBadgeClass = (index) => badgeClasses[index % badgeClasses.length];
+// Fetching directly without onMounted
+fetching(); // Directly calling the function
 
-onMounted(() => {
-  initialBrands.value = [...tableData.value];
+// Watch for locale changes and re-fetch data if needed
+watch(locale, async () => {
+  await fetching();
 });
 
 const searchItems = () => {
@@ -260,6 +237,15 @@ const updateData = (updatedData) => {
     }
   });
 };
+
+onMounted(() => {
+  const dropdownElements = document.querySelectorAll(
+    '[data-bs-toggle="dropdown"]',
+  );
+  dropdownElements.forEach((element) => {
+    new Dropdown(element);
+  });
+});
 </script>
 
 <style scoped>
