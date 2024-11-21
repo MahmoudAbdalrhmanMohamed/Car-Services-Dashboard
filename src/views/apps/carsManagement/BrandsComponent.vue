@@ -109,7 +109,7 @@
 
   <ExportCustomerModal />
   <AddBrandModal @data="addNewBrand" />
-  <UpdateBrandModal :currentBrand="currentBrand" @updateData="updateData" />
+  <UpdateBrandModalName :currentBrand="currentBrand" @updateData="updateData" />
 </template>
 
 <script setup>
@@ -119,10 +119,11 @@ import { Dropdown } from "bootstrap";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddBrandModal from "@/components/modals/forms/AddBrandModalName.vue";
-import UpdateBrandModal from "@/components/modals/forms/UpdateBrandModalName.vue";
+import UpdateBrandModalName from "@/components/modals/forms/UpdateBrandModalName.vue";
 import arraySort from "array-sort";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
+import Swal from "sweetalert2";
 const { locale } = useI18n();
 
 const currentBrand = ref(null);
@@ -154,7 +155,8 @@ const fetching = async () => {
       {
         method: "GET",
         headers: {
-          "X-localization": locale,
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
       },
     ).json();
@@ -188,9 +190,21 @@ const deleteSelectedBrands = () => {
   selectedIds.value = [];
 };
 
-const deleteBrand = (id) => {
+const deleteBrand = async (id) => {
+  await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    },
+  });
   tableData.value = tableData.value.filter((item) => item.id !== id);
   initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
+  Swal.fire({
+    text: "DELETE Successfully",
+    icon: "success",
+    confirmButtonText: "Ok Got It",
+    customClass: { confirmButton: "btn btn-primary" },
+  });
 };
 
 const sortTable = (sortData) => {
@@ -209,13 +223,7 @@ const openEditModal = (brand) => {
 const addNewBrand = (newData) => {
   const newBrand = {
     name: locale.value === "ar" ? newData.nameAr : newData.nameEn,
-    models: newData.models.map((model) => {
-      return {
-        name: locale.value === "ar" ? model.nameAr : model.nameEn,
-        years: model.years.map((year) => year),
-      };
-    }),
-    id: Math.floor(Math.random() * 99999) + 1,
+    id: newData.id,
   };
 
   tableData.value.push(newBrand);
@@ -227,12 +235,6 @@ const updateData = (updatedData) => {
     if (el.id === currentBrand.value.id) {
       el.name = locale.value === "ar" ? updatedData.nameAr : updatedData.nameEn;
 
-      el.models = updatedData.models.map((model) => {
-        return {
-          name: locale.value === "ar" ? model.nameAr : model.nameEn,
-          years: model.years.map((yearObj) => ({ year: yearObj.year })),
-        };
-      });
       return true;
     }
   });

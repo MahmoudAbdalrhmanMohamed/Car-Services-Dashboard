@@ -90,7 +90,7 @@ const MainMenuConfig: Array<MenuItem> = [
       {
         sectionTitle: "admins",
         route: "/admins",
-        keenthemesIcon: "graph-up",
+        keenthemesIcon: "technology-3",
         bootstrapIcon: "bi-printer",
         sub: [
           {

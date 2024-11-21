@@ -39,49 +39,52 @@
             >
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">
-                  Name In Arabic
+                  {{ $t("nameInArabic") }}
                 </label>
                 <el-form-item prop="nameAr">
                   <el-input
                     v-model="formData.nameAr"
                     type="text"
-                    placeholder="الاسم باللغة العربية"
+                    :placeholder="$t('nameInArabic')"
                   />
                 </el-form-item>
               </div>
 
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">
-                  Name In English
+                  {{ $t("nameInEnglish") }}
                 </label>
                 <el-form-item prop="nameEn">
                   <el-input
                     v-model="formData.nameEn"
                     type="text"
-                    placeholder="Name in English"
+                    :placeholder="$t('nameInEnglish')"
                   />
                 </el-form-item>
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Upload Images</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("uploadPhoto")
+                }}</label>
                 <el-form-item prop="files">
                   <el-upload
                     v-model:file-list="formData.files"
                     class="upload-demo"
-                    :auto-upload="false"
-                    list-type="picture-card"
                     :limit="1"
-                    :before-upload="validateFile"
+                    :auto-upload="false"
+                    accept=".jpg,.png"
+                    list-type="picture-card"
+                    :on-change="handleUpload"
                     :on-preview="handlePreview"
                     :on-remove="handleRemove"
                   >
-                    <el-button type="primary">Select Images</el-button>
-                    <template #tip>
-                      <div class="el-upload__tip">
-                        Only jpg/png files under 500KB are allowed.
+                    <el-button type="primary">{{
+                      $t("uploadPhoto")
+                    }}</el-button>
+                    <template v-if="errorVal" #tip>
+                      <div class="el-upload__tip text-red-500">
+                        {{ $t("messageError") }}
                       </div>
                     </template>
                   </el-upload>
@@ -98,7 +101,7 @@
               @click="resetForm"
               aria-label="Discard Changes"
             >
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
@@ -106,11 +109,11 @@
               type="submit"
             >
               <span v-if="!loading" class="indicator-label">
-                Update Service
+                {{ $t("updateService") }}
                 <KTIcon icon-name="arrow-right" icon-class="fs-2 me-2 me-0" />
               </span>
               <span v-if="loading" class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -121,6 +124,9 @@
       </div>
     </div>
   </div>
+  <el-dialog v-model="dialogVisible">
+    <img w-full :src="dialogImageUrl" alt="Preview Image" />
+  </el-dialog>
 </template>
 
 <script setup>
@@ -139,10 +145,13 @@ const props = defineProps({
 });
 
 // Emits
-const emit = defineEmits(["newRow"]);
+const emit = defineEmits(["updateData"]);
 
 // Refs
-const { locale } = useI18n();
+const dialogImageUrl = ref("");
+const dialogVisible = ref(false);
+const errorVal = ref(false);
+const { locale, t } = useI18n();
 const changeImg = ref(false);
 const formRef = ref(null);
 const idRef = ref(null);
@@ -156,62 +165,30 @@ const formData = ref({
 
 // Validation Rules
 const rules = ref({
-  nameAr: [
-    {
-      required: true,
-      message: "Service name in Arabic is required",
-      trigger: "change",
-    },
-  ],
-  nameEn: [
-    {
-      required: true,
-      message: "Service name in English is required",
-      trigger: "change",
-    },
-  ],
-  files: [
-    {
-      required: true,
-      message: "Please upload a file",
-      trigger: "change",
-    },
-  ],
+  nameAr: [{ required: true, message: t("serviceError"), trigger: "blur" }],
+  nameEn: [{ required: true, message: t("serviceErrorEn"), trigger: "blur" }],
+  files: [{ required: true, message: t("imageFile"), trigger: "change" }],
 });
 
 // File Handlers
-const validateFile = (file) => {
-  const isValidType = ["image/jpeg", "image/png"].includes(file.type);
-  const isValidSize = file.size / 1024 / 1024 < 500; // File size in KB
+const handleRemove = (file) => {
+  console.log("File removed:", file.raw);
+  errorVal.value = false;
+};
 
-  if (!isValidType) {
-    Swal.fire({
-      text: "Only JPG/PNG files are allowed.",
-      icon: "error",
-      confirmButtonText: "Okay",
-    });
+const handleUpload = (file) => {
+  if (file.size / 1024 / 1024 > 0.5) {
+    errorVal.value = true;
     return false;
   }
-
-  if (!isValidSize) {
-    Swal.fire({
-      text: "File size exceeds 500KB limit.",
-      icon: "error",
-      confirmButtonText: "Okay",
-    });
-    return false;
-  }
-
+  errorVal.value = false;
+  changeImg.value = true;
   return true;
 };
 
-const handleRemove = (file) => {
-  console.log("File removed:", file);
-  changeImg.value = true;
-};
-const handlePreview = (file) => {
-  console.log("Preview file:", file);
-  changeImg.value = true;
+const handlePreview = (uploadFile) => {
+  dialogImageUrl.value = uploadFile.url;
+  dialogVisible.value = true;
 };
 
 // Reset Form
@@ -228,93 +205,85 @@ const submit = async () => {
     if (!valid) return;
 
     loading.value = true;
-    const formDataToSend = new FormData();
 
+    const formDataToSend = new FormData();
     formDataToSend.append("name[ar]", formData.value.nameAr);
     formDataToSend.append("name[en]", formData.value.nameEn);
     if (formData.value.files.length > 0 && changeImg.value) {
       formDataToSend.append("image_file", formData.value.files[0].raw);
     }
-    // formDataToSend.append("_method", "PUT");
 
     try {
       const { data } = await useFetch(
         `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${idRef.value}?_method=PUT`,
-        { method: "POST", body: formDataToSend },
+        {
+          method: "POST",
+          body: formDataToSend,
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            token: localStorage.getItem("authToken"),
+          },
+        },
       ).json();
 
       loading.value = false;
 
-      if (data.value && data.value.status) {
+      if (data.value?.status) {
         resetForm();
         Swal.fire({
-          text: "Form has been successfully submitted!",
+          text: t("formSubmitSuccess"),
           icon: "success",
-          confirmButtonText: "Ok, got it!",
+          confirmButtonText: t("ok"),
           customClass: { confirmButton: "btn btn-primary" },
         });
         hideModal(addCustomerModalRef.value);
-        emit("newRow", data.value);
+        emit("updateData", data.value);
+      } else {
+        throw new Error(t("formSubmitError"));
       }
     } catch (error) {
       loading.value = false;
       Swal.fire({
-        text: "There was an error submitting the form.",
+        text: t("formSubmitError"),
         icon: "error",
-        confirmButtonText: "Try again",
+        confirmButtonText: t("tryAgain"),
         customClass: { confirmButton: "btn btn-danger" },
       });
     }
   });
 };
-// Fetch Service Name
+
 const fetchServiceName = async (id, lang) => {
-  try {
-    const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
-      {
-        method: "GET",
-        headers: { "X-localization": lang },
+  loading.value = true;
+  const { data } = await useFetch(
+    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
+    {
+      headers: {
+        "X-localization": lang,
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    ).json();
-    return data.value.data.name;
-  } catch {
-    return "";
-  }
+    },
+  ).json();
+  loading.value = false;
+
+  return data.value.data.name;
 };
 
-// Watch for currentService changes
 watch(
   () => props.currentService,
   async (newService) => {
-    if (newService) {
-      idRef.value = newService.id || null;
-
-      const [nameAr, nameEn] = await Promise.all([
-        locale.value === "ar"
-          ? newService.name
-          : fetchServiceName(newService.id, "ar"),
-        locale.value === "en"
-          ? newService.name
-          : fetchServiceName(newService.id, "en"),
-      ]);
-
-      formData.value = {
-        nameAr,
-        nameEn,
-        files: newService.image
-          ? [
-              {
-                url: newService.image,
-                name: newService.image || "unknown",
-                raw: null,
-              },
-            ]
-          : [],
-      };
-    } else {
-      resetForm();
-    }
+    idRef.value = newService.id || null;
+    const [nameAr, nameEn] = await Promise.all([
+      fetchServiceName(newService.id, "ar"),
+      fetchServiceName(newService.id, "en"),
+    ]);
+    formData.value = {
+      nameAr,
+      nameEn,
+      files: newService.image
+        ? [{ url: newService.image, name: "uploaded", raw: null }]
+        : [],
+    };
   },
 );
 </script>

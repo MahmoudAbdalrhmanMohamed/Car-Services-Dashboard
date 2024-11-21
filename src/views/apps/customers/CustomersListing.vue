@@ -12,7 +12,7 @@
             v-model="search"
             @input="searchItems"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Customers"
+            :placeholder="$t('searchServices')"
           />
         </div>
       </div>
@@ -52,7 +52,7 @@
             type="button"
             class="btn btn-danger"
             @click="deleteFewCustomers"
-            aria-label="Delete selected customers"
+            aria-label="Delete Selected Services"
           >
             {{ $t("deleteSelected") }}
           </button>
@@ -210,8 +210,11 @@ const deleteCustomer = async (id) => {
   const { data } = await useFetch(
     `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
     {
-      method:"DELETE"
-    }
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      },
+    },
   ).json();
   if (data.value.status) {
     Swal.fire({

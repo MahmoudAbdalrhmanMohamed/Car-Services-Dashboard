@@ -8,9 +8,8 @@
   >
     <div class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
-        <!-- Modal Header -->
         <div class="modal-header" id="kt_modal_update_user_header">
-          <h2 class="fw-bold">Update User</h2>
+          <h2 class="fw-bold">{{ $t("updateUser") }}</h2>
           <button
             id="kt_modal_update_user_close"
             data-bs-dismiss="modal"
@@ -21,124 +20,77 @@
           </button>
         </div>
 
-        <!-- Form -->
         <el-form
           @submit.prevent="submit"
           :model="formData"
           :rules="rules"
           ref="formRef"
         >
-          <!-- Modal Body -->
           <div class="modal-body py-10 px-lg-17">
-            <div class="scroll-y me-n7 pe-7" id="kt_modal_update_user_scroll">
+            <div
+              class="scroll-y me-n7 pe-7"
+              id="kt_modal_update_user_scroll"
+              data-kt-scroll="true"
+              data-kt-scroll-activate="{default: false, lg: true}"
+              data-kt-scroll-max-height="auto"
+              data-kt-scroll-dependencies="#kt_modal_update_user_header"
+              data-kt-scroll-wrappers="#kt_modal_update_user_scroll"
+              data-kt-scroll-offset="300px"
+            >
               <!-- First Name -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">First Name</label>
-                <el-form-item prop="firstName">
+                <label class="required fs-6 fw-semibold mb-2">
+                  {{ $t("firstName") }}
+                </label>
+                <el-form-item prop="first_name">
                   <el-input
-                    v-model="formData.firstName"
+                    v-model="formData.first_name"
                     type="text"
-                    placeholder="First Name"
+                    :placeholder="$t('firstName')"
                   />
                 </el-form-item>
               </div>
 
               <!-- Last Name -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Last Name</label>
-                <el-form-item prop="lastName">
+                <label class="required fs-6 fw-semibold mb-2">
+                  {{ $t("lastName") }}
+                </label>
+                <el-form-item prop="last_name">
                   <el-input
-                    v-model="formData.lastName"
+                    v-model="formData.last_name"
                     type="text"
-                    placeholder="Last Name"
+                    :placeholder="$t('lastName')"
                   />
                 </el-form-item>
               </div>
 
-              <!-- Phone Number -->
+              <!-- Photo Upload -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Phone Number</label
-                >
-                <el-form-item prop="phoneNum">
-                  <el-input
-                    v-model="formData.phoneNum"
-                    type="tel"
-                    placeholder="Phone Number"
-                  />
-                </el-form-item>
-              </div>
-
-              <!-- Car Year -->
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Car Year</label>
-                <el-form-item prop="carYear">
-                  <el-input
-                    v-model="formData.carYear"
-                    type="number"
-                    placeholder="Car Year"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">points</label>
-                <el-form-item prop="points">
-                  <el-input
-                    v-model="formData.points"
-                    type="number"
-                    placeholder="points"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Points Transaction</label
-                >
-                <el-form-item prop="points">
-                  <el-input
-                    v-model="formData.pointsTransaction"
-                    type="number"
-                    placeholder="points Transaction"
-                  />
-                </el-form-item>
-              </div>
-
-              <!-- Car Model -->
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Car Model</label>
-                <el-form-item prop="carModel">
-                  <el-input
-                    v-model="formData.carModel"
-                    type="text"
-                    placeholder="Car Model"
-                  />
-                </el-form-item>
-              </div>
-
-              <!-- Verified Switch -->
-              <div class="fv-row mb-7">
-                <el-form-item label="Verified">
-                  <el-switch v-model="formData.verified" />
-                </el-form-item>
-              </div>
-
-              <!-- File Upload -->
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Upload Photo</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("uploadPhoto")
+                }}</label>
                 <el-form-item prop="files">
                   <el-upload
                     v-model:file-list="formData.files"
                     class="upload-demo"
                     :limit="1"
                     :auto-upload="false"
+                    accept=".jpg,.png"
                     list-type="picture-card"
+                    :on-change="handleUpload"
+                    :on-preview="handlePreview"
+                    :on-remove="handleRemove"
                   >
-                    <el-button type="primary">Select files</el-button>
+                    <el-button type="primary">{{
+                      $t("uploadPhoto")
+                    }}</el-button>
                     <template #tip>
-                      <div class="el-upload__tip">
-                        jpg/png files with a size less than 500kb
+                      <div
+                        class="el-upload__tip"
+                        :class="{ 'text-danger': errorVal }"
+                      >
+                        {{ $t("messageError") }}
                       </div>
                     </template>
                   </el-upload>
@@ -147,7 +99,6 @@
             </div>
           </div>
 
-          <!-- Modal Footer -->
           <div class="modal-footer flex-center">
             <button
               type="button"
@@ -155,19 +106,16 @@
               @click="resetForm"
               aria-label="Discard Changes"
             >
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary d-flex items-center"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">
-                Update User
-                <KTIcon icon-name="arrow-right" icon-class="fs-2 me-2 me-0" />
-              </span>
+              <span v-if="!loading">{{ $t("updateUser") }}</span>
               <span v-if="loading" class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -178,124 +126,157 @@
       </div>
     </div>
   </div>
+
+  <!-- Image Preview Dialog -->
+  <el-dialog v-model="dialogVisible">
+    <img width="100%" :src="dialogImageUrl" alt="Preview Image" />
+  </el-dialog>
 </template>
 
 <script setup>
 import { ref, watch } from "vue";
-import Swal from "sweetalert2/dist/sweetalert2.js";
+import Swal from "sweetalert2";
+import { useFetch } from "@vueuse/core";
+import { hideModal } from "../../../core/helpers/modal.ts";
 
-// Define props and emit
+// Props
 const props = defineProps({
   currentUser: {
     type: Object,
-    default: () => ({}),
+    required: false, // Make it optional to allow null or undefined
+    default: () => null, // Provide a default value
   },
 });
+
+// Emits
 const emit = defineEmits(["updateData"]);
 
+// Refs
 const formRef = ref(null);
-const updateUserModalRef = ref(null);
+const dialogImageUrl = ref("");
+const dialogVisible = ref(false);
+const errorVal = ref(false);
+const changeImg = ref(false);
 const loading = ref(false);
 
-// Initialize form data
 const formData = ref({
-  firstName: "",
-  lastName: "",
-  phoneNum: "",
-  carModel: "",
-  carYear: "",
-  points: "",
-  pointsTransaction: "",
-  verified: false,
+  first_name: "",
+  last_name: "",
   files: [],
 });
 
-// Validation rules
+// Validation Rules
 const rules = ref({
-  firstName: [
+  first_name: [
     { required: true, message: "First name is required", trigger: "blur" },
   ],
-  lastName: [
+  last_name: [
     { required: true, message: "Last name is required", trigger: "blur" },
   ],
-  phoneNum: [
-    { required: true, message: "Phone number is required", trigger: "blur" },
-    {
-      pattern: /^[0-9]+$/,
-      message: "Phone number must be numeric",
-      trigger: "blur",
-    },
-  ],
-  carYear: [
-    { required: true, message: "Year is required", trigger: "blur" },
-    {
-      validator: (rule, value, callback) => {
-        const yearRegex = /^[0-9]{4}$/;
-        if (!yearRegex.test(value))
-          callback(new Error("Year must be a 4-digit number"));
-        else callback();
-      },
-      trigger: "blur",
-    },
-  ],
-  carModel: [
-    { required: true, message: "Car model is required", trigger: "blur" },
-  ],
-  points: [{ required: true, message: "points is required", trigger: "blur" }],
-  pointsTransaction: [
-    { required: true, message: "points is required", trigger: "blur" },
-  ],
   files: [
-    {
-      required: true,
-      message: "Please select at least one file",
-      trigger: "change",
-    },
+    { required: true, message: "Please upload an image", trigger: "change" },
   ],
 });
 
-// Reset form and close modal
-const resetForm = () => {
-  formRef.value.resetFields();
-};
-
-// Handle form submission
-const submit = () => {
-  formRef.value.validate((valid) => {
-    if (valid) {
-      loading.value = true;
-      emit("updateData", formData.value);
-      loading.value = false;
-      Swal.fire({
-        text: "Form has been successfully submitted!",
-        icon: "success",
-        confirmButtonText: "Ok, got it!",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-      resetForm();
-    }
-  });
-};
-
-// Watch prop to update form data
+// Watch currentUser to populate formData
 watch(
   () => props.currentUser,
   (newUser) => {
     if (newUser) {
       formData.value = {
-        firstName: newUser.firstName || "",
-        lastName: newUser.lastName || "",
-        phoneNum: newUser.phone || "",
-        carModel: newUser.carModel || "",
-        carYear: newUser.carYear || "",
-        points: newUser.points || "",
-        pointsTransaction: newUser.pointsTransaction || "",
-        verified: newUser.verified || false,
-        files: newUser.photo ? [{ url: newUser.photo }] : [],
+        first_name: newUser.first_name || "",
+        last_name: newUser.last_name || "",
+        files: newUser.image
+          ? [{ url: newUser.image, name: "Uploaded Image", raw: null }]
+          : [],
       };
     } else {
-      resetForm();
+      resetForm(); // Reset form if no user is selected
     }
   },
 );
+
+// File Handlers
+const handleRemove = () => {
+  errorVal.value = false;
+};
+
+const handleUpload = (file) => {
+  if (file.size / 1024 / 1024 > 0.5) {
+    errorVal.value = true;
+    return false;
+  }
+  errorVal.value = false;
+  changeImg.value = true;
+  return true;
+};
+
+const handlePreview = (file) => {
+  dialogImageUrl.value = file.url;
+  dialogVisible.value = true;
+};
+
+// Reset Form
+const resetForm = () => {
+  formRef.value?.resetFields();
+  formData.value = {
+    first_name: "",
+    last_name: "",
+    files: [],
+  };
+};
+
+// Submit Form
+const submit = async () => {
+  if (!formRef.value) return;
+
+  formRef.value.validate(async (valid) => {
+    if (!valid) return;
+
+    loading.value = true;
+
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append("first_name", formData.value.first_name);
+      formDataToSend.append("last_name", formData.value.last_name);
+
+      if (formData.value.files.length && changeImg.value) {
+        formDataToSend.append("photo", formData.value.files[0].raw);
+      }
+
+      const { data } = await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${props.currentUser.id}?_method="PUT"`,
+        {
+          method: "POST",
+          body: formDataToSend,
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
+        },
+      ).json();
+
+      loading.value = false;
+
+      if (data.value?.status) {
+        Swal.fire({
+          text: "User updated successfully!",
+          icon: "success",
+          confirmButtonText: "OK",
+        });
+        emit("updateData", data.value.data);
+        resetForm();
+        hideModal("kt_modal_update_user");
+      } else {
+        throw new Error("Update failed");
+      }
+    } catch (error) {
+      loading.value = false;
+      Swal.fire({
+        text: "Failed to update user. Please try again.",
+        icon: "error",
+        confirmButtonText: "Retry",
+      });
+    }
+  });
+};
 </script>

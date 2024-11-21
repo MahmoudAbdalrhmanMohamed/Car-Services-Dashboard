@@ -9,7 +9,7 @@
     <div class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Add Brand</h2>
+          <h2 class="fw-bold">Update Brand</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -178,7 +178,7 @@
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Add Brand</span>
+              <span v-if="!loading" class="indicator-label">Update Brand</span>
               <span v-else class="indicator-progress">
                 Please wait...
                 <span

@@ -2,6 +2,16 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    updateUser: "Update User",
+    type: "Type",
+    imageFile: "Please select an image",
+    serviceErrorEn: "Service name in English is required",
+    serviceError: "Service name in Arabic is required",
+    messageError: "file with a size less than 500kb",
+    nameInEnglish: "Name In English",
+    nameInArabic: "Name In Arabic",
+    searchServices: "Search Services",
+    modelName: "Model Name",
     all: "All",
     admins: "Admins",
     addAdmins: "Add Admins",
@@ -126,6 +136,16 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    updateUser: "تعديل المستخدم",
+    type: "النوع",
+    imageFile: "يرجى اختيار صورة",
+    serviceErrorEn: "اسم الخدمة باللغة الإنجليزية مطلوب",
+    serviceError: "اسم الخدمة باللغة العربية مطلوب",
+    messageError: "الصور يجب ان تكون اقل من 500 كيلوبت",
+    nameInEnglish: "الاسم بالإنجليزية",
+    nameInArabic: "الاسم بالعربية",
+    searchServices: "خدمات البحث",
+    modelName: "اسم النموذج",
     all: "الكل",
     admins: "المسؤولين",
     addAdmins: "إضافة المسؤولين",

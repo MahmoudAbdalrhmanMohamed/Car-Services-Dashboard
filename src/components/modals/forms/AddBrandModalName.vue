@@ -53,8 +53,6 @@
                   />
                 </el-form-item>
               </div>
-
-            
             </div>
           </div>
 
@@ -85,6 +83,7 @@
 <script setup>
 import { ref } from "vue";
 import Swal from "sweetalert2";
+import { useFetch } from "@vueuse/core";
 
 const emit = defineEmits(["data"]);
 
@@ -93,7 +92,6 @@ const formRef = ref(null);
 const formData = ref({
   nameAr: "",
   nameEn: "",
-  models: [{ nameAr: "", nameEn: "", years: [{ year: "" }] }],
 });
 
 // Validation rules
@@ -114,54 +112,35 @@ const rules = {
   ],
 };
 
-const validateYear = (rule, value, callback) => {
-  const yearRegex = /^[0-9]{4}$/;
-  if (!value || !yearRegex.test(value)) {
-    callback(new Error("Year must be a 4-digit number"));
-  } else {
-    callback();
-  }
-};
-
-const addModel = () => {
-  formData.value.models.push({
-    nameAr: "",
-    nameEn: "",
-    years: [{ year: "" }],
-  });
-};
-
-const removeModel = (index) => {
-  formData.value.models.splice(index, 1);
-};
-
-const addYear = (modelIndex) => {
-  formData.value.models[modelIndex].years.push({ year: "" });
-};
-
-const removeYear = (modelIndex, yearIndex) => {
-  formData.value.models[modelIndex].years.splice(yearIndex, 1);
-};
-
 const resetForm = () => {
   formData.value = {
     nameAr: "",
     nameEn: "",
-    models: [{ nameAr: "", nameEn: "", years: [{ year: "" }] }],
   };
   formRef.value.resetFields();
 };
 
 const submit = () => {
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
-      emit("data", formData.value);
-      setTimeout(() => {
-        loading.value = false;
-        Swal.fire("Form submitted successfully!", "", "success");
-        resetForm();
-      }, 1500);
+      const formDataToSend = new formData();
+      formDataToSend.append("name[en]", formData.value.nameEn);
+      formDataToSend.append("name[ar]", formData.value.nameAr);
+      const { data } = await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+        {
+          method: "POST",
+          body: formDataToSend,
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
+        },
+      );
+      emit("data", data.value.data);
+      loading.value = false;
+      Swal.fire("Form submitted successfully!", "", "success");
+      resetForm();
     }
   });
 };

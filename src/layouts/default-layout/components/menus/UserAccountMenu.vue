@@ -236,6 +236,7 @@ import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuthStore } from "@/stores/auth.js";
 import { useRouter } from "vue-router";
+import { useFetch } from "@vueuse/core";
 
 export default defineComponent({
   name: "kt-user-menu",
@@ -260,8 +261,11 @@ export default defineComponent({
       },
     };
 
-    const signOut = () => {
-      store.logout();
+    const signOut = async () => {
+      // store.logout();
+      await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/years`);
+      localStorage.removeItem("authToken");
+
       router.push({ name: "sign-in" });
     };
 

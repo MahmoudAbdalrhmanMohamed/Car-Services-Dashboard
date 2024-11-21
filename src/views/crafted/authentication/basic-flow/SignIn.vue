@@ -12,19 +12,8 @@
       <div class="text-center mb-10">
         <!--begin::Title-->
         <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">Sign In</h1>
-        <!--end::Title-->
-
-        <!--begin::Link-->
-        <!-- <div class="text-gray-500 fw-semibold fs-4">
-          New Here?
-
-          <router-link to="/sign-up" class="link-primary fw-bold">
-            Create an Account
-          </router-link>
-        </div> -->
-        <!--end::Link-->
       </div>
-      <!--begin::Heading-->
+      <!--end::Heading-->
 
       <!--begin::Input group-->
       <div class="fv-row mb-10">
@@ -39,6 +28,7 @@
           type="text"
           name="email"
           autocomplete="off"
+          v-model="dataLogin.email"
         />
         <!--end::Input-->
         <div class="fv-plugins-message-container">
@@ -57,13 +47,6 @@
           <label class="form-label fw-bold text-gray-900 fs-6 mb-0"
             >Password</label
           >
-          <!--end::Label-->
-
-          <!--begin::Link-->
-          <!-- <router-link to="/password-reset" class="link-primary fs-6 fw-bold">
-            Forgot Password ?
-          </router-link> -->
-          <!--end::Link-->
         </div>
         <!--end::Wrapper-->
 
@@ -74,6 +57,7 @@
           type="password"
           name="password"
           autocomplete="off"
+          v-model="dataLogin.password"
         />
         <!--end::Input-->
         <div class="fv-plugins-message-container">
@@ -118,8 +102,13 @@ import { useRouter } from "vue-router";
 import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
-// import { useFetch } from "@vueuse/core";
+import { useFetch } from "@vueuse/core";
 import { useAuthStore } from "@/stores/auth.js";
+
+const dataLogin = ref({
+  email: "",
+  password: "",
+});
 
 const store = useAuthStore();
 const router = useRouter();
@@ -133,42 +122,43 @@ const login = Yup.object().shape({
 
 // Form submit function
 const onSubmitLogin = async (values) => {
-  // Clear existing errors
-  store.logout();
-  localStorage.setItem('authTocken','')
-
   if (submitButton.value) {
     submitButton.value.disabled = true;
     submitButton.value.setAttribute("data-kt-indicator", "on");
   }
 
-  // const {data} = await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`, {
-  //   method: "POST",
-  //   body: {
-  //     email: values.email,
-  //     password: values.password,
-  //   },
-  // });
-  // Send login request
-  await store.login(values);
-  const error = Object.values(store.errors);
+  try {
+    const dataToSend = new FormData();
+    dataToSend.append("email", dataLogin.value.email);
+    dataToSend.append("password", dataLogin.value.password);
 
-  if (error.length === 0) {
-    Swal.fire({
-      text: "You have successfully logged in!",
-      icon: "success",
-      buttonsStyling: false,
-      confirmButtonText: "Ok, got it!",
-      heightAuto: false,
-      customClass: {
-        confirmButton: "btn fw-semibold btn-light-primary",
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`,
+      {
+        method: "POST",
+        body: dataToSend,
       },
-    }).then(() => {
-      router.push({ name: "dashboard" });
-    });
-  } else {
+    ).json();
+
+    if (data.value.data.token) {
+      localStorage.setItem("authToken", data.value.data.token);
+
+      Swal.fire({
+        text: "You have successfully logged in!",
+        icon: "success",
+        buttonsStyling: false,
+        confirmButtonText: "Ok, got it!",
+        heightAuto: false,
+        customClass: {
+          confirmButton: "btn fw-semibold btn-light-primary",
+        },
+      }).then(() => {
+        router.push({ name: "dashboard" });
+      });
+    }
+  } catch (error) {
     Swal.fire({
-      text: error[0],
+      text: error.message || "Something went wrong. Please try again.",
       icon: "error",
       buttonsStyling: false,
       confirmButtonText: "Try again!",
@@ -176,14 +166,12 @@ const onSubmitLogin = async (values) => {
       customClass: {
         confirmButton: "btn fw-semibold btn-light-danger",
       },
-    }).then(() => {
-      store.errors = {};
     });
-  }
-
-  if (submitButton.value) {
-    submitButton.value.removeAttribute("data-kt-indicator");
-    submitButton.value.disabled = false;
+  } finally {
+    if (submitButton.value) {
+      submitButton.value.removeAttribute("data-kt-indicator");
+      submitButton.value.disabled = false;
+    }
   }
 };
 </script>

@@ -34,9 +34,9 @@
             type="button"
             class="btn btn-primary"
             data-bs-toggle="modal"
-            data-bs-target="#kt_modal_add_brand"
+            data-bs-target="#kt_modal_add_model"
           >
-            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addBrand") }}
+            <KTIcon icon-name="plus" icon-class="fs-2" /> add model
           </button>
         </div>
         <div
@@ -69,51 +69,33 @@
         :checkbox-enabled="true"
         checkbox-label="id"
       >
-        <template v-slot:name="{ row: brand }">{{ brand.name }}</template>
-        <template v-slot:models="{ row: brand }">
-          <span
-            v-for="(model, index) in brand.models"
-            :key="model.name"
-            :class="modelBadgeClass(index)"
-            class="m-2 flex w-fit"
-          >
-            {{ model.name }}
-          </span>
-        </template>
-        <template v-slot:years="{ row: brand }">
-          <div class="my-2" v-for="(model, index) in brand.models" :key="index">
-            <span
-              v-for="(year, idx) in model.years"
-              :key="idx"
-              :class="yearBadgeClass(index)"
-              class="mx-2 w-16 inline-block text-center"
-            >
-              {{ year.value }}
-            </span>
-          </div>
-        </template>
+        <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{
+          brand.name.ar
+        }}</template>
+        <template v-else v-slot:name="{ row: brand }">{{
+          brand.name.en
+        }}</template>
 
         <template v-slot:actions="{ row: brand }">
           <a
             href="#"
             class="btn btn-sm btn-light btn-active-light-primary"
-            data-kt-menu-trigger="click"
-            data-kt-menu-placement="bottom-end"
-            data-kt-menu-flip="top-end"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
           >
             {{ $t("actions") }}
             <KTIcon icon-name="down" icon-class="fs-5 m-0" />
           </a>
           <div
-            class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
-            data-kt-menu="true"
+            class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
+            aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
               <button
                 type="button"
                 class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
-                data-bs-target="#kt_modal_update_brand"
+                data-bs-target="#kt_modal_update_model"
                 @click="openEditModal(brand)"
               >
                 {{ $t("edit") }}
@@ -131,45 +113,36 @@
   </div>
 
   <ExportCustomerModal />
-  <AddBrandModal @data="addNewBrand" />
-  <UpdateBrandModal :currentBrand="currentBrand" @updateData="updateData" />
+  <AddModelModal @data="addNewBrand" />
+  <UpdateModelModal :currentBrand="currentBrand" @updateData="updateData" />
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, watch, onMounted } from "vue";
+import { Dropdown } from "bootstrap";
+
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
-import AddBrandModal from "@/components/modals/forms/AddBrandModal.vue";
-import UpdateBrandModal from "@/components/modals/forms/UpdateBrandModalName.vue";
-import brands from "@/core/data/brands.js";
+import AddModelModal from "@/components/modals/forms/AddModelModal.vue";
+import UpdateModelModal from "@/components/modals/forms/UpdateModelModal.vue";
 import arraySort from "array-sort";
 import { useI18n } from "vue-i18n";
+import { useFetch } from "@vueuse/core";
+import Swal from "sweetalert2";
 const { locale } = useI18n();
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
-const tableData = ref([...brands]);
-const initialBrands = ref([...brands]);
+const tableData = ref([]);
+const initialBrands = ref([]);
 
 const tableHeader = ref([
   {
-    columnName: "brandName",
+    columnName: "modelName",
     columnLabel: "name",
     sortEnabled: true,
     columnWidth: 175,
-  },
-  {
-    columnName: "models",
-    columnLabel: "models",
-    sortEnabled: true,
-    columnWidth: 250,
-  },
-  {
-    columnName: "years",
-    columnLabel: "years",
-    sortEnabled: true,
-    columnWidth: 230,
   },
 
   {
@@ -180,38 +153,31 @@ const tableHeader = ref([
   },
 ]);
 
-const badgeClasses = [
-  "badge-primary",
-  "badge-secondary",
-  "badge-success",
-  "badge-danger",
-  "badge-warning",
-  "badge-info",
-];
+const fetching = async () => {
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+    tableData.value = [...data.value.data];
+    initialBrands.value = [...data.value.data];
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
 
-// const fetching = async () => {
-//   try {
-//     await getData(locale);
-//     tableData.value = [...brands.value];
-//     initialBrands.value = [...brands.value];
-//   } catch (error) {
-//     console.error("Error fetching data:", error);
-//   }
-// };
+// Fetching directly without onMounted
+fetching(); // Directly calling the function
 
-// // Fetching directly without onMounted
-// fetching(); // Directly calling the function
-
-// // Watch for locale changes and re-fetch data if needed
-// watch(locale, async () => {
-//   await fetching();
-// });
-
-const modelBadgeClass = (index) => badgeClasses[index % badgeClasses.length];
-const yearBadgeClass = (index) => badgeClasses[index % badgeClasses.length];
-
-onMounted(() => {
-  initialBrands.value = [...tableData.value];
+// Watch for locale changes and re-fetch data if needed
+watch(locale, async () => {
+  await fetching();
 });
 
 const searchItems = () => {
@@ -229,9 +195,21 @@ const deleteSelectedBrands = () => {
   selectedIds.value = [];
 };
 
-const deleteBrand = (id) => {
+const deleteBrand = async (id) => {
+  await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    },
+  });
   tableData.value = tableData.value.filter((item) => item.id !== id);
   initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
+  Swal.fire({
+    text: "DELETE Successfully",
+    icon: "success",
+    confirmButtonText: "Ok Got It",
+    customClass: { confirmButton: "btn btn-primary" },
+  });
 };
 
 const sortTable = (sortData) => {
@@ -250,13 +228,7 @@ const openEditModal = (brand) => {
 const addNewBrand = (newData) => {
   const newBrand = {
     name: locale.value === "ar" ? newData.nameAr : newData.nameEn,
-    models: newData.models.map((model) => {
-      return {
-        name: locale.value === "ar" ? model.nameAr : model.nameEn,
-        years: model.years.map((year) => year),
-      };
-    }),
-    id: Math.floor(Math.random() * 99999) + 1,
+    id: newData.id,
   };
 
   tableData.value.push(newBrand);
@@ -268,16 +240,19 @@ const updateData = (updatedData) => {
     if (el.id === currentBrand.value.id) {
       el.name = locale.value === "ar" ? updatedData.nameAr : updatedData.nameEn;
 
-      el.models = updatedData.models.map((model) => {
-        return {
-          name: locale.value === "ar" ? model.nameAr : model.nameEn,
-          years: model.years.map((yearObj) => ({ year: yearObj.year })),
-        };
-      });
       return true;
     }
   });
 };
+
+onMounted(() => {
+  const dropdownElements = document.querySelectorAll(
+    '[data-bs-toggle="dropdown"]',
+  );
+  dropdownElements.forEach((element) => {
+    new Dropdown(element);
+  });
+});
 </script>
 
 <style scoped>

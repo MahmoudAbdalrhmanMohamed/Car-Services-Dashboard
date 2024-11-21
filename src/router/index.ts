@@ -77,7 +77,7 @@ const routes: Array<RouteRecordRaw> = [
           import("@/views/apps/carsManagement/ModelsComponent.vue"),
         meta: {
           pageTitle: "Models",
-          breadcrumbs: ["Apps", "Cars Management" , "Models"],
+          breadcrumbs: ["Apps", "Cars Management", "Models"],
         },
       },
       {
@@ -87,7 +87,7 @@ const routes: Array<RouteRecordRaw> = [
           import("@/views/apps/carsManagement/YearsComponent.vue"),
         meta: {
           pageTitle: "Years",
-          breadcrumbs: ["Apps", "Cars Management","Years"],
+          breadcrumbs: ["Apps", "Cars Management", "Years"],
         },
       },
       {
@@ -96,7 +96,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("@/views/apps/carsManagement/AllBrands.vue"),
         meta: {
           pageTitle: "All",
-          breadcrumbs: ["Apps", "Cars Management","All"],
+          breadcrumbs: ["Apps", "Cars Management", "All"],
         },
       },
       {
@@ -106,7 +106,7 @@ const routes: Array<RouteRecordRaw> = [
           import("@/views/apps/carsManagement/BrandsComponent.vue"),
         meta: {
           pageTitle: "Brands",
-          breadcrumbs: ["Apps", "Cars Management","Brands"],
+          breadcrumbs: ["Apps", "Cars Management", "Brands"],
         },
       },
       {
@@ -371,26 +371,26 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore();
-  const configStore = useConfigStore();
-
-  // current page view title
   document.title = `${to.meta.pageTitle} - ${import.meta.env.VITE_APP_NAME}`;
 
-  // reset config to initial state
-  configStore.resetLayoutConfig();
+  // Check if the route requires authentication
+  if (to.meta.middleware === "auth") {
+    const token = localStorage.getItem("authToken");
 
-  // verify auth token before each page change
-  authStore.verifyAuth();
-
-  // before page access check if page requires authentication
-  if (to.meta.middleware == "auth") {
-    if (authStore.isAuthenticated) {
-      next();
+    if (token) {
+      // User is authenticated, allow access
+      if (to.name === "sign-in") {
+        // Prevent access to sign-in if already logged in
+        next({ name: "dashboard" }); // Redirect to a default authenticated page
+      } else {
+        next(); // Proceed to the requested route
+      }
     } else {
+      // No token, redirect to sign-in
       next({ name: "sign-in" });
     }
   } else {
+    // Route does not require authentication
     next();
   }
 });
