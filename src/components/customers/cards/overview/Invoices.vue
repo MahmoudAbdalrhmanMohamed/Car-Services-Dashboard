@@ -5,7 +5,7 @@
     <div class="card-header border-0">
       <!--begin::Card title-->
       <div class="card-title">
-        <h2>poisnts</h2>
+        <h2>points transucation</h2>
       </div>
     </div>
     <!--end::Card header-->

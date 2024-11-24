@@ -369,6 +369,17 @@
                 >{{ $t("view") }}</router-link
               >
             </div>
+            <div class="menu-item px-3">
+              <button
+                type="button"
+                class="menu-link px-3 w-full"
+                data-bs-toggle="modal"
+                data-bs-target="#kt_modal_reset_user_password"
+                @click="openEditModal(user)"
+              >
+                rest Password
+              </button>
+            </div>
           </div>
         </template>
       </Datatable>
@@ -381,6 +392,7 @@
     :currentWorkshop="currentWorkshop"
     @updateData="updateData"
   />
+  <RestUserPasswordModal :userId="currentUser" />
 </template>
 
 <script setup>
@@ -389,6 +401,7 @@ import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddWorkshopModal from "@/components/modals/forms/AddWorkshopModal.vue";
 import UpdateWorkshopModal from "@/components/modals/forms/UpdateWorkshopModal.vue";
+import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import users from "@/core/data/workshops.js";
 import arraySort from "array-sort";
 import { MenuComponent } from "@/assets/ts/components";

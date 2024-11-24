@@ -13,7 +13,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Customers"
+            placeholder="Search Users"
           />
         </div>
       </div>
@@ -24,26 +24,7 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        >
-          <button
-            type="button"
-            class="btn btn-light-primary me-3"
-            data-bs-toggle="modal"
-            data-bs-target="#kt_customers_export_modal"
-          >
-            <KTIcon icon-name="exit-up" icon-class="fs-2" />
-            {{ $t("export") }}
-          </button>
-          <!-- <button
-            type="button"
-            class="btn btn-primary"
-            data-bs-toggle="modal"
-            data-bs-target="#kt_modal_add_user"
-          >
-            <KTIcon icon-name="plus" icon-class="fs-2" />
-            {{ $t("addUser") }}
-          </button> -->
-        </div>
+        ></div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -71,10 +52,12 @@
         @on-items-select="onItemSelect"
         :data="tableData"
         :header="tableHeader"
-        :enable-items-per-page-dropdown="true"
+        :enable-items-per-page-dropdown="false"
         :checkbox-enabled="true"
         checkbox-label="id"
         ref="pdfTable"
+        :totalPages="Number(dataVal)"
+        @page-change="fetching"
       >
         <template v-slot:first_name="{ row: user }">{{
           user.first_name
@@ -114,10 +97,29 @@
                 {{ $t("edit") }}
               </button>
             </div>
+
             <div class="menu-item px-3">
               <a @click="deleteCustomer(user.id)" class="menu-link px-3">{{
                 $t("delete")
               }}</a>
+            </div>
+            <div class="menu-item px-3">
+              <router-link
+                class="menu-link px-3"
+                :to="`/apps/users/user/${user.id}`"
+                >{{ $t("view") }}
+              </router-link>
+            </div>
+            <div class="menu-item px-3">
+              <button
+                type="button"
+                class="menu-link px-3 w-full"
+                data-bs-toggle="modal"
+                data-bs-target="#kt_modal_reset_user_password"
+                @click="openEditModal(user)"
+              >
+                rest Password
+              </button>
             </div>
           </div>
         </template>
@@ -126,6 +128,7 @@
   </div>
   <ExportCustomerModal />
   <AddCustomerModal @newRow="addNewRow" />
+  <RestUserPasswordModal :userId="currentUser" />
   <UpdateUserModal @updateData="updateData" :currentUser="currentUser" />
 </template>
 
@@ -136,9 +139,10 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddCustomerModal from "@/components/modals/forms/AddUserModal.vue";
+import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
 
 const currentUser = ref(null);
@@ -147,12 +151,13 @@ const search = ref("");
 const tableData = ref([]);
 const initCustomers = ref([]);
 const { locale } = useI18n();
+const dataVal = ref();
 
 // Fetch customers
-const fetching = async () => {
+const fetching = async (page = 1) => {
   try {
     const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users`,
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -163,15 +168,22 @@ const fetching = async () => {
     ).json();
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...data.value.data.data];
+    dataVal.value = data.value.data.meta.total;
   } catch (error) {
     console.error("Error fetching data:", error);
   }
 };
 
-fetching();
+// Fetch initial data
+fetching(1);
 
-watch(locale, fetching);
+// Watch locale and refetch data on change
+watch(
+  () => locale.value, // Source to watch
+  () => fetching(1), // Callback to run on source change
+);
 
+// Table header configuration
 const tableHeader = ref([
   {
     columnName: "firstName",
@@ -221,10 +233,10 @@ const tableHeader = ref([
 const deleteCustomer = async (id) => {
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: "You are about to delete this customer.",
+    text: "You are about to block this user.",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonText: "Yes, delete it!",
+    confirmButtonText: "Yes, block it!",
     cancelButtonText: "No, cancel!",
     customClass: {
       confirmButton: "btn btn-danger",
@@ -252,24 +264,20 @@ const deleteCustomer = async (id) => {
       );
 
       Swal.fire({
-        title: "Deleted!",
-        text: "The customer has been deleted.",
+        title: "Blocked!",
+        text: "The customer has been blocked.",
         icon: "success",
         confirmButtonText: "OK",
-        customClass: {
-          confirmButton: "btn btn-primary",
-        },
+        customClass: { confirmButton: "btn btn-primary" },
       });
     } catch (error) {
-      console.error("Error deleting customer:", error);
+      console.error("Error blocking user:", error);
       Swal.fire({
         title: "Error!",
-        text: "Failed to delete the customer. Please try again.",
+        text: "Failed to block the user. Please try again.",
         icon: "error",
         confirmButtonText: "OK",
-        customClass: {
-          confirmButton: "btn btn-danger",
-        },
+        customClass: { confirmButton: "btn btn-danger" },
       });
     }
   }
@@ -281,10 +289,10 @@ const deleteSelectedCustomers = async () => {
 
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: `You are about to delete ${selectedIds.value.length} customers.`,
+    text: `You are about to block ${selectedIds.value.length} users.`,
     icon: "warning",
     showCancelButton: true,
-    confirmButtonText: "Yes, delete them!",
+    confirmButtonText: "Yes, block them!",
     cancelButtonText: "No, cancel!",
     customClass: {
       confirmButton: "btn btn-danger",
@@ -313,41 +321,39 @@ const deleteSelectedCustomers = async () => {
       );
 
       Swal.fire({
-        title: "Deleted!",
-        text: "The selected customers have been deleted.",
+        title: "Blocked!",
+        text: "The selected users have been Blocked.",
         icon: "success",
         confirmButtonText: "OK",
-        customClass: {
-          confirmButton: "btn btn-primary",
-        },
+        customClass: { confirmButton: "btn btn-primary" },
       });
       selectedIds.value = [];
     } catch (error) {
-      console.error("Error deleting selected customers:", error);
+      console.error("Error blocking selected users:", error);
       Swal.fire({
         title: "Error!",
-        text: "Failed to delete some customers. Please try again.",
+        text: "Failed to block some users. Please try again.",
         icon: "error",
         confirmButtonText: "OK",
-        customClass: {
-          confirmButton: "btn btn-danger",
-        },
+        customClass: { confirmButton: "btn btn-danger" },
       });
     }
   }
 };
 
+// Open edit modal
 const openEditModal = (user) => {
   currentUser.value = user ? { ...user } : null;
 };
 
+// Add new row
 const addNewRow = (data) => {
   const newUser = {
-    id: Math.floor(Math.random() * 99999) + 1,
-    firstName: data.firstName,
-    lastName: data.lastName,
+    id: data.id,
+    first_name: data.firstName,
+    last_name: data.lastName,
     phone: data.phoneNum,
-    photo: data.files[0]?.url || "",
+    image: data.files[0]?.url || "",
     date: new Date()
       .toLocaleString("en-US", {
         year: "numeric",
@@ -364,30 +370,18 @@ const addNewRow = (data) => {
   initCustomers.value.push(newUser);
 };
 
+// Update user data
 const updateData = (updatedUser) => {
   const index = tableData.value.findIndex(
     (user) => user.id === currentUser.value.id,
   );
   if (index !== -1) {
-    tableData.value[index] = {
-      ...currentUser.value,
-      ...updatedUser,
-      date: new Date()
-        .toLocaleString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        })
-        .replace(",", "")
-        .replace(" ", "-"),
-    };
+    tableData.value[index] = { ...currentUser.value, ...updatedUser };
   }
   currentUser.value = null;
 };
 
+// Debounced search
 const debouncedSearch = debounce(() => {
   if (search.value) {
     const lowerSearch = search.value.toLowerCase();
@@ -403,10 +397,12 @@ const debouncedSearch = debounce(() => {
   }
 }, 300);
 
+// Handle item selection
 const onItemSelect = (selectedItems) => {
   selectedIds.value = selectedItems;
 };
 
+// Sort table data
 const sort = ({ label, order }) => {
   const reverse = order === "desc";
   tableData.value.sort((a, b) =>
@@ -416,6 +412,7 @@ const sort = ({ label, order }) => {
   );
 };
 
+// Initialize dropdowns
 onMounted(() => {
   const dropdownElements = document.querySelectorAll(
     '[data-bs-toggle="dropdown"]',
