@@ -42,15 +42,15 @@
               <!-- Days of the Week -->
               <h4 class="fw-semibold mb-5">Working Days</h4>
               <el-form-item prop="day_week">
-                <el-checkbox-group v-model="formData.day_week">
-                  <el-checkbox
+                <el-radio-group v-model="formData.day_week">
+                  <el-radio
                     v-for="day in daysOfWeek"
                     :key="day.value"
-                    :label="day.value"
+                    :value="day.value"
                   >
-                    {{ day.label }}
-                  </el-checkbox>
-                </el-checkbox-group>
+                    {{ day.value }}
+                  </el-radio>
+                </el-radio-group>
               </el-form-item>
 
               <!-- Opening and Closing Times -->
@@ -101,8 +101,8 @@
 <script setup>
 import { ref, watch } from "vue";
 import Swal from "sweetalert2";
+import { useFetch } from "@vueuse/core";
 
-// Props
 const props = defineProps({
   currentUser: {
     type: Object,
@@ -110,37 +110,32 @@ const props = defineProps({
   },
 });
 
-// Emit Event
 const emit = defineEmits(["updateData"]);
 
-// Form Data and Loading State
 const formRef = ref(null);
 const loading = ref(false);
 
 const formData = ref({
-  day_week: [], // Array of selected days
-  openingCloseTime: [], // Array of [start, end] times
+  day_week: "", // Single value instead of an array
+  openingCloseTime: [],
 });
 
-// Days of the Week Options
 const daysOfWeek = [
-  { label: "sunday", value: "sunday" },
-  { label: "monday", value: "monday" },
-  { label: "tuesday", value: "tuesday" },
-  { label: "wednesday", value: "wednesday" },
-  { label: "thursday", value: "thursday" },
-  { label: "friday", value: "friday" },
-  { label: "saturday", value: "saturday" },
+  { label: "السبت", value: "السبت" },
+  { label: "الأحد", value: "الأحد" },
+  { label: "الاثنين", value: "الاثنين" },
+  { label: "الثلاثاء", value: "الثلاثاء" },
+  { label: "الأربعاء", value: "الأربعاء" },
+  { label: "الخميس", value: "الخميس" },
+  { label: "الجمعة", value: "الجمعة" },
 ];
 
-// Validation Rules
 const rules = {
   day_week: [
     {
       required: true,
-      type: "array",
-      message: "At least one day must be selected",
-      trigger: "change",
+      message: "Please select a day",
+      trigger: "blur",
     },
   ],
   openingCloseTime: [
@@ -153,46 +148,78 @@ const rules = {
   ],
 };
 
-// Watch for Prop Changes
+// Watch for prop changes
 watch(
   () => props.currentUser,
   (newUser) => {
     if (newUser) {
-      formData.value.day_week = newUser.day_week || [];
+      formData.value.day_week = newUser.day_week;
+
+      const today = new Date();
+      const parseTime = (time) => {
+        const [hours, minutes, seconds] = time.split(":");
+        return new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate(),
+          hours,
+          minutes,
+          seconds,
+        );
+      };
+
       formData.value.openingCloseTime = [
-        newUser.opening_time + ":00" || "",
-        newUser.closing_time + ":00" || "",
+        parseTime(newUser.opening_time),
+        parseTime(newUser.closing_time),
       ];
-      
     }
   },
 );
 
-// Reset Form Function
 const resetForm = () => {
   formRef.value.resetFields();
 };
 
-// Submit Form Function
 const submit = () => {
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
 
-      // Emit the updated data
-      const updatedData = {
-        id: props.currentUser.id,
-        day_week: formData.value.day_week,
-        opening_time: formData.value.openingCloseTime[0],
-        closing_time: formData.value.openingCloseTime[1],
+      const formatTime = (date) => {
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        const seconds = String(date.getSeconds()).padStart(2, "0");
+        return `${hours}:${minutes}:${seconds}`;
       };
 
-      setTimeout(() => {
-        emit("updateData", updatedData);
+      const updatedData = ref({
+        id: props.currentUser.id,
+        day_week: formData.value.day_week,
+        opening_time: formatTime(formData.value.openingCloseTime[0]),
+        closing_time: formatTime(formData.value.openingCloseTime[1]),
+      });
+
+      const dataTo = new FormData();
+
+      dataTo.append("day_week", updatedData.day_week);
+      dataTo.append("opening_time", updatedData.opening_time);
+      dataTo.append("closing_time", updatedData.closing_time);
+      const { data } = await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops/schedules/${props.currentUser.id}?_method="PUT"`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
+          body: dataTo,
+        },
+      ).json();
+      if (data.value.status) {
+        emit("updateData", updatedData.value);
         loading.value = false;
         Swal.fire("Schedule updated successfully!", "", "success");
         resetForm();
-      }, 1500);
+      }
     }
   });
 };

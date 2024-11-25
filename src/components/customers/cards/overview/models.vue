@@ -1,5 +1,6 @@
 <template>
-  <div class="card mb-6 mb-xl-9">
+  <p class="my-4 capitalize text-base md:text-2xl font-semibold">models</p>
+  <div :class="`card mb-6 mb-xl-9 ${cardClasses}`">
     <div class="card-header border-0 pt-6">
       <!-- Search Bar -->
       <div class="card-title">
@@ -13,7 +14,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Customers"
+            placeholder="Search"
           />
         </div>
       </div>
@@ -60,15 +61,7 @@
       >
         <!-- Services Slot -->
         <template v-slot:services="{ row: user }">
-          <div class="flex gap-2">
-            <span
-              :key="index"
-              :class="badgeClasses[index % badgeClasses.length]"
-              v-for="(service, index) in user.services || []"
-            >
-              {{ service }}
-            </span>
-          </div>
+          {{ user.model }}
         </template>
         <!-- Actions Slot -->
         <template v-slot:actions="{ row: user }">
@@ -90,7 +83,7 @@
                 type="button"
                 class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
-                data-bs-target="#kt_modal_update_model_workshop"
+                data-bs-target="#kt_modal_update_worksop_model"
                 @click="openEditModal(user)"
               >
                 {{ $t("edit") }}
@@ -113,19 +106,20 @@
   </div>
 
   <!-- Update Socials Modal -->
-  <UpdateServicesWorkshopModal
+  <UpdateWorkshopModelModal
     @updateData="updateData"
     :currentUser="currentUser"
   />
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import debounce from "lodash.debounce";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
-import UpdateServicesWorkshopModal from "@/components/modals/forms/UpdateServicesModelModal.vue";
+import UpdateWorkshopModelModal from "@/components/modals/forms/UpdateWorkshopModelModal.vue";
+import { useFetch } from "@vueuse/core";
 
 const currentUser = ref();
 const selectedIds = ref([]);
@@ -134,29 +128,33 @@ const tableData = ref([]);
 const initCustomers = ref([]);
 const { locale } = useI18n();
 
+const props = defineProps({
+  models: {
+    type: Array,
+    default: () => [], // Default to an empty array if not provided
+  },
+  cardClasses: {
+    type: String,
+    default: "",
+  },
+});
+
+tableData.value = [...props.models];
+initCustomers.value = [...tableData.value];
+
 // Table Headers
 const tableHeader = ref([
   { columnName: "Car Models", columnLabel: "services", sortEnabled: true },
   { columnName: "Actions", columnLabel: "actions", sortEnabled: false },
 ]);
 
-// Initial Static Data
-tableData.value = [
-  { id: 1, services: ["model 1", "model 2"] },
-  { id: 2, services: ["model 3"] },
-  { id: 3, services: [] },
-];
-initCustomers.value = [...tableData.value];
-
-// Badge Classes
-const badgeClasses = [
-  "badge-primary",
-  "badge-secondary",
-  "badge-success",
-  "badge-danger",
-  "badge-warning",
-  "badge-info",
-];
+const onItemSelect = (selectedItems) => {
+  selectedIds.value = selectedItems;
+};
+const deleteSelectedCustomers = () => {
+  selectedIds.value.forEach(deleteCustomer);
+  selectedIds.value = [];
+};
 
 // Search Functionality
 const debouncedSearch = debounce(() => {
@@ -175,14 +173,28 @@ const debouncedSearch = debounce(() => {
 // Delete Customer
 const deleteCustomer = async (id) => {
   const confirmed = await Swal.fire({
-    title: "Delete this customer?",
+    title: "Delete this model?",
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Yes, delete!",
   });
+
   if (confirmed.isConfirmed) {
-    tableData.value = tableData.value.filter((customer) => customer.id !== id);
-    Swal.fire("Deleted!", "The customer was removed.", "success");
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/models/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    );
+    if (data.value.status) {
+      tableData.value = tableData.value.filter(
+        (customer) => customer.id !== id,
+      );
+      Swal.fire("Deleted!", "The model was removed.", "success");
+    }
   }
 };
 
@@ -214,45 +226,10 @@ const openEditModal = (user) => {
 // Update Data
 const updateData = (updatedUser) => {
   const index = tableData.value.findIndex((user) => user.id === updatedUser.id);
-  if (index !== -1) tableData.value[index] = updatedUser;
+  if (index !== -1) {
+    if (locale.value == "ar")
+      tableData.value[index].model = updatedUser.modelAr;
+    else tableData.value[index].model = updatedUser.modelEn;
+  }
 };
 </script>
-
-<style scoped>
-.badge-primary {
-  background-color: #0d6efd;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-secondary {
-  background-color: #6c757d;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-success {
-  background-color: #198754;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-danger {
-  background-color: #dc3545;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-warning {
-  background-color: #ffc107;
-  color: #212529;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-info {
-  background-color: #0dcaf0;
-  color: #212529;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-</style>

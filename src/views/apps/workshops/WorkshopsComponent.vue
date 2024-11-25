@@ -396,7 +396,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddWorkshopModal from "@/components/modals/forms/AddWorkshopModal.vue";
@@ -406,8 +406,12 @@ import users from "@/core/data/workshops.js";
 import arraySort from "array-sort";
 import { MenuComponent } from "@/assets/ts/components";
 import { useI18n } from "vue-i18n";
-const { locale, t } = useI18n();
+import { useRoute } from "vue-router";
+import { useFetch } from "@vueuse/core";
 
+
+const route = useRoute();
+const { locale, t } = useI18n();
 const currentWorkshop = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
@@ -594,4 +598,34 @@ const updateData = (data) => {
     }
   });
 };
+// // Fetch customers
+// const fetching = async () => {
+//   try {
+//     const { data } = await useFetch(
+//       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops`,
+//       {
+//         method: "GET",
+//         headers: {
+//           "X-localization": locale.value,
+//           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+//         },
+//       },
+//     ).json();
+//     tableData.value = [...data.value.data];
+//     initCustomers.value = [...data.value.data];
+//     console.log(data.value.data);
+    
+//   } catch (error) {
+//     console.error("Error fetching data:", error);
+//   }
+// };
+
+// // Fetch initial data
+// fetching();
+
+// // Watch locale and refetch data on change
+// watch(
+//   () => locale.value,
+//   () => fetching(),
+// );
 </script>

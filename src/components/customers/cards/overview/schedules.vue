@@ -1,7 +1,7 @@
 <template>
+  <p class="my-4 capitalize text-base md:text-2xl font-semibold">schedule</p>
   <div :class="['card', cardClasses]">
     <div class="card-header border-0 pt-6">
-      <p class="flex capitalize md:text-2xl text-lg">scedules</p>
       <!-- Search Bar -->
 
       <div class="card-title">
@@ -15,7 +15,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Scedules"
+            placeholder="Search"
           />
         </div>
       </div>
@@ -39,7 +39,7 @@
           <button
             type="button"
             class="btn btn-danger"
-            @click="deleteSelectedCustomers"
+            @click="deleteSelectedBrands"
           >
             {{ $t("deleteSelected") }}
           </button>
@@ -62,15 +62,7 @@
       >
         <!-- Services Slot -->
         <template v-slot:services="{ row: user }">
-          <div class="flex gap-2">
-            <span
-              :key="index"
-              :class="badgeClasses[index % badgeClasses.length]"
-              v-for="(service, index) in user.day_week || []"
-            >
-              {{ service }}
-            </span>
-          </div>
+          {{ user.day_week }}
         </template>
         <template v-slot:opening_time="{ row: user }">
           {{ user.opening_time }}
@@ -127,25 +119,23 @@
 <script setup>
 import { ref } from "vue";
 import debounce from "lodash.debounce";
-import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import schedulesModal from "@/components/modals/forms/schedulesModal.vue";
+import { useFetch } from "@vueuse/core";
 
 // Props
-defineProps({
-  cardClasses: {
-    type: String,
-    default: "",
-  },
-});
 
 const currentUser = ref();
 const selectedIds = ref([]);
 const search = ref("");
 const tableData = ref([]);
 const initCustomers = ref([]);
-const { locale } = useI18n();
+
+const props = defineProps(["cardClasses", "schedule"]);
+
+tableData.value = [...props.schedule];
+initCustomers.value = [...props.schedule];
 
 // Table Headers
 const tableHeader = ref([
@@ -163,39 +153,6 @@ const tableHeader = ref([
   { columnName: "Actions", columnLabel: "actions", sortEnabled: false },
 ]);
 
-// Initial Static Data
-tableData.value = [
-  {
-    id: 1,
-    day_week: ["sunday", "monday"],
-    opening_time: "8:00",
-    closing_time: "18:00",
-  },
-  {
-    id: 2,
-    day_week: ["sunday", "monday"],
-    opening_time: "8:00",
-    closing_time: "18:00",
-  },
-  {
-    id: 3,
-    day_week: ["sunday", "monday"],
-    opening_time: "8:00",
-    closing_time: "18:00",
-  },
-];
-initCustomers.value = [...tableData.value];
-
-// Badge Classes
-const badgeClasses = [
-  "badge-primary",
-  "badge-secondary",
-  "badge-success",
-  "badge-danger",
-  "badge-warning",
-  "badge-info",
-];
-
 // Search Functionality
 const debouncedSearch = debounce(() => {
   if (search.value) {
@@ -210,6 +167,10 @@ const debouncedSearch = debounce(() => {
   }
 }, 300);
 
+const onItemSelect = (selectedItems) => {
+  selectedIds.value = selectedItems;
+};
+
 // Delete Customer
 const deleteCustomer = async (id) => {
   const confirmed = await Swal.fire({
@@ -219,9 +180,26 @@ const deleteCustomer = async (id) => {
     confirmButtonText: "Yes, delete!",
   });
   if (confirmed.isConfirmed) {
-    tableData.value = tableData.value.filter((customer) => customer.id !== id);
-    Swal.fire("Deleted!", "The customer was removed.", "success");
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops/schedules/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+    if (data.value.status) {
+      tableData.value = tableData.value.filter(
+        (customer) => customer.id !== id,
+      );
+      Swal.fire("Deleted!", "The customer was removed.", "success");
+    }
   }
+};
+const deleteSelectedBrands = () => {
+  selectedIds.value.forEach(deleteBrand);
+  selectedIds.value = [];
 };
 
 const sort = ({ label, order }) => {
@@ -255,42 +233,3 @@ const updateData = (updatedUser) => {
   if (index !== -1) tableData.value[index] = updatedUser;
 };
 </script>
-
-<style scoped>
-.badge-primary {
-  background-color: #0d6efd;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-secondary {
-  background-color: #6c757d;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-success {
-  background-color: #198754;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-danger {
-  background-color: #dc3545;
-  color: #fff;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-warning {
-  background-color: #ffc107;
-  color: #212529;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-.badge-info {
-  background-color: #0dcaf0;
-  color: #212529;
-  padding: 0.3em 0.5em;
-  border-radius: 0.25em;
-}
-</style>

@@ -1,6 +1,6 @@
 const workshops = [
   {
-    id: Math.floor(Math.random() * 99999) + 1,
+    id:1,
     name: "name",
     address: "address",
     phone: 546464,
