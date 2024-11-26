@@ -177,7 +177,44 @@ const props = defineProps({
 });
 
 const { locale } = useI18n();
+const fetchFormData = async () => {
+  try {
+    loading.value = true;
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/services/${props.currentUser.id}`,
+      {
+        headers: {
+          "X-localization": locale.value === "ar" ? "en" : "ar",
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
 
+    if (data.value) {
+      console.log(data.value);
+
+      formData.value = {
+        modelAr:
+          locale.value === "ar"
+            ? props.currentUser.name
+            : data.value.data.name || "",
+        modelEn:
+          locale.value === "en"
+            ? props.currentUser.name
+            : data.value.data.name || "",
+        files: [{ url: data.value.data.image }],
+      };
+    }
+    loading.value = false;
+  } catch (error) {
+    loading.value = false;
+    console.error("Error fetching model data:", error);
+    formData.value = {
+      modelAr: props.currentUser.model || "",
+      modelEn: "",
+    };
+  }
+};
 /**
  * Watchers for dynamic updates
  */
@@ -185,16 +222,6 @@ watch(
   () => props.currentUser,
   (newVal) => {
     if (newVal && newVal.id) {
-      fetchFormData();
-    }
-  },
-  { immediate: true },
-);
-
-watch(
-  () => locale.value,
-  () => {
-    if (props.currentUser && props.currentUser.id) {
       fetchFormData();
     }
   },

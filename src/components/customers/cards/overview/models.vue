@@ -188,7 +188,7 @@ const deleteCustomer = async (id) => {
           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
       },
-    );
+    ).json();
     if (data.value.status) {
       tableData.value = tableData.value.filter(
         (customer) => customer.id !== id,

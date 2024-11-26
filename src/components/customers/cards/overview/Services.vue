@@ -121,6 +121,7 @@ import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import UpdateWorkshopServicesModal from "@/components/modals/forms/UpdateWorkshopServicesModal.vue";
+import { useFetch } from "@vueuse/core";
 
 const currentUser = ref();
 const selectedIds = ref([]);
@@ -162,8 +163,18 @@ const deleteCustomer = async (id) => {
     confirmButtonText: "Yes, delete!",
   });
   if (confirmed.isConfirmed) {
-    tableData.value = tableData.value.filter((customer) => customer.id !== id);
-    Swal.fire("Deleted!", "The customer was removed.", "success");
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/services/${id}`,
+      {
+        headers: {},
+      },
+    ).json();
+    if (data.value.stauts) {
+      tableData.value = tableData.value.filter(
+        (customer) => customer.id !== id,
+      );
+      Swal.fire("Deleted!", "The customer was removed.", "success");
+    }
   }
 };
 const deleteSelectedCustomers = () => {

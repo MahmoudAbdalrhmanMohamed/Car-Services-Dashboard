@@ -137,7 +137,6 @@ import { ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
-
 import PaymentRecords from "@/components/customers/cards/overview/PaymentRecordsV2.vue";
 import Models from "@/components/customers/cards/overview/models.vue";
 import ModelsV2 from "@/components/customers/cards/overview/modelsV2.vue";

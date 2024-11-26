@@ -131,7 +131,7 @@ const fetchFormData = async () => {
     ).json();
 
     if (data.value) {
-      console.log(data.value);
+      
 
       formData.value = {
         modelAr:
@@ -165,7 +165,6 @@ watch(
       fetchFormData();
     }
   },
-  { immediate: true },
 );
 
 watch(
@@ -206,18 +205,18 @@ const submit = async () => {
       loading.value = true;
 
       try {
-        const Data = new FormData();
-        Data.append("model[en]", formData.value.modelEn);
-        Data.append("model[ar]", formData.value.modelAr);
-
         const { data } = await useFetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/models/${props.currentUser.id}?_method=PUT`,
           {
             method: "POST",
             headers: {
+              "Content-Type": "application/json",
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
-            body: Data,
+            body: {
+              "model[en]": formData.value.modelEn,
+              "model[ar]": formData.value.modelAr,
+            },
           },
         ).json();
 
