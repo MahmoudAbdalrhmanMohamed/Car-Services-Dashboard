@@ -1,10 +1,15 @@
 <template>
-  <p class="my-4 capitalize text-base md:text-2xl font-semibold">models</p>
+  <p class="my-4 capitalize text-base md:text-2xl font-semibold">
+    {{ $t("models") }}
+  </p>
   <div :class="`card mb-6 mb-xl-9 ${cardClasses}`">
     <div class="card-header border-0 pt-6">
       <!-- Search Bar -->
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="flex items-center relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -14,7 +19,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search"
+            :placeholder="$t('searchModels')"
           />
         </div>
       </div>
@@ -113,7 +118,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import debounce from "lodash.debounce";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
@@ -141,6 +146,14 @@ const props = defineProps({
 
 tableData.value = [...props.models];
 initCustomers.value = [...tableData.value];
+
+watch(
+  () => props.models,
+  (newData) => {
+    tableData.value = [...newData];
+    initCustomers.value = [...tableData.value];
+  },
+);
 
 // Table Headers
 const tableHeader = ref([

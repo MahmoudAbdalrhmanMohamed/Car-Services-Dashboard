@@ -9,7 +9,7 @@
       <h1
         class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0"
       >
-        {{ pageTitle }}
+        {{ $t(`${pageTitle}`) }}
       </h1>
       <!--end::Title-->
 
@@ -25,19 +25,19 @@
       >
         <!--begin::Item-->
         <li class="breadcrumb-item text-muted">
-          <router-link to="/" class="text-muted text-hover-primary"
-            >Home</router-link
-          >
+          <router-link to="/" class="text-muted text-hover-primary">{{
+            $t("home")
+          }}</router-link>
         </li>
         <!--end::Item-->
         <template v-for="(item, i) in breadcrumbs" :key="i">
           <!--begin::Item-->
-          <li class="breadcrumb-item">
+          <li class="mx-1 breadcrumb-item">
             <span class="bullet bg-gray-500 w-5px h-2px"></span>
           </li>
           <!--end::Item-->
           <!--begin::Item-->
-          <li class="breadcrumb-item text-muted">{{ item }}</li>
+          <li class="breadcrumb-item text-muted">{{ $t(`${item}`) }}</li>
           <!--end::Item-->
         </template>
       </ul>
@@ -48,36 +48,19 @@
   <!--end::Page title-->
 </template>
 
-<script lang="ts">
-import { computed, defineComponent } from "vue";
+<script setup>
+import { computed } from "vue";
+import { useRoute } from "vue-router";
 import {
   pageTitleBreadcrumbDisplay,
   pageTitleDirection,
   pageTitleDisplay,
 } from "@/layouts/default-layout/config/helper";
-import { useRoute } from "vue-router";
 
-export default defineComponent({
-  name: "layout-page-title",
-  components: {},
-  setup() {
-    const route = useRoute();
+// Access the current route
+const route = useRoute();
 
-    const pageTitle = computed(() => {
-      return route.meta.pageTitle;
-    });
-
-    const breadcrumbs = computed(() => {
-      return route.meta.breadcrumbs;
-    });
-
-    return {
-      pageTitle,
-      breadcrumbs,
-      pageTitleDisplay,
-      pageTitleBreadcrumbDisplay,
-      pageTitleDirection,
-    };
-  },
-});
+// Computed properties for page title and breadcrumbs
+const pageTitle = computed(() => route.meta.pageTitle);
+const breadcrumbs = computed(() => route.meta.breadcrumbs);
 </script>

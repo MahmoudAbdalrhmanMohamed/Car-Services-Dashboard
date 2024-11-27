@@ -1,12 +1,13 @@
 <template>
-  <div
-    class="col-sm-12 col-md-7 d-flex align-items-center justify-content-center justify-content-md-end"
-  >
+  <div class="flex items-center md:justify-end">
     <div class="dataTables_paginate paging_simple_numbers">
       <ul class="pagination">
         <li
           class="paginate_button page-item"
-          :class="{ disabled: isInFirstPage }"
+          :class="[
+            { disabled: isInFirstPage },
+            locale === 'ar' ? 'rotate-180' : '',
+          ]"
           :style="{ cursor: !isInFirstPage ? 'pointer' : 'auto' }"
         >
           <a class="page-link" @click="onClickFirstPage">
@@ -16,7 +17,10 @@
 
         <li
           class="paginate_button page-item"
-          :class="{ disabled: isInFirstPage }"
+          :class="[
+            { disabled: isInFirstPage },
+            locale === 'ar' ? 'rotate-180' : '',
+          ]"
           :style="{ cursor: !isInFirstPage ? 'pointer' : 'auto' }"
         >
           <a class="page-link" @click="onClickPreviousPage">
@@ -40,7 +44,10 @@
 
         <li
           class="paginate_button page-item"
-          :class="{ disabled: isInLastPage }"
+          :class="[
+            { disabled: isInLastPage },
+            locale === 'ar' ? 'rotate-180' : '',
+          ]"
           :style="{ cursor: !isInLastPage ? 'pointer' : 'auto' }"
         >
           <a class="paginate_button page-link" @click="onClickNextPage">
@@ -50,7 +57,10 @@
 
         <li
           class="paginate_button page-item"
-          :class="{ disabled: isInLastPage }"
+          :class="[
+            { disabled: isInLastPage },
+            locale === 'ar' ? 'rotate-180' : '',
+          ]"
           :style="{ cursor: !isInLastPage ? 'pointer' : 'auto' }"
         >
           <a class="paginate_button page-link" @click="onClickLastPage">
@@ -65,6 +75,7 @@
 <script lang="ts">
 import { getAssetPath } from "@/core/helpers/assets";
 import { computed, defineComponent } from "vue";
+import { useI18n } from "vue-i18n";
 
 export default defineComponent({
   name: "table-pagination",
@@ -95,6 +106,7 @@ export default defineComponent({
   },
   emits: ["page-change"],
   setup(props, { emit }) {
+    const { locale } = useI18n();
     const startPage = computed(() => {
       const floorVal = Math.floor(props.maxVisibleButtons / 2);
 
@@ -118,7 +130,7 @@ export default defineComponent({
     const endPage = computed(() => {
       return Math.min(
         startPage.value + props.maxVisibleButtons - 1,
-        props.totalPages
+        props.totalPages,
       );
     });
 
@@ -177,6 +189,7 @@ export default defineComponent({
       onClickLastPage,
       isPageActive,
       getAssetPath,
+      locale,
     };
   },
 });

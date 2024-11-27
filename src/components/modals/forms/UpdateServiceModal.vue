@@ -6,7 +6,7 @@
     tabindex="-1"
     aria-hidden="true"
   >
-    <div class="modal-dialog modal-dialog-centered mw-650px">
+    <div v-if="!loading" class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header" id="kt_modal_add_customer_header">
           <h2 class="fw-bold">{{ $t("updateService") }}</h2>
@@ -122,6 +122,9 @@
           </div>
         </el-form>
       </div>
+    </div>
+    <div v-else class="w-screen h-screen grid place-items-center">
+      <span class="loader"></span>
     </div>
   </div>
   <el-dialog v-model="dialogVisible">

@@ -9,7 +9,7 @@
     <div class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Add Year</h2>
+          <h2 class="fw-bold">{{ $t("addYear") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -29,25 +29,30 @@
             <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
               <!-- Year Input -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Year</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("year")
+                }}</label>
                 <el-form-item prop="year">
                   <el-input
                     v-model="formData.year"
                     type="text"
-                    placeholder="Enter Year"
+                    :placeholder="$t('enterYear')"
                   />
                 </el-form-item>
               </div>
 
               <!-- Multi-Select Models Dropdown -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Models</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("models")
+                }}</label>
                 <el-form-item prop="models">
                   <el-select
                     v-model="formData.models"
                     multiple
                     filterable
-                    placeholder="Select Models"
+                    :placeholder="$t('selectModels')"
+                    :class="locale === 'ar' ? '*:text-right' : ''"
                   >
                     <el-option
                       v-for="data in dataVal"
@@ -63,16 +68,18 @@
 
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Add Year</span>
+              <span v-if="!loading" class="indicator-label">{{
+                $t("addYear")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -178,5 +185,4 @@ const submit = () => {
     }
   });
 };
-
 </script>

@@ -42,7 +42,10 @@
       </div>
       <template v-else>
         <!--begin::sidebar mobile toggle-->
-        <div class="d-flex align-items-center d-lg-none ms-n3 me-1 me-md-2">
+        <div
+          :class="locale === 'ar' ? '-mr-3 ml-1 md:ml-2' : '-ml-3 mr-1 md:mr-2'"
+          class="flex items-center lg:hidden"
+        >
           <div
             class="btn btn-icon btn-active-color-primary w-35px h-35px"
             id="kt_app_sidebar_mobile_toggle"
@@ -78,9 +81,8 @@
   <!--end::Header-->
 </template>
 
-<script lang="ts">
+<script setup>
 import { getAssetPath } from "@/core/helpers/assets";
-import { defineComponent } from "vue";
 import KTHeaderMenu from "@/layouts/default-layout/components/header/menu/Menu.vue";
 import KTHeaderNavbar from "@/layouts/default-layout/components/header/Navbar.vue";
 import {
@@ -88,26 +90,8 @@ import {
   headerWidthFluid,
   layout,
   themeMode,
-  headerDesktopFixed,
-  headerMobileFixed,
 } from "@/layouts/default-layout/config/helper";
+import { useI18n } from "vue-i18n";
 
-export default defineComponent({
-  name: "layout-header",
-  components: {
-    KTHeaderMenu,
-    KTHeaderNavbar,
-  },
-  setup() {
-    return {
-      layout,
-      headerWidthFluid,
-      headerDisplay,
-      themeMode,
-      getAssetPath,
-      headerDesktopFixed,
-      headerMobileFixed,
-    };
-  },
-});
+const { locale } = useI18n();
 </script>

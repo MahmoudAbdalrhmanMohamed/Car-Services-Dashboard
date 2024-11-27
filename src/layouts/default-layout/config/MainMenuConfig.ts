@@ -33,10 +33,10 @@ const MainMenuConfig: Array<MenuItem> = [
         keenthemesIcon: "wrench",
         bootstrapIcon: "bi-printer",
         sub: [
-          {
-            heading: "all",
-            route: "/apps/cars-management/all",
-          },
+          // {
+          //   heading: "all",
+          //   route: "/apps/cars-management/all",
+          // },
           {
             heading: "brands",
             route: "/apps/cars-management/brands",

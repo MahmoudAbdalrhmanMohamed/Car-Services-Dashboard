@@ -2,7 +2,10 @@
   <div class="card">
     <div class="card-header border-0 pt-6">
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="d-flex align-items-center position-relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -12,7 +15,7 @@
             v-model="search"
             @input="searchItems"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Customers"
+            :placeholder="$t('searchWorkshop')"
           />
         </div>
       </div>
@@ -377,7 +380,7 @@
                 data-bs-target="#kt_modal_reset_user_password"
                 @click="openEditModal(user)"
               >
-                rest Password
+                {{ $t("resetPassword") }}
               </button>
             </div>
           </div>
@@ -406,12 +409,9 @@ import users from "@/core/data/workshops.js";
 import arraySort from "array-sort";
 import { MenuComponent } from "@/assets/ts/components";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
 import { useFetch } from "@vueuse/core";
 
-
-const route = useRoute();
-const { locale, t } = useI18n();
+const { locale } = useI18n();
 const currentWorkshop = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
@@ -614,7 +614,7 @@ const updateData = (data) => {
 //     tableData.value = [...data.value.data];
 //     initCustomers.value = [...data.value.data];
 //     console.log(data.value.data);
-    
+
 //   } catch (error) {
 //     console.error("Error fetching data:", error);
 //   }

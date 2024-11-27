@@ -16,10 +16,19 @@
           </div>
         </td>
         <template v-for="(properties, j) in header" :key="j">
-          <td v-if="properties.columnLabel === 'image'">
+          <td
+            :class="locale === 'ar' ? 'px-0' : ''"
+            v-if="properties.columnLabel === 'image'"
+          >
             <img alt="test" :src="row.image" class="rounded-full w-16 h-16" />
           </td>
-          <td v-else :class="{ 'text-end': j === header.length - 1 }">
+          <td
+            v-else
+            :class="[
+              locale === 'ar' ? 'text-end px-0' : 'text-start',
+              j === header.length - 1 ? 'text-end' : '',
+            ]"
+          >
             <slot :name="`${properties.columnLabel}`" :row="row">
               {{ row }}
             </slot>
@@ -32,6 +41,7 @@
 
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 export default defineComponent({
   name: "table-body-row",
@@ -50,7 +60,7 @@ export default defineComponent({
   emits: ["on-select"],
   setup(props, { emit }) {
     const selectedItems = ref<Array<any>>([]);
-
+    const { locale } = useI18n();
     watch(
       () => [...props.currentlySelectedItems],
       (currentValue) => {
@@ -71,6 +81,7 @@ export default defineComponent({
     return {
       selectedItems,
       onChange,
+      locale,
     };
   },
 });

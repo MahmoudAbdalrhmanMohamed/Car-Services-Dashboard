@@ -46,7 +46,9 @@
         class="cursor-pointer symbol symbol-35px"
         data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
         data-kt-menu-attach="parent"
-        data-kt-menu-placement="bottom-end"
+        :data-kt-menu-placement="
+          locale === 'ar' ? 'bottom-start' : 'bottom-end'
+        "
       >
         <img
           :src="getAssetPath('media/avatars/300-3.jpg')"
@@ -81,6 +83,7 @@ import KTUserMenu from "@/layouts/default-layout/components/menus/UserAccountMen
 import KTThemeModeSwitcher from "@/layouts/default-layout/components/theme-mode/ThemeModeSwitcher.vue";
 import { ThemeModeComponent } from "@/assets/ts/layout";
 import { useThemeStore } from "@/stores/theme";
+import { useI18n } from "vue-i18n";
 
 export default defineComponent({
   name: "header-navbar",
@@ -93,6 +96,8 @@ export default defineComponent({
   setup() {
     const store = useThemeStore();
 
+    const { locale } = useI18n();
+
     const themeMode = computed(() => {
       if (store.mode === "system") {
         return ThemeModeComponent.getSystemMode();
@@ -103,6 +108,7 @@ export default defineComponent({
     return {
       themeMode,
       getAssetPath,
+      locale,
     };
   },
 });

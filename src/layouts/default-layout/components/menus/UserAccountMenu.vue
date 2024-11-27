@@ -28,125 +28,10 @@
         <!--end::Username-->
       </div>
     </div>
-    <!--end::Menu item-->
-
-    <!--begin::Menu separator-->
-    <div class="separator my-2"></div>
-    <!--end::Menu separator-->
-
-    <!--begin::Menu item-->
-    <!-- <div class="menu-item px-5">
-      <router-link to="/pages/profile/overview" class="menu-link px-5">
-        My Profile
-      </router-link>
-    </div> -->
-    <!--end::Menu item-->
-
-    <!--begin::Menu item-->
-    <!-- <div class="menu-item px-5">
-      <router-link to="/pages/profile/overview" class="menu-link px-5">
-        <span class="menu-text">My Projects</span>
-        <span class="menu-badge">
-          <span class="badge badge-light-danger badge-circle fw-bold fs-7"
-            >3</span
-          >
-        </span>
-      </router-link>
-    </div> -->
-    <!--end::Menu item-->
-
-    <!--begin::Menu item-->
-    <!-- <div
-      class="menu-item px-5"
-      data-kt-menu-trigger="hover"
-      data-kt-menu-placement="left-start"
-      data-kt-menu-flip="center, top"
-    >
-      <router-link to="/pages/profile/overview" class="menu-link px-5">
-        <span class="menu-title">My Subscription</span>
-        <span class="menu-arrow"></span>
-      </router-link>
-
-    
-      <div class="menu-sub menu-sub-dropdown w-175px py-4">
-        
-        <div class="menu-item px-3">
-          <router-link to="/pages/profile/overview" class="menu-link px-5">
-            Referrals
-          </router-link>
-        </div>
-       
-        <div class="menu-item px-3">
-          <router-link to="/pages/profile/overview" class="menu-link px-5">
-            Billing
-          </router-link>
-        </div>
-      
-
-       
-        <div class="menu-item px-3">
-          <router-link to="/pages/profile/overview" class="menu-link px-5">
-            Payments
-          </router-link>
-        </div>
-       
-        <div class="menu-item px-3">
-          <router-link
-            to="/pages/profile/overview"
-            class="menu-link d-flex flex-stack px-5"
-          >
-            Statements
-
-            <i
-              class="fas fa-exclamation-circle ms-2 fs-7"
-              data-bs-toggle="tooltip"
-              title="View your statements"
-            ></i>
-          </router-link>
-        </div>
-        
-        <div class="separator my-2"></div>
-      
-        <div class="menu-item px-3">
-          <div class="menu-content px-3">
-            <label
-              class="form-check form-switch form-check-custom form-check-solid"
-            >
-              <input
-                class="form-check-input w-30px h-20px"
-                type="checkbox"
-                value="1"
-                checked
-                name="notifications"
-              />
-              <span class="form-check-label text-muted fs-7">
-                Notifications
-              </span>
-            </label>
-          </div>
-        </div>  
-      </div>
-    
-    </div> -->
-    <!--end::Menu item-->
-
-    <!--begin::Menu item-->
-    <!-- <div class="menu-item px-5">
-      <router-link to="/pages/profile/overview" class="menu-link px-5">
-        My Statements
-      </router-link>
-    </div> -->
-    <!--end::Menu item-->
-
-    <!--begin::Menu separator-->
-    <!-- <div class="separator my-2"></div> -->
-    <!--end::Menu separator-->
-
-    <!--begin::Menu item-->
     <div
       class="menu-item px-5"
       data-kt-menu-trigger="hover"
-      data-kt-menu-placement="left-start"
+      :data-kt-menu-placement="locale === 'ar' ? 'right-start' : 'left-start'"
       data-kt-menu-flip="center, top"
     >
       <div class="menu-link px-5">
@@ -230,67 +115,83 @@
   <!--end::Menu-->
 </template>
 
-<script lang="ts">
+<script setup>
 import { getAssetPath } from "@/core/helpers/assets";
-import { computed, defineComponent } from "vue";
+import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useAuthStore } from "@/stores/auth.js";
 import { useRouter } from "vue-router";
 import { useFetch } from "@vueuse/core";
+import Swal from "sweetalert2/dist/sweetalert2.js";
 
-export default defineComponent({
-  name: "kt-user-menu",
-  components: {},
-  setup() {
-    const router = useRouter();
-    const i18n = useI18n();
-    const store = useAuthStore();
+const router = useRouter();
+const { locale } = useI18n();
 
-    i18n.locale.value = localStorage.getItem("lang")
-      ? (localStorage.getItem("lang") as string)
-      : "en";
+// Set language and direction based on localStorage or default values
+locale.value = localStorage.getItem("lang")
+  ? localStorage.getItem("lang")
+  : "en";
 
-    const countries = {
-      en: {
-        flag: getAssetPath("media/flags/united-states.svg"),
-        name: "English",
-      },
-      ar: {
-        flag: getAssetPath("media/flags/Saudi_Arabia.svg"),
-        name: "Arabic",
-      },
-    };
-
-    const signOut = async () => {
-      // store.logout();
-      await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/years`);
-      localStorage.removeItem("authToken");
-
-      router.push({ name: "sign-in" });
-    };
-
-    const setLang = (lang: string, dir: string) => {
-      localStorage.setItem("lang", lang);
-      i18n.locale.value = lang;
-      localStorage.setItem("direction", dir);
-    };
-
-    const currentLanguage = computed(() => {
-      return i18n.locale.value;
-    });
-
-    const currentLangugeLocale = computed(() => {
-      return countries[i18n.locale.value as keyof typeof countries];
-    });
-
-    return {
-      signOut,
-      setLang,
-      currentLanguage,
-      currentLangugeLocale,
-      countries,
-      getAssetPath,
-    };
+document.documentElement.style.direction = localStorage.getItem("direction")
+  ? localStorage.getItem("direction")
+  : "ltr";
+watch(
+  () => locale.value,
+  () => {
+    document.documentElement.style.direction =
+      locale.value === "ar" ? "rtl" : "ltr";
   },
+);
+
+// Define language-specific properties
+const countries = {
+  en: {
+    flag: getAssetPath("media/flags/united-states.svg"),
+    name: "English",
+  },
+  ar: {
+    flag: getAssetPath("media/flags/Saudi_Arabia.svg"),
+    name: "Arabic",
+  },
+};
+
+// Sign-out functionality
+const signOut = async () => {
+  const { data } = await useFetch(
+    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/logout`,
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      },
+    },
+  ).json();
+  if (data.value.status) {
+    localStorage.removeItem("authToken");
+    Swal.fire({
+      text: "You have successfully logged Out!",
+      icon: "success",
+      buttonsStyling: false,
+      confirmButtonText: "Ok, got it!",
+      heightAuto: false,
+      customClass: {
+        confirmButton: "btn fw-semibold btn-light-primary",
+      },
+    }).then(() => {
+      router.push({ name: "sign-in" });
+    });
+  }
+};
+
+// Set language and direction
+const setLang = (lang, dir) => {
+  localStorage.setItem("lang", lang);
+  locale.value = lang;
+  localStorage.setItem("direction", dir);
+};
+
+// Computed properties for current language and language locale
+const currentLanguage = computed(() => locale.value);
+
+const currentLangugeLocale = computed(() => {
+  return countries[locale.value];
 });
 </script>

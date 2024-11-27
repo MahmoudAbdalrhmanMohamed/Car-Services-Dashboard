@@ -177,16 +177,16 @@
 
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Add Brand</span>
+              <span v-if="!loading" class="indicator-label">{{$t('addBrand')}}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>

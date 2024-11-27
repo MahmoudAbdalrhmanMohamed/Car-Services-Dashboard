@@ -109,7 +109,7 @@ const formData = ref({
   conPassword: "",
 });
 
-const props = defineProps("userId");
+const props = defineProps(["userId"]);
 
 // Validation rules
 const rules = {

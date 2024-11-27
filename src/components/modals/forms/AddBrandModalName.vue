@@ -9,7 +9,7 @@
     <div class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Add Brand</h2>
+          <h2 class="fw-bold">{{ $t("addBrand") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -29,27 +29,27 @@
             <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
               <!-- Basic Brand Information -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Name In Arabic</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("Model Name In Arabic")
+                }}</label>
                 <el-form-item prop="nameAr">
                   <el-input
                     v-model="formData.nameAr"
                     type="text"
-                    placeholder="الاسم باللغة العربية"
+                    :placeholder="$t('Model Name In Arabic')"
                   />
                 </el-form-item>
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Name In English</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("Model Name In English")
+                }}</label>
                 <el-form-item prop="nameEn">
                   <el-input
                     v-model="formData.nameEn"
                     type="text"
-                    placeholder="Name in English"
+                    :placeholder="$t('Model Name In English')"
                   />
                 </el-form-item>
               </div>
@@ -58,16 +58,18 @@
 
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Add Brand</span>
+              <span v-if="!loading" class="indicator-label">{{
+                $t("addBrand")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ "pleaseWait" }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>

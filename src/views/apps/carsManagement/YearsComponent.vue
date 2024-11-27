@@ -2,7 +2,10 @@
   <div class="card">
     <div class="card-header border-0 pt-6">
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="d-flex align-items-center position-relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -12,7 +15,7 @@
             v-model="search"
             @input="searchItems"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Brands"
+            :placeholder="$t('searchYears')"
           />
         </div>
       </div>
@@ -36,7 +39,7 @@
             data-bs-toggle="modal"
             data-bs-target="#kt_modal_add_year"
           >
-            <KTIcon icon-name="plus" icon-class="fs-2" /> add year
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{$t('addYear')}}
           </button>
         </div>
         <div

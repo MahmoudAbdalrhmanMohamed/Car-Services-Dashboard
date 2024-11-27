@@ -31,7 +31,7 @@
           <!--begin::Details toggle-->
           <div class="d-flex flex-stack fs-4 py-3">
             <div class="fw-bold rotate collapsible" role="button">
-              Details
+              {{ $t("details") }}
               <span class="ms-2 rotate-180">
                 <KTIcon icon-name="down" icon-class="fs-3" />
               </span>
@@ -46,25 +46,27 @@
             <div class="py-5 fs-6">
               <!--begin::Badge-->
               <div class="badge badge-light-info d-inline">
-                {{ dataToShow.data.type }} user
+                {{ dataToShow.data.type }} {{ $t("user") }}
               </div>
               <!--end::Badge-->
 
-              <div class="fw-bold mt-5">Account ID</div>
+              <div class="fw-bold mt-5">{{ $t("account_id") }}</div>
               <div class="text-gray-600">ID-{{ dataToShow.data.id }}</div>
 
-              <div class="fw-bold mt-5">Language</div>
+              <div class="fw-bold mt-5">{{ $t("language") }}</div>
               <div class="text-gray-600">
-                {{ locale === "ar" ? "Arabic" : "English" }}
+                {{ locale === "ar" ? "العربية" : "English" }}
               </div>
-              <div class="fw-bold mt-5">Verified</div>
+              <div class="fw-bold mt-5">{{ $t("verified") }}</div>
               <div class="text-gray-600">
-                {{ dataToShow.data.verified ? "verified" : "not verified" }}
+                {{
+                  dataToShow.data.verified ? $t("verified") : $t("notVerified")
+                }}
               </div>
 
-              <div class="fw-bold mt-5">phone</div>
+              <div class="fw-bold mt-5">{{ $t("phone") }}</div>
               <div class="text-gray-600">{{ dataToShow.data.phone }}</div>
-              <div class="fw-bold mt-5">created at</div>
+              <div class="fw-bold mt-5">{{ $t("createdDate") }}</div>
               <div class="text-gray-600">{{ dataToShow.data.created_at }}</div>
             </div>
           </div>
@@ -74,7 +76,9 @@
       </div>
       <!--end::Card-->
     </div>
-    <div v-else>Loading...</div>
+    <div v-else class="w-full h-screen grid place-items-center">
+      <span class="loader"></span>
+    </div>
     <div class="tab-content" id="myTabContent">
       <!--begin:::Tab pane-->
       <div
@@ -83,10 +87,15 @@
         id="kt_customer_view_overview_tab"
         role="tabpanel"
       >
-        <PaymentRecords card-classes="mb-6 mb-xl-9"></PaymentRecords>
+        <PaymentRecords
+          v-if="dataToShow.data.cars.length > 0"
+          :data="dataToShow.data.cars"
+          card-classes="mb-6 mb-xl-9"
+        ></PaymentRecords>
 
         <CreditBalance
           v-if="dataToShow.data.workshop"
+          :data="dataToShow.data.workshop"
           card-classes="mb-6 mb-xl-9"
         ></CreditBalance>
 
@@ -97,7 +106,6 @@
 </template>
 
 <script setup>
-import { getAssetPath } from "@/core/helpers/assets";
 import PaymentRecords from "@/components/customers/cards/overview/PaymentRecords.vue";
 import CreditBalance from "@/components/customers/cards/overview/CreditBalance.vue";
 import Invoices from "@/components/customers/cards/overview/Invoices.vue";
@@ -134,3 +142,45 @@ fetching();
 
 watch(locale, fetching);
 </script>
+
+<style scoped>
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  box-sizing: border-box;
+  animation: rotation 1s linear infinite;
+}
+.loader::after,
+.loader::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #ff3d00;
+  width: 6px;
+  height: 6px;
+  transform: translate(150%, 150%);
+  border-radius: 50%;
+}
+.loader::before {
+  left: auto;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  transform: translate(-150%, -150%);
+}
+
+@keyframes rotation {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+</style>

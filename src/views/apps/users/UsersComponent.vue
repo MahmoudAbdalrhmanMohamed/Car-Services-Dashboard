@@ -3,7 +3,10 @@
     <div class="card-header border-0 pt-6">
       <!-- Search Bar -->
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+          class="d-flex align-items-center position-relative my-1"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -13,7 +16,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Users"
+            :placeholder="$t('searchUsers')"
           />
         </div>
       </div>
@@ -405,11 +408,14 @@ const onItemSelect = (selectedItems) => {
 // Sort table data
 const sort = ({ label, order }) => {
   const reverse = order === "desc";
-  tableData.value.sort((a, b) =>
-    reverse
-      ? b[label].localeCompare(a[label])
-      : a[label].localeCompare(b[label]),
-  );
+  tableData.value.sort((a, b) => {
+    const valueA = a[label] || ""; // Ensure there's a fallback if the label is undefined
+    const valueB = b[label] || ""; // Ensure there's a fallback if the label is undefined
+
+    return reverse
+      ? valueB.localeCompare(valueA)
+      : valueA.localeCompare(valueB);
+  });
 };
 
 // Initialize dropdowns

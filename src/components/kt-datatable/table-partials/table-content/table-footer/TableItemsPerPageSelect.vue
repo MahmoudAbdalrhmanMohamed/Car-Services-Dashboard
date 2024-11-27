@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="col-sm-12 col-md-5 d-flex align-items-center justify-content-center justify-content-md-start"
-  >
+  <div class="flex items-center justify-start">
     <label for="items-per-page">
       <select
         class="form-select form-select-sm form-select-solid"

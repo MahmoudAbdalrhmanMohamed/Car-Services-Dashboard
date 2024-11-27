@@ -9,7 +9,7 @@
     <div class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Add Workshop</h2>
+          <h2 class="fw-bold">{{ $t("addWorkshop") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -182,62 +182,78 @@
                   @click="addModel"
                   type="button"
                 >
-                  <KTIcon icon-name="plus" icon-class="fs-3" /> Add Model
+                  <KTIcon icon-name="plus" icon-class="fs-3" />{{
+                    $t("addModel")
+                  }}
+                </button>
+              </div>
+
+              <div id="kt_docs_repeater_nested">
+                <div
+                  v-for="(socialMedia, index) in formData.socialMedias"
+                  :key="index"
+                  class="form-group grid gap-2 md:grid-cols-2 my-4 h-fit"
+                >
+                  <div class="w-full">
+                    <label class="required fs-6 fw-semibold mb-2">{{
+                      $t("platform")
+                    }}</label>
+                    <el-form-item :prop="`socialMedias.${index}.platform`">
+                      <el-input
+                        v-model="socialMedia.platform"
+                        type="text"
+                        placeholder="Platform (e.g., Instagram)"
+                      />
+                    </el-form-item>
+                  </div>
+
+                  <div class="w-full">
+                    <label class="required fs-6 fw-semibold mb-2">{{
+                      $t("url")
+                    }}</label>
+                    <el-form-item :prop="`socialMedias.${index}.url`">
+                      <el-input
+                        v-model="socialMedia.url"
+                        type="text"
+                        placeholder="Platform URL"
+                      />
+                    </el-form-item>
+                  </div>
+
+                  <div class="col-span-2 justify-self-end">
+                    <button
+                      class="btn btn-sm btn-light-danger"
+                      @click="removeSocialMedia(index)"
+                      type="button"
+                    >
+                      <KTIcon icon-name="trash" icon-class="fs-5" /> Delete
+                      Platform
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  class="btn btn-flex btn-light-primary mt-5 w-fit mb-2"
+                  @click="addSocialMedia"
+                  type="button"
+                >
+                  <KTIcon icon-name="plus" icon-class="fs-3" />
+                  {{ $t("addPlatform") }}
                 </button>
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">instagram</label>
-                <el-form-item prop="socialMedias">
-                  <el-input
-                    v-model="formData.socialMedias[0].url"
-                    type="text"
-                    placeholder="instagram url"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">facebook</label>
-                <el-form-item prop="socialMedias">
-                  <el-input
-                    v-model="formData.socialMedias[1].url"
-                    type="text"
-                    placeholder="facebook url"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">whatsapp</label>
-                <el-form-item prop="socialMedias">
-                  <el-input
-                    v-model="formData.socialMedias[2].url"
-                    type="text"
-                    placeholder="whatsapp url"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">telegram</label>
-                <el-form-item prop="socialMedias">
-                  <el-input
-                    v-model="formData.socialMedias[3].url"
-                    type="text"
-                    placeholder="telegram url"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Days Per Week</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("daysPerWeek")
+                }}</label>
                 <el-form-item prop="daysPerWeek">
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="flex flex-wrap gap-2">
                     <el-checkbox-group v-model="formData.daysPerWeek">
                       <el-checkbox
                         v-for="option in options"
                         :key="option.value"
                         :value="option.value"
-                        class="me-3 mb-2"
+                        class="mx-2"
                       >
                         {{ option.label }}
                       </el-checkbox>
@@ -246,9 +262,9 @@
                 </el-form-item>
               </div>
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Opening - CloseTime</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("openingTimeCloseTime")
+                }}</label>
                 <el-form-item prop="opening_CloseTime">
                   <el-time-picker
                     v-model="formData.opening_CloseTime"
@@ -260,9 +276,9 @@
                 </el-form-item>
               </div>
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >Upload Photo</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("uploadPhoto")
+                }}</label>
                 <el-form-item prop="files">
                   <el-upload
                     v-model:file-list="formData.files"
@@ -271,10 +287,12 @@
                     :auto-upload="false"
                     list-type="picture-card"
                   >
-                    <el-button type="primary">Select files</el-button>
+                    <el-button type="primary">{{
+                      $t("uploadPhoto")
+                    }}</el-button>
                     <template #tip>
                       <div class="el-upload__tip">
-                        jpg/png files with a size less than 500kb
+                        {{ $t("messageError") }}
                       </div>
                     </template>
                   </el-upload>
@@ -284,16 +302,18 @@
           </div>
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Add Workshop</span>
+              <span v-if="!loading" class="indicator-label">{{
+                $t("addWorkshop")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -325,12 +345,7 @@ const formData = ref({
   visits: "",
   models: [{ nameAr: "", nameEn: "" }],
   opening_CloseTime: "",
-  socialMedias: [
-    { platform: "instagram", url: "" },
-    { platform: "facebook", url: "" },
-    { platform: "whatsapp", url: "" },
-    { platform: "telegram", url: "" },
-  ],
+  socialMedias: [{ platform: "", url: "" }],
   daysPerWeek: [],
   files: [],
 });
@@ -477,20 +492,25 @@ const submit = () => {
 };
 
 const options = ref([
-  { label: "Saturday", value: "Saturday" },
-  { label: "Sunday", value: "Sunday" },
-  { label: "Monday", value: "Monday" },
-  { label: "Tuesday", value: "Tuesday" },
-  { label: "Wednesday", value: "Wednesday" },
-  { label: "Thursday", value: "Thursday" },
-  { label: "Friday", value: "Friday" },
+  { label: "السبت", value: "السبت" },
+  { label: "الاحد", value: "الاحد" },
+  { label: "الاثنين", value: "الاثنين" },
+  { label: "الثلاثاء", value: "الثلاثاء" },
+  { label: "الاربعاء", value: "الاربعاء" },
+  { label: "الخميس", value: "الخميس" },
+  { label: "الجمعة", value: "الجمعة" },
 ]);
 
+const addSocialMedia = () => {
+  formData.value.socialMedias.push({ platform: "", url: "" });
+};
+
+const removeSocialMedia = (index) => {
+  formData.value.socialMedias.splice(index, 1);
+};
+
 const addModel = () => {
-  formData.value.models.push({
-    nameAr: "",
-    nameEn: "",
-  });
+  formData.value.models.push({ nameAr: "", nameEn: "" });
 };
 
 const removeModel = (index) => {

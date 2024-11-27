@@ -9,7 +9,7 @@
     <div v-if="!loading" class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Update socials</h2>
+          <h2 class="fw-bold">{{ $t("updateSocials") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -42,18 +42,18 @@
           </div>
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label"
-                >Update socilas</span
-              >
+              <span v-if="!loading" class="indicator-label">{{
+                $t("updateSocials")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -145,7 +145,7 @@ const submit = async () => {
         const formDataToSend = new FormData();
         formDataToSend.append("platform", formData.value.platform);
         formDataToSend.append("url", formData.value.url);
-        
+
         const { data } = await useFetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/socials/${props.currentUser.id}?_method=PUT`,
           {

@@ -45,7 +45,9 @@
           <div id="kt_customer_view_details" class="show">
             <div class="py-5 fs-6">
               <!--begin::Badge-->
-              <div class="badge badge-light-info d-inline">Premium user</div>
+              <div class="badge badge-light-info d-inline">
+                {{ $t("Premium user") }}
+              </div>
               <!--end::Badge-->
 
               <div class="fw-bold mt-5">{{ $t("account_id") }}</div>
@@ -58,7 +60,7 @@
 
               <div class="fw-bold mt-5">{{ $t("language") }}</div>
               <div class="text-gray-600">
-                {{ locale === "ar" ? "Arabic" : "English" }}
+                {{ locale === "ar" ? "العربية" : "English" }}
               </div>
 
               <div class="fw-bold mt-5">{{ $t("phone") }}</div>
@@ -110,7 +112,7 @@
           v-if="dataVal.images"
           class="my-4 capitalize text-base md:text-2xl font-semibold"
         >
-          images
+          {{ $t("images") }}
         </p>
         <div
           v-if="dataVal.images"
@@ -128,8 +130,9 @@
     </div>
     <!--end::Content-->
   </div>
-
-  <span v-else class="loader w-screen h-screen grid place-items-center"></span>
+  <div v-else class="w-full h-screen grid place-items-center">
+    <span class="loader"></span>
+  </div>
 </template>
 
 <script setup>

@@ -1,6 +1,9 @@
 <template>
   <thead>
-    <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+    <tr
+      :class="locale === 'ar' ? 'text-end' : 'text-start'"
+      class="text-gray-500 fw-bold fs-7 text-uppercase gs-0"
+    >
       <th v-if="checkboxEnabled" :style="{ width: '30px' }">
         <div
           class="form-check form-check-sm form-check-custom form-check-solid me-3"
@@ -42,6 +45,7 @@
 <script lang="ts">
 import { computed, defineComponent, onMounted, ref, watch } from "vue";
 import type { Sort } from "@/components/kt-datatable/table-partials/models";
+import { useI18n } from "vue-i18n";
 
 export default defineComponent({
   name: "table-head-row",
@@ -64,7 +68,7 @@ export default defineComponent({
       label: props.sortLabel,
       order: props.sortOrder,
     });
-
+    const { locale } = useI18n();
     onMounted(() => {
       emit("on-sort", columnLabelAndOrder.value);
     });
@@ -110,6 +114,7 @@ export default defineComponent({
       checked,
       sortArrow,
       columnLabelAndOrder,
+      locale,
     };
   },
 });

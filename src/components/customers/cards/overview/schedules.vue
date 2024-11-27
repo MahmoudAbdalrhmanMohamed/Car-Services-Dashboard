@@ -1,5 +1,7 @@
 <template>
-  <p class="my-4 capitalize text-base md:text-2xl font-semibold">schedule</p>
+  <p class="my-4 capitalize text-base md:text-2xl font-semibold">
+    {{ $t("schedule") }}
+  </p>
   <div :class="['card', cardClasses]">
     <div class="card-header border-0 pt-6">
       <!-- Search Bar -->
@@ -15,7 +17,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search"
+            :placeholder="$t('search')"
           />
         </div>
       </div>

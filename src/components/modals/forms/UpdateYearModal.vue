@@ -9,7 +9,7 @@
     <div v-if="!loading" class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Update Brand</h2>
+          <h2 class="fw-bold">{{ $t("updateYear") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -29,25 +29,30 @@
             <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
               <!-- Year Input -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Year</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("year")
+                }}</label>
                 <el-form-item prop="year">
                   <el-input
                     v-model="formData.year"
                     type="text"
-                    placeholder="Enter Year"
+                    :placeholder="$t('enterYear')"
                   />
                 </el-form-item>
               </div>
 
               <!-- Multi-Select Models Dropdown -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">Models</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("models")
+                }}</label>
                 <el-form-item prop="models">
                   <el-select
                     v-model="formData.models"
                     multiple
                     filterable
-                    placeholder="Select Models"
+                    :placeholder="$t('selectModels')"
+                    :class="locale === 'ar' ? '*:text-right' : ''"
                   >
                     <el-option
                       v-for="data in dataVal"
@@ -63,16 +68,18 @@
 
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Add Year</span>
+              <span v-if="!loading" class="indicator-label">{{
+                $t("updateYear")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ "pleaseWait" }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -82,7 +89,9 @@
         </el-form>
       </div>
     </div>
-    <span v-else class="loading"></span>
+    <div v-else class="grid place-items-center w-screen h-screen">
+      <span class="loading"></span>
+    </div>
   </div>
 </template>
 
@@ -94,7 +103,7 @@ import { useFetch } from "@vueuse/core";
 const dataVal = ref([]);
 const idRef = ref();
 
-const { t } = useI18n();
+const { locale } = useI18n();
 
 const emit = defineEmits(["updateData"]);
 const props = defineProps({
@@ -194,44 +203,3 @@ watch(
   },
 );
 </script>
-<style scoped>
-.loader {
-  width: 48px;
-  height: 48px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  display: inline-block;
-  position: relative;
-  box-sizing: border-box;
-  animation: rotation 1s linear infinite;
-}
-.loader::after,
-.loader::before {
-  content: "";
-  box-sizing: border-box;
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: #ff3d00;
-  width: 6px;
-  height: 6px;
-  transform: translate(150%, 150%);
-  border-radius: 50%;
-}
-.loader::before {
-  left: auto;
-  top: auto;
-  right: 0;
-  bottom: 0;
-  transform: translate(-150%, -150%);
-}
-
-@keyframes rotation {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-</style>

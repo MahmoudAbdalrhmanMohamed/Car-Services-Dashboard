@@ -1,5 +1,5 @@
 <template>
-  <div class="row">
+  <div class="flex justify-between">
     <TableItemsPerPageSelect
       v-model:itemsPerPage="itemsCountInTable"
       :items-per-page-dropdown-enabled="itemsPerPageDropdownEnabled"

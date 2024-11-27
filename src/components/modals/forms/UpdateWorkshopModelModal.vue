@@ -131,8 +131,6 @@ const fetchFormData = async () => {
     ).json();
 
     if (data.value) {
-      
-
       formData.value = {
         modelAr:
           locale.value === "ar"
@@ -206,17 +204,17 @@ const submit = async () => {
 
       try {
         const { data } = await useFetch(
-          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/models/${props.currentUser.id}?_method=PUT`,
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/models/${props.currentUser.id}`,
           {
-            method: "POST",
+            method: "PUT",
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
-            body: {
+            body: JSON.stringify({
               "model[en]": formData.value.modelEn,
               "model[ar]": formData.value.modelAr,
-            },
+            }),
           },
         ).json();
 

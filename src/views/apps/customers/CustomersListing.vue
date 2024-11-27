@@ -2,7 +2,10 @@
   <div class="card">
     <div class="card-header border-0 pt-6">
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="d-flex align-items-center position-relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -22,14 +25,14 @@
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
-          <button
+          <!-- <button
             type="button"
             class="btn btn-light-primary me-3"
             data-bs-toggle="modal"
             data-bs-target="#kt_customers_export_modal"
           >
             <KTIcon icon-name="exit-up" icon-class="fs-2" /> {{ $t("export") }}
-          </button>
+          </button> -->
           <button
             type="button"
             class="btn btn-primary"

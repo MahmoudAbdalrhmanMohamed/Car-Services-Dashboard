@@ -1,6 +1,6 @@
 <template>
   <p class="my-4 capitalize text-base md:text-2xl font-semibold">
-    socials medias
+    {{ $t("socials medias") }}
   </p>
   <div :class="`card mb-6 mb-xl-9 ${cardClasses}`">
     <div class="card-header border-0 pt-6">
@@ -16,7 +16,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search"
+            :placeholder="$t('search')"
           />
         </div>
       </div>
@@ -149,6 +149,14 @@ const tableHeader = ref([
 const props = defineProps(["socialMedias", "cardClasses"]);
 tableData.value = [...props.socialMedias];
 initCustomers.value = [...props.socialMedias];
+
+watch(
+  () => props.socialMedias,
+  (newData) => {
+    tableData.value = [...newData];
+    initCustomers.value = [...tableData.value];
+  },
+);
 
 // Delete a single customer
 const deleteCustomer = async (id) => {
