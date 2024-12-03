@@ -158,10 +158,12 @@ const tableHeader = ref([
 // Search Functionality
 const debouncedSearch = debounce(() => {
   if (search.value) {
-    const query = search.value.toLowerCase();
-    tableData.value = initCustomers.value.filter((customer) =>
-      customer.services.some((service) =>
-        service.toLowerCase().includes(query),
+    const lowerSearch = search.value.toLowerCase();
+    tableData.value = initCustomers.value.filter((item) =>
+      Object.values(item).some(
+        (field) =>
+          typeof field === "string" &&
+          field.toLowerCase().includes(lowerSearch),
       ),
     );
   } else {

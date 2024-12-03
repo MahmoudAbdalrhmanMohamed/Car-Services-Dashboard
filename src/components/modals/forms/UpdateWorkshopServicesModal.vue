@@ -9,7 +9,7 @@
     <div v-if="!loading" class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Update services</h2>
+          <h2 class="fw-bold">{{ $t("updateService") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -28,74 +28,32 @@
             <div class="scroll-y me-n7 pe-7">
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2 capitalize">
-                  service Name Arabic
+                  {{ $t("newId") }}
                 </label>
-                <el-form-item prop="modelAr">
+                <el-form-item prop="id">
                   <el-input
-                    v-model="formData.modelAr"
+                    v-model="formData.id"
                     type="text"
-                    placeholder="Model name (AR)"
+                    :placeholder="$t('newId')"
                   />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2 capitalize">
-                  service Name English
-                </label>
-                <el-form-item prop="modelEn">
-                  <el-input
-                    v-model="formData.modelEn"
-                    type="text"
-                    placeholder="Model name (EN)"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("uploadPhoto")
-                }}</label>
-                <el-form-item prop="files">
-                  <el-upload
-                    v-model:file-list="formData.files"
-                    class="upload-demo"
-                    :limit="1"
-                    :auto-upload="false"
-                    accept=".jpg,.png"
-                    list-type="picture-card"
-                    :on-change="handleUpload"
-                    :on-preview="handlePreview"
-                    :on-remove="handleRemove"
-                  >
-                    <el-button type="primary">{{
-                      $t("uploadPhoto")
-                    }}</el-button>
-                    <template #tip>
-                      <div
-                        class="el-upload__tip"
-                        :class="{ 'text-danger': errorVal }"
-                      >
-                        {{ $t("messageError") }}
-                      </div>
-                    </template>
-                  </el-upload>
                 </el-form-item>
               </div>
             </div>
           </div>
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label"
-                >Update services</span
-              >
+              <span v-if="!loading" class="indicator-label">{{
+                $t("updateService")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -131,42 +89,14 @@ const loading = ref(false);
 const formRef = ref(null);
 const modalRef = ref(null); // Reference to the modal element
 const formData = ref({
-  modelAr: "",
-  modelEn: "",
-  files: [],
+  id: "",
 });
 
 const rules = ref({
-  modelAr: [
+  id: [
     { required: true, message: "service name is required", trigger: "blur" },
-  ],
-  modelEn: [
-    { required: true, message: "service name is required", trigger: "blur" },
-  ],
-  files: [
-    { required: true, message: "Please upload an image", trigger: "change" },
   ],
 });
-
-// File Handlers
-const handleRemove = () => {
-  errorVal.value = false;
-};
-
-const handleUpload = (file) => {
-  if (file.size / 1024 / 1024 > 0.5) {
-    errorVal.value = true;
-    return false;
-  }
-  errorVal.value = false;
-  changeImg.value = true;
-  return true;
-};
-
-const handlePreview = (file) => {
-  dialogImageUrl.value = file.url;
-  dialogVisible.value = true;
-};
 
 const emit = defineEmits(["updateData"]);
 const props = defineProps({
@@ -176,61 +106,22 @@ const props = defineProps({
   },
 });
 
-const { locale } = useI18n();
-const fetchFormData = async () => {
-  try {
-    loading.value = true;
-    const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/services/${props.currentUser.id}`,
-      {
-        headers: {
-          "X-localization": locale.value === "ar" ? "en" : "ar",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-      },
-    ).json();
-
-    if (data.value) {
-      console.log(data.value);
-
-      formData.value = {
-        modelAr:
-          locale.value === "ar"
-            ? props.currentUser.name
-            : data.value.data.name || "",
-        modelEn:
-          locale.value === "en"
-            ? props.currentUser.name
-            : data.value.data.name || "",
-        files: [{ url: data.value.data.image }],
-      };
-    }
-    loading.value = false;
-  } catch (error) {
-    loading.value = false;
-    console.error("Error fetching model data:", error);
-    formData.value = {
-      modelAr: props.currentUser.model || "",
-      modelEn: "",
-    };
-  }
-};
-/**
- * Watchers for dynamic updates
- */
+formData.value.id = props.currentUser.id;
 watch(
   () => props.currentUser,
-  (newVal) => {
-    if (newVal && newVal.id) {
-      fetchFormData();
-    }
+  (newData) => {
+    formData.value.id = newData.id;
   },
 );
+
+const { locale } = useI18n();
+
+let modal = ref(null);
 
 // Initialize the modal programmatically
 onMounted(() => {
   if (modalRef.value) {
-    new Modal(modalRef.value); // Bootstrap modal initialization
+    modal.value = new Modal(modalRef.value); // Bootstrap modal initialization
   }
 });
 
@@ -239,9 +130,7 @@ onMounted(() => {
  */
 const resetForm = () => {
   formData.value = {
-    modelAr: "",
-    modelEn: "",
-    files: [],
+    id: "",
   };
   if (formRef.value) {
     formRef.value.resetFields();
@@ -258,19 +147,19 @@ const submit = async () => {
 
       try {
         const formDataToSend = new FormData();
-        formDataToSend.append("name[en]", formData.value.modelEn);
-        formDataToSend.append("name[ar]", formData.value.modelAr);
-        if (formData.value.files.length && changeImg.value) {
-          formDataToSend.append("image", formData.value.files[0].raw);
-        }
+        formDataToSend.append("service_id", formData.value.id);
+
         const { data } = await useFetch(
-          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/services/${props.currentUser.id}?_method=PUT`,
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/services/${props.currentUser.id}`,
           {
-            method: "POST",
+            method: "PUT",
             headers: {
+              "Content-Type": "application/json",
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
-            body: formDataToSend,
+            body: JSON.stringify({
+              service_id: formData.value.id,
+            }),
           },
         ).json();
 
@@ -283,7 +172,9 @@ const submit = async () => {
             customClass: { confirmButton: "btn btn-primary" },
           });
           resetForm();
-          hideModal("kt_modal_update_workshop_model");
+          if (modal.value) {
+            modal.value.hide();
+          }
         } else {
           Swal.fire({
             text: "Failed to update the model!",

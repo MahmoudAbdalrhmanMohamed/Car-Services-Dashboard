@@ -9,7 +9,7 @@
     <div v-if="!loading" class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="fw-bold">Update Model</h2>
+          <h2 class="fw-bold">{{ $t("updateModel") }}</h2>
           <button
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
@@ -28,25 +28,13 @@
             <div class="scroll-y me-n7 pe-7">
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2 capitalize">
-                  Model Name Arabic
+                  {{ $t("newId") }}
                 </label>
-                <el-form-item prop="modelAr">
+                <el-form-item prop="id">
                   <el-input
-                    v-model="formData.modelAr"
+                    v-model="formData.id"
                     type="text"
-                    placeholder="Model name (AR)"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2 capitalize">
-                  Model Name English
-                </label>
-                <el-form-item prop="modelEn">
-                  <el-input
-                    v-model="formData.modelEn"
-                    type="text"
-                    placeholder="Model name (EN)"
+                    :placeholder="$t('newId')"
                   />
                 </el-form-item>
               </div>
@@ -54,16 +42,18 @@
           </div>
           <div class="modal-footer flex-center">
             <button type="button" class="btn btn-light me-3" @click="resetForm">
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary"
               type="submit"
             >
-              <span v-if="!loading" class="indicator-label">Update Model</span>
+              <span v-if="!loading" class="indicator-label">{{
+                $t("updateModel")
+              }}</span>
               <span v-else class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -91,17 +81,11 @@ const loading = ref(false);
 const formRef = ref(null);
 const modalRef = ref(null); // Reference to the modal element
 const formData = ref({
-  modelAr: "",
-  modelEn: "",
+  id: "",
 });
 
 const rules = ref({
-  modelAr: [
-    { required: true, message: "service name is required", trigger: "blur" },
-  ],
-  modelEn: [
-    { required: true, message: "service name is required", trigger: "blur" },
-  ],
+  id: [{ required: true, message: "model id is required", trigger: "blur" }],
 });
 
 const emit = defineEmits(["updateData"]);
@@ -112,72 +96,21 @@ const props = defineProps({
   },
 });
 
-const { locale } = useI18n();
+formData.value.id = props.currentUser.id;
 
-/**
- * Fetch and populate form data based on locale and currentUser
- */
-const fetchFormData = async () => {
-  try {
-    loading.value = true;
-    const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/models/${props.currentUser.id}`,
-      {
-        headers: {
-          "X-localization": locale.value === "ar" ? "en" : "ar",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-      },
-    ).json();
-
-    if (data.value) {
-      formData.value = {
-        modelAr:
-          locale.value === "ar"
-            ? props.currentUser.model
-            : data.value.data.model || "",
-        modelEn:
-          locale.value === "en"
-            ? props.currentUser.model
-            : data.value.data.model || "",
-      };
-    }
-    loading.value = false;
-  } catch (error) {
-    loading.value = false;
-    console.error("Error fetching model data:", error);
-    formData.value = {
-      modelAr: props.currentUser.model || "",
-      modelEn: "",
-    };
-  }
-};
-
-/**
- * Watchers for dynamic updates
- */
 watch(
   () => props.currentUser,
-  (newVal) => {
-    if (newVal && newVal.id) {
-      fetchFormData();
-    }
+  (newData) => {
+    formData.value.id = newData.id;
   },
 );
 
-watch(
-  () => locale.value,
-  () => {
-    if (props.currentUser && props.currentUser.id) {
-      fetchFormData();
-    }
-  },
-);
+let modal = ref(null);
 
 // Initialize the modal programmatically
 onMounted(() => {
   if (modalRef.value) {
-    new Modal(modalRef.value); // Bootstrap modal initialization
+    modal.value = new Modal(modalRef.value); // Bootstrap modal initialization
   }
 });
 
@@ -186,8 +119,7 @@ onMounted(() => {
  */
 const resetForm = () => {
   formData.value = {
-    modelAr: "",
-    modelEn: "",
+    id: "",
   };
   if (formRef.value) {
     formRef.value.resetFields();
@@ -212,8 +144,7 @@ const submit = async () => {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
             body: JSON.stringify({
-              "model[en]": formData.value.modelEn,
-              "model[ar]": formData.value.modelAr,
+              car_model_id: formData.value.id,
             }),
           },
         ).json();
@@ -227,7 +158,9 @@ const submit = async () => {
             customClass: { confirmButton: "btn btn-primary" },
           });
           resetForm();
-          hideModal("kt_modal_update_worksop_model");
+          if (modal.value) {
+            modal.value.hide();
+          }
         } else {
           Swal.fire({
             text: "Failed to update the model!",

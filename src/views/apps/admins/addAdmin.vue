@@ -11,7 +11,9 @@
       <!--begin::Heading-->
       <div class="text-center mb-10">
         <!--begin::Title-->
-        <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">Add Admin</h1>
+        <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">
+          {{ $t("addAdmin") }}
+        </h1>
         <!--end::Title-->
 
         <!--begin::Link-->
@@ -29,7 +31,9 @@
       <!--begin::Input group-->
       <div class="fv-row mb-10">
         <!--begin::Label-->
-        <label class="form-label fs-6 fw-bold text-gray-900">Email</label>
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("email")
+        }}</label>
         <!--end::Label-->
 
         <!--begin::Input-->
@@ -54,16 +58,9 @@
         <!--begin::Wrapper-->
         <div class="d-flex flex-stack mb-2">
           <!--begin::Label-->
-          <label class="form-label fw-bold text-gray-900 fs-6 mb-0"
-            >Password</label
-          >
-          <!--end::Label-->
-
-          <!--begin::Link-->
-          <!-- <router-link to="/password-reset" class="link-primary fs-6 fw-bold">
-            Forgot Password ?
-          </router-link> -->
-          <!--end::Link-->
+          <label class="form-label fw-bold text-gray-900 fs-6 mb-0">{{
+            $t("password")
+          }}</label>
         </div>
         <!--end::Wrapper-->
 
@@ -94,10 +91,10 @@
           id="kt_sign_in_submit"
           class="btn btn-lg btn-primary w-100 mb-5"
         >
-          <span class="indicator-label"> Add Admin </span>
+          <span class="indicator-label"> {{ $t("addAdmin") }} </span>
 
           <span class="indicator-progress">
-            Please wait...
+            {{ $t("pleaseWait") }}
             <span
               class="spinner-border spinner-border-sm align-middle ms-2"
             ></span>
@@ -134,50 +131,51 @@ const login = Yup.object().shape({
 // Form submit function
 const onSubmitLogin = async (values) => {
   // Clear existing errors
-//   store.logout();
-
+  //   store.logout();
 
   if (submitButton.value) {
     submitButton.value.disabled = true;
     submitButton.value.setAttribute("data-kt-indicator", "on");
   }
 
-  const {data} = await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`, {
-    method: "POST",
-    body: {
-      email: values.email,
-      password: values.password,
+  const { data } = await useFetch(
+    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`,
+    {
+      method: "POST",
+      body: {
+        email: values.email,
+        password: values.password,
+      },
     },
-  });
- 
+  );
 
-//   if (error.length === 0) {
-//     Swal.fire({
-//       text: "You have successfully logged in!",
-//       icon: "success",
-//       buttonsStyling: false,
-//       confirmButtonText: "Ok, got it!",
-//       heightAuto: false,
-//       customClass: {
-//         confirmButton: "btn fw-semibold btn-light-primary",
-//       },
-//     }).then(() => {
-//       router.push({ name: "dashboard" });
-//     });
-//   } else {
-//     Swal.fire({
-//       text: error[0],
-//       icon: "error",
-//       buttonsStyling: false,
-//       confirmButtonText: "Try again!",
-//       heightAuto: false,
-//       customClass: {
-//         confirmButton: "btn fw-semibold btn-light-danger",
-//       },
-//     }).then(() => {
-//       store.errors = {};
-//     });
-//   }
+  //   if (error.length === 0) {
+  //     Swal.fire({
+  //       text: "You have successfully logged in!",
+  //       icon: "success",
+  //       buttonsStyling: false,
+  //       confirmButtonText: "Ok, got it!",
+  //       heightAuto: false,
+  //       customClass: {
+  //         confirmButton: "btn fw-semibold btn-light-primary",
+  //       },
+  //     }).then(() => {
+  //       router.push({ name: "dashboard" });
+  //     });
+  //   } else {
+  //     Swal.fire({
+  //       text: error[0],
+  //       icon: "error",
+  //       buttonsStyling: false,
+  //       confirmButtonText: "Try again!",
+  //       heightAuto: false,
+  //       customClass: {
+  //         confirmButton: "btn fw-semibold btn-light-danger",
+  //       },
+  //     }).then(() => {
+  //       store.errors = {};
+  //     });
+  //   }
 
   if (submitButton.value) {
     submitButton.value.removeAttribute("data-kt-indicator");

@@ -159,6 +159,7 @@ const signOut = async () => {
   const { data } = await useFetch(
     `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/logout`,
     {
+      method: "POST",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },

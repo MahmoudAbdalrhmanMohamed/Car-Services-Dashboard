@@ -75,7 +75,7 @@ import Swal from "sweetalert2";
 import { Modal } from "bootstrap";
 import { useFetch } from "@vueuse/core/index.cjs";
 import { useI18n } from "vue-i18n";
-import { hideModal } from "../../../core/helpers/modal.ts";
+
 
 const loading = ref(false);
 const formRef = ref(null);
@@ -113,10 +113,12 @@ watch(
   },
 );
 
+let modal = ref(null);
+
 // Initialize the modal programmatically
 onMounted(() => {
   if (modalRef.value) {
-    new Modal(modalRef.value); // Bootstrap modal initialization
+    modal.value = new Modal(modalRef.value); // Bootstrap modal initialization
   }
 });
 
@@ -166,7 +168,9 @@ const submit = async () => {
             customClass: { confirmButton: "btn btn-primary" },
           });
           resetForm();
-          hideModal("kt_modal_update_workshop_socials");
+          if (modal.value) {
+            modal.value.hide();
+          }
         } else {
           Swal.fire({
             text: "Failed to update the model!",

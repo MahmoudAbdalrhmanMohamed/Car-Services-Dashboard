@@ -27,7 +27,7 @@
             href="https://www.megatron-soft.com/about"
             target="_blank"
             class="menu-link px-2"
-            >About</a
+            >{{ $t("about") }}</a
           >
         </li>
         <li class="menu-item">
@@ -35,7 +35,7 @@
             href="https://www.megatron-soft.com/contact-us"
             target="_blank"
             class="menu-link px-2"
-            >Support</a
+            >{{ $t("support") }}</a
           >
         </li>
       </ul>

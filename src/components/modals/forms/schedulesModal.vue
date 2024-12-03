@@ -10,7 +10,7 @@
       <div class="modal-content">
         <!-- Modal Header -->
         <div class="modal-header">
-          <h2 class="fw-bold">Update Schedule</h2>
+          <h2 class="fw-bold font-bold">{{ $t("updateSchedule") }}</h2>
           <button
             id="kt_modal_close"
             data-bs-dismiss="modal"
@@ -40,7 +40,7 @@
               data-kt-scroll-offset="300px"
             >
               <!-- Days of the Week -->
-              <h4 class="fw-semibold mb-5">Working Days</h4>
+              <h4 class="fw-semibold mb-5">{{ $t("workingDays") }}</h4>
               <el-form-item prop="day_week">
                 <el-radio-group v-model="formData.day_week">
                   <el-radio
@@ -54,7 +54,7 @@
               </el-form-item>
 
               <!-- Opening and Closing Times -->
-              <h4 class="fw-semibold mb-5">Working Hours</h4>
+              <h4 class="fw-semibold mb-5">{{ $t("workingHours") }}</h4>
               <el-form-item prop="openingCloseTime">
                 <el-time-picker
                   v-model="formData.openingCloseTime"
@@ -76,16 +76,16 @@
               @click="resetForm"
               aria-label="Discard Changes"
             >
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
               class="btn btn-lg btn-primary d-flex items-center"
               type="submit"
             >
-              <span v-if="!loading">Update Schedule</span>
+              <span v-if="!loading">{{ $t("updateSchedule") }}</span>
               <span v-if="loading" class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
@@ -102,6 +102,7 @@
 import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
+import { hideModal } from "../../../core/helpers/modal.ts";
 
 const props = defineProps({
   currentUser: {
@@ -122,7 +123,7 @@ const formData = ref({
 
 const daysOfWeek = [
   { label: "السبت", value: "السبت" },
-  { label: "الأحد", value: "الأحد" },
+  { label: "الاحد", value: "الاحد" },
   { label: "الاثنين", value: "الاثنين" },
   { label: "الثلاثاء", value: "الثلاثاء" },
   { label: "الأربعاء", value: "الأربعاء" },
@@ -205,9 +206,9 @@ const submit = () => {
       dataTo.append("opening_time", updatedData.opening_time);
       dataTo.append("closing_time", updatedData.closing_time);
       const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops/schedules/${props.currentUser.id}?_method="PUT"`,
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/schedules/${props.currentUser.id}`,
         {
-          method: "POST",
+          method: "PUT",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
@@ -219,14 +220,9 @@ const submit = () => {
         loading.value = false;
         Swal.fire("Schedule updated successfully!", "", "success");
         resetForm();
+        hideModal("#kt_modal_update_schedule");
       }
     }
   });
 };
 </script>
-
-<style scoped>
-.modal-header h2 {
-  font-weight: bold;
-}
-</style>

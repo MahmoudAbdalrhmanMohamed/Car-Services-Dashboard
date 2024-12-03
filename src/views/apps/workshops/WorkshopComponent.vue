@@ -13,9 +13,6 @@
             <div class="symbol symbol-100px symbol-circle mb-7">
               <img :src="dataVal.image" alt="User Image" />
             </div>
-            <!--end::Avatar-->
-
-            <!--begin::Name-->
             <a
               href="#"
               class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"
@@ -88,6 +85,7 @@
           card-classes="mb-6 mb-xl-9"
         />
         <Services
+          @newChnage="fetchData"
           v-if="dataVal.services"
           :services="dataVal.services"
           card-classes="mb-6 mb-xl-9"
@@ -98,15 +96,11 @@
           card-classes="mb-6 mb-xl-9"
         />
         <Models
+          @newChnage="fetchData"
           v-if="dataVal.models"
           :models="dataVal.models || []"
           card-classes="mb-6 mb-xl-9"
         />
-        <!-- <ModelsV2
-          v-if="dataVal.images"
-          :images="dataVal.images || []"
-          card-classes="mb-6 mb-xl-9"
-        /> -->
 
         <p
           v-if="dataVal.images"
@@ -176,45 +170,3 @@ fetchData();
 // Re-fetch data on locale change
 watch(() => locale.value, fetchData);
 </script>
-
-<style scoped>
-.loader {
-  width: 48px;
-  height: 48px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  display: inline-block;
-  position: relative;
-  box-sizing: border-box;
-  animation: rotation 1s linear infinite;
-}
-.loader::after,
-.loader::before {
-  content: "";
-  box-sizing: border-box;
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: #ff3d00;
-  width: 6px;
-  height: 6px;
-  transform: translate(150%, 150%);
-  border-radius: 50%;
-}
-.loader::before {
-  left: auto;
-  top: auto;
-  right: 0;
-  bottom: 0;
-  transform: translate(-150%, -150%);
-}
-
-@keyframes rotation {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-</style>

@@ -132,6 +132,7 @@ const tableData = ref([]);
 const initCustomers = ref([]);
 
 const props = defineProps(["services", "cardClasses"]);
+const emit = defineEmits(["newChnage"]);
 
 tableData.value = [...props.services];
 initCustomers.value = [...props.services];
@@ -154,10 +155,12 @@ const tableHeader = ref([
 // Search Functionality
 const debouncedSearch = debounce(() => {
   if (search.value) {
-    const query = search.value.toLowerCase();
-    tableData.value = initCustomers.value.filter((customer) =>
-      customer.services.some((service) =>
-        service.toLowerCase().includes(query),
+    const lowerSearch = search.value.toLowerCase();
+    tableData.value = initCustomers.value.filter((item) =>
+      Object.values(item).some(
+        (field) =>
+          typeof field === "string" &&
+          field.toLowerCase().includes(lowerSearch),
       ),
     );
   } else {
@@ -222,16 +225,7 @@ const onItemSelect = (selectedItems) => {
 };
 
 // Update Data
-const updateData = (updatedUser) => {
-  const index = tableData.value.findIndex((user) => user.id === updatedUser.id);
-  if (index !== -1) {
-    if (locale.value == "ar") {
-      tableData.value[index].name = updatedUser.modelAr;
-      tableData.value[index].image = updatedUser.files[0].url;
-    } else {
-      tableData.value[index].name = updatedUser.modelEn;
-      tableData.value[index].image = updatedUser.files[0].url;
-    }
-  }
+const updateData = () => {
+  emit("newChnage");
 };
 </script>

@@ -133,6 +133,8 @@ const tableData = ref([]);
 const initCustomers = ref([]);
 const { locale } = useI18n();
 
+const emit = defineEmits(["newChnage"]);
+
 const props = defineProps({
   models: {
     type: Array,
@@ -172,10 +174,12 @@ const deleteSelectedCustomers = () => {
 // Search Functionality
 const debouncedSearch = debounce(() => {
   if (search.value) {
-    const query = search.value.toLowerCase();
-    tableData.value = initCustomers.value.filter((customer) =>
-      customer.services.some((service) =>
-        service.toLowerCase().includes(query),
+    const lowerSearch = search.value.toLowerCase();
+    tableData.value = initCustomers.value.filter((item) =>
+      Object.values(item).some(
+        (field) =>
+          typeof field === "string" &&
+          field.toLowerCase().includes(lowerSearch),
       ),
     );
   } else {
@@ -237,12 +241,7 @@ const openEditModal = (user) => {
 };
 
 // Update Data
-const updateData = (updatedUser) => {
-  const index = tableData.value.findIndex((user) => user.id === updatedUser.id);
-  if (index !== -1) {
-    if (locale.value == "ar")
-      tableData.value[index].model = updatedUser.modelAr;
-    else tableData.value[index].model = updatedUser.modelEn;
-  }
+const updateData = () => {
+  emit("newChnage");
 };
 </script>

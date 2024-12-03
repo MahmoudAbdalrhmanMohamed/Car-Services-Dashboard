@@ -2,7 +2,10 @@
   <div class="card">
     <div class="card-header border-0 pt-6">
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="d-flex align-items-center position-relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -12,7 +15,7 @@
             v-model="search"
             @input="searchItems"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Customers"
+            :placeholder="$t('search')"
           />
         </div>
       </div>
@@ -138,7 +141,7 @@ import users from "@/core/data/packages.js";
 import arraySort from "array-sort";
 import { MenuComponent } from "@/assets/ts/components";
 import { useI18n } from "vue-i18n";
-const { t } = useI18n();
+const { locale } = useI18n();
 
 const currentUser = ref(null);
 const selectedIds = ref([]);
@@ -157,44 +160,44 @@ onMounted(() => {
 
 const tableHeader = ref([
   {
-    columnName: t("name"),
+    columnName: "name",
     columnLabel: "name",
     sortEnabled: true,
     columnWidth: 175,
   },
 
   {
-    columnName: t("description"),
+    columnName: "description",
     columnLabel: "description",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: t("usersCount"),
+    columnName: "usersCount",
     columnLabel: "userNumber",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: t("points"),
+    columnName: "points",
     columnLabel: "points",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: t("duration"),
+    columnName: "duration",
     columnLabel: "duration",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: t("methods"),
+    columnName: "methods",
     columnLabel: "methods",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: t("actions"),
+    columnName: "actions",
     columnLabel: "actions",
     sortEnabled: false,
     columnWidth: 135,

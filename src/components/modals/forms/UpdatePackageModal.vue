@@ -10,7 +10,7 @@
       <div class="modal-content">
         <!-- Modal Header -->
         <div class="modal-header" id="kt_modal_update_user_header">
-          <h2 class="fw-bold">Update package</h2>
+          <h2 class="fw-bold">{{ $t("updatePackage") }}</h2>
           <button
             id="kt_modal_update_user_close"
             data-bs-dismiss="modal"
@@ -33,69 +33,77 @@
             <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
               <!-- First Name -->
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">name</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("name")
+                }}</label>
                 <el-form-item prop="name">
                   <el-input
                     v-model="formData.name"
                     type="text"
-                    placeholder="name"
+                    :placeholder="$t('name')"
                   />
                 </el-form-item>
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >description</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("description")
+                }}</label>
                 <el-form-item prop="description">
                   <el-input
                     v-model="formData.description"
                     type="text"
-                    placeholder="description"
+                    :placeholder="$t('description')"
                   />
                 </el-form-item>
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2"
-                  >users count</label
-                >
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("usersCount")
+                }}</label>
                 <el-form-item prop="userNumber">
                   <el-input
                     v-model="formData.userNumber"
                     type="number"
-                    placeholder="userNumber"
+                    :placeholder="$t('usersCount')"
                   />
                 </el-form-item>
               </div>
 
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">methods</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("methods")
+                }}</label>
                 <el-form-item prop="methods">
                   <el-input
                     v-model="formData.methods"
                     type="text"
-                    placeholder="methods"
+                    :placeholder="$t('methods')"
                   />
                 </el-form-item>
               </div>
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">points</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("points")
+                }}</label>
                 <el-form-item prop="points">
                   <el-input
                     v-model="formData.points"
                     type="number"
-                    placeholder="points"
+                    :placeholder="$t('points')"
                   />
                 </el-form-item>
               </div>
               <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">duration</label>
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("duration")
+                }}</label>
                 <el-form-item prop="duration">
                   <el-input
                     v-model="formData.duration"
                     type="text"
-                    placeholder="duration"
+                    :placeholder="$t('duration')"
                   />
                 </el-form-item>
               </div>
@@ -110,7 +118,7 @@
               @click="resetForm"
               aria-label="Discard Changes"
             >
-              Discard
+              {{ $t("discard") }}
             </button>
             <button
               :data-kt-indicator="loading ? 'on' : null"
@@ -118,11 +126,11 @@
               type="submit"
             >
               <span v-if="!loading" class="indicator-label">
-                Update Package
+                {{ $t("updatePackage") }}
                 <KTIcon icon-name="arrow-right" icon-class="fs-2 me-2 me-0" />
               </span>
               <span v-if="loading" class="indicator-progress">
-                Please wait...
+                {{ $t("pleaseWait") }}
                 <span
                   class="spinner-border spinner-border-sm align-middle ms-2"
                 ></span>
