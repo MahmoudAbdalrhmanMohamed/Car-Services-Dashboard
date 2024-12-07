@@ -14,12 +14,57 @@ const routes: Array<RouteRecordRaw> = [
     },
     children: [
       {
-        path: "/apps/admins",
-        name: "apps-admins",
+        path: "/apps/admins/addAdmins",
+        name: "apps-admins-add",
         component: () => import("@/views/apps/admins/addAdmin.vue"),
+        meta: {
+          pageTitle: "addAdmins",
+          breadcrumbs: ["Apps", "Admins", "Add Admins"],
+        },
+      },
+      {
+        path: "/apps/admins/all",
+        name: "apps-admins-all",
+        component: () => import("@/views/apps/admins/AdminsComponent.vue"),
         meta: {
           pageTitle: "Admins",
           breadcrumbs: ["Apps", "Admins"],
+        },
+      },
+      {
+        path: "/apps/roles/all",
+        name: "apps-roles-all",
+        component: () => import("@/views/apps/admins/RolesComponent.vue"),
+        meta: {
+          pageTitle: "Roles",
+          breadcrumbs: ["Apps", "Admins"],
+        },
+      },
+      {
+        path: "/apps/admins/addRole",
+        name: "apps-admins-addRole",
+        component: () => import("@/views/apps/admins/AddRole.vue"),
+        meta: {
+          pageTitle: "addRole",
+          breadcrumbs: ["Apps", "Admins", "Add Role"],
+        },
+      },
+      {
+        path: "/apps/admins/updateRole/:updateRole",
+        name: "apps-admins-updateRole",
+        component: () => import("@/views/apps/admins/UpdateRole.vue"),
+        meta: {
+          pageTitle: "updateRole",
+          breadcrumbs: ["Apps", "Admins", "Update Role"],
+        },
+      },
+      {
+        path: "/apps/admins/updateAdmins/:updateAdmin",
+        name: "apps-admins",
+        component: () => import("@/views/apps/admins/UpdateAdmin.vue"),
+        meta: {
+          pageTitle: "updateAdmin",
+          breadcrumbs: ["Apps", "Admins", "Update Admins"],
         },
       },
       {
@@ -29,6 +74,15 @@ const routes: Array<RouteRecordRaw> = [
         meta: {
           pageTitle: "Packages",
           breadcrumbs: ["Apps", "Packages"],
+        },
+      },
+      {
+        path: "/apps/packages/package/:package",
+        name: "apps-packages-package",
+        component: () => import("@/views/apps/packages/PackageComponent.vue"),
+        meta: {
+          pageTitle: "Package",
+          breadcrumbs: ["Apps", "Packages", "Package"],
         },
       },
       {

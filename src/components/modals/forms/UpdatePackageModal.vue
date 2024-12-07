@@ -1,18 +1,18 @@
 <template>
   <div
     class="modal fade"
-    id="kt_modal_update_user"
-    ref="updateUserModalRef"
+    id="kt_modal_update_package"
+    ref="updatePackageModalRef"
     tabindex="-1"
     aria-hidden="true"
   >
     <div class="modal-dialog modal-dialog-centered mw-650px">
       <div class="modal-content">
         <!-- Modal Header -->
-        <div class="modal-header" id="kt_modal_update_user_header">
+        <div class="modal-header" id="kt_modal_update_package_header">
           <h2 class="fw-bold">{{ $t("updatePackage") }}</h2>
           <button
-            id="kt_modal_update_user_close"
+            id="kt_modal_update_package_close"
             data-bs-dismiss="modal"
             class="btn btn-icon btn-sm btn-active-icon-primary"
             aria-label="Close Modal"
@@ -30,83 +30,110 @@
         >
           <!-- Modal Body -->
           <div class="modal-body py-10 px-lg-17">
-            <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
-              <!-- First Name -->
+            <div
+              class="scroll-y me-n7 pe-7"
+              id="kt_modal_update_package_scroll"
+            >
+              <!-- Name in Arabic -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("name")
+                  $t("nameInArabic")
                 }}</label>
-                <el-form-item prop="name">
+                <el-form-item prop="name.ar">
                   <el-input
-                    v-model="formData.name"
+                    v-model="formData.name.ar"
                     type="text"
-                    :placeholder="$t('name')"
+                    :placeholder="$t('nameInArabic')"
                   />
                 </el-form-item>
               </div>
 
+              <!-- Name in English -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("description")
+                  $t("nameInEnglish")
                 }}</label>
-                <el-form-item prop="description">
+                <el-form-item prop="name.en">
                   <el-input
-                    v-model="formData.description"
+                    v-model="formData.name.en"
                     type="text"
-                    :placeholder="$t('description')"
+                    :placeholder="$t('nameInEnglish')"
                   />
                 </el-form-item>
               </div>
 
+              <!-- Description in Arabic -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("usersCount")
+                  $t("descriptionAr")
                 }}</label>
-                <el-form-item prop="userNumber">
+                <el-form-item prop="description.ar">
                   <el-input
-                    v-model="formData.userNumber"
-                    type="number"
-                    :placeholder="$t('usersCount')"
+                    v-model="formData.description.ar"
+                    type="textarea"
+                    :rows="4"
+                    :placeholder="$t('descriptionAr')"
                   />
                 </el-form-item>
               </div>
 
+              <!-- Description in English -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("methods")
+                  $t("descriptionEn")
                 }}</label>
-                <el-form-item prop="methods">
+                <el-form-item prop="description.en">
                   <el-input
-                    v-model="formData.methods"
-                    type="text"
-                    :placeholder="$t('methods')"
+                    v-model="formData.description.en"
+                    type="textarea"
+                    :rows="4"
+                    :placeholder="$t('descriptionEn')"
                   />
                 </el-form-item>
               </div>
-              <div class="fv-row mb-7">
+
+              <!-- Durations -->
+              <!-- <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("points")
+                  $t("durations")
                 }}</label>
-                <el-form-item prop="points">
-                  <el-input
-                    v-model="formData.points"
-                    type="number"
-                    :placeholder="$t('points')"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("duration")
-                }}</label>
-                <el-form-item prop="duration">
-                  <el-input
-                    v-model="formData.duration"
-                    type="text"
-                    :placeholder="$t('duration')"
-                  />
-                </el-form-item>
-              </div>
+                <div
+                  v-for="(duration, index) in formData.durations"
+                  :key="index"
+                  class="mb-4"
+                >
+                  <el-form-item
+                    :prop="'durations.' + index + '.duration_months'"
+                  >
+                    <el-input
+                      v-model="duration.duration_months"
+                      type="number"
+                      :placeholder="$t('durationMonths')"
+                    />
+                  </el-form-item>
+                  <el-form-item :prop="'durations.' + index + '.points'">
+                    <el-input
+                      v-model="duration.points"
+                      type="number"
+                      :placeholder="$t('points')"
+                    />
+                  </el-form-item>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm mt-2"
+                    @click="removeDuration(index)"
+                  >
+                    {{ $t("remove") }}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-light-primary btn-sm mt-2"
+                  @click="addDuration"
+                >
+                  {{ $t("addDuration") }}
+                </button>
+              </div> -->
             </div>
           </div>
 
@@ -146,9 +173,11 @@
 <script setup>
 import { ref, watch } from "vue";
 import Swal from "sweetalert2/dist/sweetalert2.js";
+import { useFetch } from "@vueuse/core";
+import { hideModal } from "../../../core/helpers/modal.ts";
 
 const props = defineProps({
-  currentUser: {
+  currentPackage: {
     type: Object,
     default: () => ({}),
   },
@@ -158,65 +187,128 @@ const emit = defineEmits(["updateData"]);
 const formRef = ref(null);
 const loading = ref(false);
 const formData = ref({
-  name: "",
-  description: "",
-  userNumber: "",
-  methods: "",
-  points: "",
-  duration: "",
+  name: { ar: "", en: "" },
+  description: { ar: "", en: "" },
+  // durations: [{ duration_months: "", points: "" }],
 });
 
 const rules = ref({
-  name: [{ required: true, message: "name is required", trigger: "blur" }],
-  description: [
-    { required: true, message: "description is required", trigger: "blur" },
+  "name.ar": [
+    { required: true, message: "Name in Arabic is required", trigger: "blur" },
   ],
-  userNumber: [
-    { required: true, message: "userNumber is required", trigger: "blur" },
+  "name.en": [
+    { required: true, message: "Name in English is required", trigger: "blur" },
   ],
-  methods: [
-    { required: true, message: "methods is required", trigger: "blur" },
+  "description.ar": [
+    {
+      required: true,
+      message: "Description in Arabic is required",
+      trigger: "blur",
+    },
   ],
-  points: [{ required: true, message: "points is required", trigger: "blur" }],
-  duration: [
-    { required: true, message: "duration is required", trigger: "blur" },
+  "description.en": [
+    {
+      required: true,
+      message: "Description in English is required",
+      trigger: "blur",
+    },
   ],
+  // durations: [
+  //   {
+  //     required: true,
+  //     validator: (rule, value, callback) => {
+  //       if (!value.length) {
+  //         return callback(new Error("At least one duration is required."));
+  //       }
+  //       for (let i = 0; i < value.length; i++) {
+  //         if (!value[i].duration_months) {
+  //           return callback(
+  //             new Error(`Duration ${i + 1}: Months is required.`),
+  //           );
+  //         }
+  //         if (!value[i].points) {
+  //           return callback(
+  //             new Error(`Duration ${i + 1}: Points is required.`),
+  //           );
+  //         }
+  //       }
+  //       return callback();
+  //     },
+  //     trigger: "change",
+  //   },
+  // ],
 });
 
 const resetForm = () => {
-  formRef.value.resetFields();
+  formData.value = {
+    name: { ar: "", en: "" },
+    description: { ar: "", en: "" },
+    // durations: [{ duration_months: "", points: "" }],
+  };
+  if (formRef.value) formRef.value.resetFields();
 };
 
+// const addDuration = () => {
+//   formData.value.durations.push({ duration_months: "", points: "" });
+// };
+
+// const removeDuration = (index) => {
+//   formData.value.durations.splice(index, 1);
+// };
+
 const submit = () => {
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
-      emit("updateData", formData.value); // Emit formData directly
-      loading.value = false;
-      Swal.fire({
-        text: "Package has been successfully updated!",
-        icon: "success",
-        confirmButtonText: "Ok, got it!",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-      resetForm();
+
+      const payload = {
+        name: formData.value.name,
+        description: formData.value.description,
+      };
+      const { data } = await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages/${id.value}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
+        },
+      ).json();
+      if (data.value?.status) {
+        emit("updateData", formData.value);
+        Swal.fire({
+          text: "Package has been successfully updated!",
+          icon: "success",
+          confirmButtonText: "Ok, got it!",
+          customClass: { confirmButton: "btn btn-primary" },
+        });
+        resetForm();
+        loading.value = false;
+        hideModal("#kt_modal_update_package");
+      }
     }
   });
 };
 
-// Watch currentUser to update formData whenever currentUser changes
+const id = ref();
+
 watch(
-  () => props.currentUser,
-  (newUser) => {
-    if (newUser) {
+  () => props.currentPackage,
+  (newPackage) => {
+    if (newPackage) {
       formData.value = {
-        name: newUser.name,
-        description: newUser.description,
-        userNumber: newUser.userNumber,
-        duration: newUser.duration,
-        points: newUser.points,
-        methods: newUser.methods,
+        name: { ar: newPackage.name.ar, en: newPackage.name.en },
+        description: {
+          ar: newPackage.description.ar,
+          en: newPackage.description.en,
+        },
+        durations: newPackage.durations || [
+          { duration_months: "", points: "" },
+        ],
       };
+      id.value = newPackage.id;
     } else {
       resetForm();
     }

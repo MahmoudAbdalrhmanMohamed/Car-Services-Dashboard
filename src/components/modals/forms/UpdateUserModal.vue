@@ -265,7 +265,7 @@ const submit = async () => {
         });
         emit("updateData", data.value.data);
         resetForm();
-        hideModal("kt_modal_update_user");
+        hideModal("#kt_modal_update_user");
       } else {
         throw new Error("Update failed");
       }

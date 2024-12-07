@@ -53,6 +53,28 @@
                   />
                 </el-form-item>
               </div>
+
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("Select Years")
+                }}</label>
+                <el-form-item prop="selectedYears">
+                  <el-select
+                    v-model="formData.selectedYears"
+                    multiple
+                    :placeholder="$t('Select Years')"
+                    filterable
+                    allow-create
+                  >
+                    <el-option
+                      v-for="year in years"
+                      :key="year"
+                      :label="year"
+                      :value="year"
+                    />
+                  </el-select>
+                </el-form-item>
+              </div>
             </div>
           </div>
 
@@ -94,7 +116,11 @@ const formRef = ref(null);
 const formData = ref({
   nameAr: "",
   nameEn: "",
+  selectedYears: [], // Store selected years
 });
+
+// Generate years dynamically
+const years = Array.from({ length: 2025 - 1970 + 1 }, (_, i) => 1970 + i);
 
 // Validation rules
 const rules = {
@@ -112,12 +138,21 @@ const rules = {
       trigger: "change",
     },
   ],
+  selectedYears: [
+    {
+      type: "array",
+      required: true,
+      message: "Please select at least one year",
+      trigger: "change",
+    },
+  ],
 };
 
 const resetForm = () => {
   formData.value = {
     nameAr: "",
     nameEn: "",
+    selectedYears: [], // Reset years
   };
   formRef.value.resetFields();
 };
@@ -129,6 +164,10 @@ const submit = () => {
       const formDataToSend = new formData();
       formDataToSend.append("name[en]", formData.value.nameEn);
       formDataToSend.append("name[ar]", formData.value.nameAr);
+      formDataToSend.append(
+        "selectedYears",
+        JSON.stringify(formData.value.selectedYears),
+      ); // Send selected years
       const { data } = await useFetch(
         `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models`,
         {

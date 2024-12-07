@@ -77,48 +77,54 @@
         checkbox-label="id"
         ref="pdfTable"
       >
-        <template v-slot:name="{ row: user }">{{ user.name }}</template>
-        <template v-slot:description="{ row: user }">{{
-          user.description
+        <template v-slot:name="{ row: user }" v-if="locale === 'ar'">{{
+          user.name.ar
         }}</template>
-        <template v-slot:userNumber="{ row: user }">{{
-          user.userNumber
+        <template v-slot:name="{ row: user }" v-else>{{
+          user.name.en
         }}</template>
-        <template v-slot:methods="{ row: user }">{{ user.methods }}</template>
-        <template v-slot:points="{ row: user }">{{ user.points }}</template>
-        <template v-slot:duration="{ row: user }">{{ user.duration }}</template>
+
+        <template v-slot:subscriptions="{ row: user }">{{
+          user.subscriptions
+        }}</template>
 
         <template v-slot:actions="{ row: user }">
           <a
             href="#"
             class="btn btn-sm btn-light btn-active-light-primary"
-            data-kt-menu-trigger="click"
-            data-kt-menu-placement="bottom-end"
-            data-kt-menu-flip="top-end"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
           >
             {{ $t("actions") }}
             <KTIcon icon-name="down" icon-class="fs-5 m-0" />
           </a>
           <div
-            class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
-            data-kt-menu="true"
+            class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
+            aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
               <button
                 type="button"
-                class="menu-link px-3"
+                class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
-                style="width: 100%"
-                data-bs-target="#kt_modal_update_user"
+                data-bs-target="#kt_modal_update_package"
                 @click="openEditModal(user)"
               >
                 {{ $t("edit") }}
               </button>
             </div>
+
             <div class="menu-item px-3">
               <a @click="deleteCustomer(user.id)" class="menu-link px-3">{{
                 $t("delete")
               }}</a>
+            </div>
+            <div class="menu-item px-3">
+              <router-link
+                class="menu-link px-3"
+                :to="`/apps/packages/package/${user.id}`"
+                >{{ $t("view") }}
+              </router-link>
             </div>
           </div>
         </template>
@@ -128,7 +134,7 @@
 
   <ExportCustomerModal />
   <AddPackageModal @newRow="addNewRow" />
-  <UpdatePackageModal @updateData="updateData" :currentUser="currentUser" />
+  <UpdatePackageModal @updateData="updateData" :currentPackage="currentUser" />
 </template>
 
 <script setup>
@@ -137,26 +143,42 @@ import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddPackageModal from "@/components/modals/forms/AddPackageModal.vue";
 import UpdatePackageModal from "@/components/modals/forms/UpdatePackageModal.vue";
-import users from "@/core/data/packages.js";
 import arraySort from "array-sort";
 import { MenuComponent } from "@/assets/ts/components";
 import { useI18n } from "vue-i18n";
-const { locale } = useI18n();
+import { useFetch } from "@vueuse/core";
+import { Dropdown } from "bootstrap";
 
+const { locale } = useI18n();
 const currentUser = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
 const tableData = ref([]);
 const initCustomers = ref([]);
 
-onMounted(() => {
-  if (Array.isArray(users)) {
-    tableData.value = [...users];
-    initCustomers.value = [...users];
-  } else {
-    console.error("Expected 'users' to be an array but got:", typeof users);
+// Fetch customers
+const fetching = async () => {
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+    tableData.value = [...data.value.data];
+    initCustomers.value = [...tableData.value];
+  } catch (error) {
+    console.error("Error fetching data:", error);
   }
-});
+};
+
+// Fetch initial data
+fetching();
+
+// Watch locale and refetch data on change
 
 const tableHeader = ref([
   {
@@ -167,32 +189,8 @@ const tableHeader = ref([
   },
 
   {
-    columnName: "description",
-    columnLabel: "description",
-    sortEnabled: true,
-    columnWidth: 175,
-  },
-  {
-    columnName: "usersCount",
-    columnLabel: "userNumber",
-    sortEnabled: true,
-    columnWidth: 175,
-  },
-  {
-    columnName: "points",
-    columnLabel: "points",
-    sortEnabled: true,
-    columnWidth: 175,
-  },
-  {
-    columnName: "duration",
-    columnLabel: "duration",
-    sortEnabled: true,
-    columnWidth: 175,
-  },
-  {
-    columnName: "methods",
-    columnLabel: "methods",
+    columnName: "subscriptions",
+    columnLabel: "subscriptions",
     sortEnabled: true,
     columnWidth: 175,
   },
@@ -213,11 +211,22 @@ const deleteFewCustomers = () => {
   selectedIds.value = [];
 };
 
-const deleteCustomer = (id) => {
-  tableData.value = tableData.value.filter((customer) => customer.id !== id);
-  initCustomers.value = initCustomers.value.filter(
-    (customer) => customer.id !== id,
-  );
+const deleteCustomer = async (id) => {
+  const { data } = await useFetch(
+    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages/${id}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      },
+    },
+  ).json();
+  if (data.value.status) {
+    tableData.value = tableData.value.filter((customer) => customer.id !== id);
+    initCustomers.value = initCustomers.value.filter(
+      (customer) => customer.id !== id,
+    );
+  }
 };
 
 const searchItems = () => {
@@ -249,13 +258,9 @@ const onItemSelect = (selectedItems) => {
 
 const addNewRow = (data) => {
   const newUser = {
-    id: Math.floor(Math.random() * 99999) + 1,
+    id: data.id,
     name: data.name,
-    description: data.description,
-    userNumber: data.userNumber,
-    methods: data.methods,
-    points: data.points,
-    duration: data.duration,
+    subscriptions: data.subscriptions,
   };
   tableData.value.push(newUser);
   initCustomers.value.push(newUser);
@@ -267,8 +272,18 @@ const updateData = (updatedUser) => {
     (user) => user.id === currentUser.value.id,
   );
   if (index !== -1) {
-    tableData.value[index] = { ...tableData.value[index], ...updatedUser };
+    tableData.value[index].name.ar = updatedUser.name.ar;
+    tableData.value[index].name.en = updatedUser.name.en;
   }
   currentUser.value = null; // Reset after update
 };
+
+onMounted(() => {
+  const dropdownElements = document.querySelectorAll(
+    '[data-bs-toggle="dropdown"]',
+  );
+  dropdownElements.forEach((element) => {
+    new Dropdown(element);
+  });
+});
 </script>

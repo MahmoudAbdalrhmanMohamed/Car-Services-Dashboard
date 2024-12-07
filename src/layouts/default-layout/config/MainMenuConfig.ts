@@ -94,8 +94,20 @@ const MainMenuConfig: Array<MenuItem> = [
         bootstrapIcon: "bi-printer",
         sub: [
           {
+            heading: "Admins",
+            route: "/apps/admins/all",
+          },
+          {
+            heading: "Roles",
+            route: "/apps/roles/all",
+          },
+          {
             heading: "addAdmins",
-            route: "/apps/admins",
+            route: "/apps/admins/addAdmins",
+          },
+          {
+            heading: "addRole",
+            route: "/apps/admins/addRole",
           },
         ],
       },

@@ -1,12 +1,12 @@
 <template>
   <!--begin::Wrapper-->
-  <div class="w-lg-500px md:p-10">
+  <div v-if="!loading" class="w-lg-500px md:p-10">
     <!--begin::Form-->
     <VForm
       class="form w-full"
       id="kt_login_signin_form"
       @submit="onSubmitLogin"
-      :validation-schema="login"
+      :validation-schema="loginSchema"
     >
       <!--begin::Heading-->
       <div class="text-center mb-10">
@@ -14,85 +14,120 @@
         <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">
           {{ $t("addAdmin") }}
         </h1>
-        <!--end::Title-->
-
-        <!--begin::Link-->
-        <!-- <div class="text-gray-500 fw-semibold fs-4">
-          New Here?
-
-          <router-link to="/sign-up" class="link-primary fw-bold">
-            Create an Account
-          </router-link>
-        </div> -->
-        <!--end::Link-->
       </div>
-      <!--begin::Heading-->
 
-      <!--begin::Input group-->
+      <!-- Username -->
       <div class="fv-row mb-10">
-        <!--begin::Label-->
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("username")
+        }}</label>
+        <Field
+          tabindex="1"
+          class="form-control form-control-lg form-control-solid"
+          type="text"
+          name="username"
+          autocomplete="off"
+        />
+        <div class="fv-plugins-message-container">
+          <div class="fv-help-block">
+            <ErrorMessage name="username" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="fv-row mb-10">
         <label class="form-label fs-6 fw-bold text-gray-900">{{
           $t("email")
         }}</label>
-        <!--end::Label-->
-
-        <!--begin::Input-->
         <Field
-          tabindex="1"
+          tabindex="2"
           class="form-control form-control-lg form-control-solid"
           type="text"
           name="email"
           autocomplete="off"
         />
-        <!--end::Input-->
         <div class="fv-plugins-message-container">
           <div class="fv-help-block">
             <ErrorMessage name="email" />
           </div>
         </div>
       </div>
-      <!--end::Input group-->
 
-      <!--begin::Input group-->
+      <!-- Password -->
       <div class="fv-row mb-10">
-        <!--begin::Wrapper-->
-        <div class="d-flex flex-stack mb-2">
-          <!--begin::Label-->
-          <label class="form-label fw-bold text-gray-900 fs-6 mb-0">{{
-            $t("password")
-          }}</label>
-        </div>
-        <!--end::Wrapper-->
-
-        <!--begin::Input-->
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("password")
+        }}</label>
         <Field
-          tabindex="2"
+          tabindex="3"
           class="form-control form-control-lg form-control-solid"
           type="password"
           name="password"
           autocomplete="off"
         />
-        <!--end::Input-->
         <div class="fv-plugins-message-container">
           <div class="fv-help-block">
             <ErrorMessage name="password" />
           </div>
         </div>
       </div>
-      <!--end::Input group-->
 
-      <!--begin::Actions-->
+      <!-- Confirm Password -->
+      <div class="fv-row mb-10">
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("password_confirmation")
+        }}</label>
+        <Field
+          tabindex="4"
+          class="form-control form-control-lg form-control-solid"
+          type="password"
+          name="password_confirmation"
+          autocomplete="off"
+        />
+        <div class="fv-plugins-message-container">
+          <div class="fv-help-block">
+            <ErrorMessage name="password_confirmation" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Dropdown -->
+      <div class="fv-row mb-10">
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("role")
+        }}</label>
+        <Field
+          tabindex="5"
+          as="select"
+          class="form-select form-select-lg form-control-solid"
+          name="role"
+        >
+          <option
+            v-for="role in roles.data.data"
+            :value="role.id"
+            :key="role.id"
+          >
+            {{ role.name }}
+          </option>
+        </Field>
+        <div class="fv-plugins-message-container">
+          <div class="fv-help-block">
+            <ErrorMessage name="role" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
       <div class="text-center">
-        <!--begin::Submit button-->
         <button
-          tabindex="3"
+          tabindex="6"
           type="submit"
           ref="submitButton"
           id="kt_sign_in_submit"
           class="btn btn-lg btn-primary w-100 mb-5"
         >
-          <span class="indicator-label"> {{ $t("addAdmin") }} </span>
-
+          <span class="indicator-label">{{ $t("addAdmin") }}</span>
           <span class="indicator-progress">
             {{ $t("pleaseWait") }}
             <span
@@ -100,86 +135,120 @@
             ></span>
           </span>
         </button>
-        <!--end::Submit button-->
       </div>
-      <!--end::Actions-->
     </VForm>
     <!--end::Form-->
+  </div>
+  <div v-else class="w-full h-screen grid place-items-center">
+    <span class="loader"></span>
   </div>
   <!--end::Wrapper-->
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
-// import { useAuthStore } from "@/stores/auth.js";
+import { useI18n } from "vue-i18n";
 
-// const store = useAuthStore();
+const { locale } = useI18n();
+const roles = ref(null);
+const loading = ref(true);
 const router = useRouter();
 const submitButton = ref(null);
 
-// Create form validation object
-const login = Yup.object().shape({
-  email: Yup.string().email().required().label("Email"),
-  password: Yup.string().min(4).required().label("Password"),
+// Create form validation schema
+const loginSchema = Yup.object().shape({
+  username: Yup.string().required("Username is required").label("Username"),
+  email: Yup.string()
+    .email("Invalid email")
+    .required("Email is required")
+    .label("Email"),
+  password: Yup.string()
+    .min(4, "Password must be at least 4 characters")
+    .required("Password is required")
+    .label("Password"),
+  password_confirmation: Yup.string()
+    .oneOf([Yup.ref("password")], "Passwords must match")
+    .required("Password confirmation is required")
+    .label("Password Confirmation"),
+  role: Yup.string().required("Role is required").label("Role"),
 });
 
 // Form submit function
 const onSubmitLogin = async (values) => {
-  // Clear existing errors
-  //   store.logout();
-
   if (submitButton.value) {
     submitButton.value.disabled = true;
     submitButton.value.setAttribute("data-kt-indicator", "on");
   }
 
-  const { data } = await useFetch(
-    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`,
-    {
-      method: "POST",
-      body: {
-        email: values.email,
-        password: values.password,
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+        body: JSON.stringify(values),
       },
-    },
-  );
+    ).json();
 
-  //   if (error.length === 0) {
-  //     Swal.fire({
-  //       text: "You have successfully logged in!",
-  //       icon: "success",
-  //       buttonsStyling: false,
-  //       confirmButtonText: "Ok, got it!",
-  //       heightAuto: false,
-  //       customClass: {
-  //         confirmButton: "btn fw-semibold btn-light-primary",
-  //       },
-  //     }).then(() => {
-  //       router.push({ name: "dashboard" });
-  //     });
-  //   } else {
-  //     Swal.fire({
-  //       text: error[0],
-  //       icon: "error",
-  //       buttonsStyling: false,
-  //       confirmButtonText: "Try again!",
-  //       heightAuto: false,
-  //       customClass: {
-  //         confirmButton: "btn fw-semibold btn-light-danger",
-  //       },
-  //     }).then(() => {
-  //       store.errors = {};
-  //     });
-  //   }
+    // Log the response for debugging
+    console.log("API Response:", data.value);
 
-  if (submitButton.value) {
-    submitButton.value.removeAttribute("data-kt-indicator");
-    submitButton.value.disabled = false;
+    if (data.value?.status) {
+      Swal.fire({
+        text: data.value?.message || "Admin successfully added!",
+        icon: "success",
+        buttonsStyling: false,
+        confirmButtonText: "Ok, got it!",
+        heightAuto: false,
+        customClass: {
+          confirmButton: "btn fw-semibold btn-light-primary",
+        },
+      }).then(() => {
+        router.push({ name: "apps-admins-all" });
+      });
+    } else {
+      throw new Error(data.value?.message || "Failed to add admin.");
+    }
+  } catch (error) {
+    Swal.fire({
+      text: error.message || "Something went wrong!",
+      icon: "error",
+      buttonsStyling: false,
+      confirmButtonText: "Try again!",
+      heightAuto: false,
+      customClass: {
+        confirmButton: "btn fw-semibold btn-light-danger",
+      },
+    });
+  } finally {
+    if (submitButton.value) {
+      submitButton.value.removeAttribute("data-kt-indicator");
+      submitButton.value.disabled = false;
+    }
   }
 };
+
+const fetchRoles = async () => {
+  const { data } = await useFetch(
+    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles`,
+    {
+      method: "GET",
+      headers: {
+        "X-localization": locale.value,
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      },
+    },
+  ).json();
+  roles.value = data.value;
+  loading.value = false;
+};
+onMounted(fetchRoles);
 </script>

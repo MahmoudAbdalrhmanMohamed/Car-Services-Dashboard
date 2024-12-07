@@ -32,81 +32,103 @@
           <!-- Modal Body -->
           <div class="modal-body py-10 px-lg-17">
             <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
-              <!-- First Name -->
+              <!-- Name in Arabic -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("name")
+                  $t("nameInArabic")
                 }}</label>
-                <el-form-item prop="name">
+                <el-form-item prop="name.ar">
                   <el-input
-                    v-model="formData.name"
+                    v-model="formData.name.ar"
                     type="text"
-                    :placeholder="$t('name')"
+                    :placeholder="$t('nameInArabic')"
                   />
                 </el-form-item>
               </div>
 
+              <!-- Name in English -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("description")
+                  $t("nameInEnglish")
                 }}</label>
-                <el-form-item prop="description">
+                <el-form-item prop="name.en">
                   <el-input
-                    v-model="formData.description"
+                    v-model="formData.name.en"
                     type="text"
-                    :placeholder="$t('description')"
+                    :placeholder="$t('nameInEnglish')"
                   />
                 </el-form-item>
               </div>
 
+              <!-- Description in Arabic -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("usersCount")
+                  $t("descriptionAr")
                 }}</label>
-                <el-form-item prop="userNumber">
+                <el-form-item prop="description.ar">
                   <el-input
-                    v-model="formData.userNumber"
-                    type="number"
-                    :placeholder="$t('usersCount')"
+                    v-model="formData.description.ar"
+                    type="text"
+                    :placeholder="$t('descriptionAr')"
                   />
                 </el-form-item>
               </div>
 
+              <!-- Description in English -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("methods")
+                  $t("descriptionEn")
                 }}</label>
-                <el-form-item prop="methods">
+                <el-form-item prop="description.en">
                   <el-input
-                    v-model="formData.methods"
+                    v-model="formData.description.en"
                     type="text"
-                    :placeholder="$t('methods')"
+                    :placeholder="$t('descriptionEn')"
                   />
                 </el-form-item>
               </div>
+
+              <!-- Durations -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("points")
+                  $t("durations")
                 }}</label>
-                <el-form-item prop="points">
-                  <el-input
-                    v-model="formData.points"
-                    type="number"
-                    :placeholder="$t('points')"
-                  />
-                </el-form-item>
-              </div>
-              <div class="fv-row mb-7">
-                <label class="required fs-6 fw-semibold mb-2">{{
-                  $t("duration")
-                }}</label>
-                <el-form-item prop="duration">
-                  <el-input
-                    v-model="formData.duration"
-                    type="text"
-                    :placeholder="$t('duration')"
-                  />
-                </el-form-item>
+                <div
+                  v-for="(duration, index) in formData.durations"
+                  :key="index"
+                  class="mb-4"
+                >
+                  <el-form-item
+                    :prop="'durations.' + index + '.duration_months'"
+                  >
+                    <el-input
+                      v-model="duration.duration_months"
+                      type="number"
+                      :placeholder="$t('durationMonths')"
+                    />
+                  </el-form-item>
+                  <el-form-item :prop="'durations.' + index + '.points'">
+                    <el-input
+                      v-model="duration.points"
+                      type="number"
+                      :placeholder="$t('points')"
+                    />
+                  </el-form-item>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm mt-2"
+                    @click="removeDuration(index)"
+                  >
+                    {{ $t("remove") }}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-light-primary btn-sm mt-2"
+                  @click="addDuration"
+                >
+                  {{ $t("addDuration") }}
+                </button>
               </div>
             </div>
           </div>
@@ -148,72 +170,146 @@
 <script setup>
 import { ref } from "vue";
 import Swal from "sweetalert2/dist/sweetalert2.js";
-import { useI18n } from "vue-i18n"; // Import if using i18n
+import { useI18n } from "vue-i18n";
+import { useFetch } from "@vueuse/core";
+import { hideModal } from "../../../core/helpers/modal.ts";
+
 const emit = defineEmits(["newRow"]);
 const { locale } = useI18n();
-
-// Refs for form and modal
 const formRef = ref(null);
 const addCustomerModalRef = ref(null);
 const loading = ref(false);
 
 // Form data model
 const formData = ref({
-  name: "",
-  description: "",
-  userNumber: "",
-  methods: "",
-  points: "",
-  duration: "",
+  name: { ar: "", en: "" },
+  description: { ar: "", en: "" },
+  durations: [{ duration_months: "", points: "" }],
 });
 
 // Validation rules
 const rules = ref({
-  name: [{ required: true, message: "name is required", trigger: "blur" }],
-  description: [
-    { required: true, message: "description is required", trigger: "blur" },
+  "name.ar": [
+    { required: true, message: "Name in Arabic is required", trigger: "blur" },
   ],
-  userNumber: [
-    { required: true, message: "userNumber is required", trigger: "blur" },
+  "name.en": [
+    { required: true, message: "Name in English is required", trigger: "blur" },
   ],
-  methods: [
-    { required: true, message: "methods is required", trigger: "blur" },
+  "description.ar": [
+    {
+      required: true,
+      message: "Description in Arabic is required",
+      trigger: "blur",
+    },
   ],
-  points: [{ required: true, message: "points is required", trigger: "blur" }],
-  duration: [
-    { required: true, message: "duration is required", trigger: "blur" },
+  "description.en": [
+    {
+      required: true,
+      message: "Description in English is required",
+      trigger: "blur",
+    },
+  ],
+  durations: [
+    {
+      required: true,
+      validator: (rule, value, callback) => {
+        if (!value.length) {
+          return callback(new Error("At least one duration is required."));
+        }
+        for (let i = 0; i < value.length; i++) {
+          if (!value[i].duration_months) {
+            return callback(
+              new Error(`Duration ${i + 1}: Months is required.`),
+            );
+          }
+          if (!value[i].points) {
+            return callback(
+              new Error(`Duration ${i + 1}: Points is required.`),
+            );
+          }
+        }
+        return callback();
+      },
+      trigger: "change",
+    },
   ],
 });
 
-// Reset form function
+// Reset form
 const resetForm = () => {
   formData.value = {
-    name: "",
-    description: "",
-    userNumber: "",
-    methods: "",
-    points: "",
-    duration: "",
+    name: { ar: "", en: "" },
+    description: { ar: "", en: "" },
+    durations: [{ duration_months: "", points: "" }],
   };
   if (formRef.value) formRef.value.resetFields();
 };
 
-// Submit form function
-const submit = async () => {
+// Add new duration
+const addDuration = () => {
+  formData.value.durations.push({ duration_months: "", points: "" });
+};
+
+// Remove duration
+const removeDuration = (index) => {
+  formData.value.durations.splice(index, 1);
+};
+
+const submit = () => {
   if (!formRef.value) return;
 
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
-      emit("newRow", formData.value);
-      loading.value = false;
-      Swal.fire({
-        text: "Form has been successfully submitted!",
-        icon: "success",
-        confirmButtonText: "Ok, got it!",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-      resetForm();
+
+      // Prepare the payload
+      const payload = {
+        name: formData.value.name,
+        description: formData.value.description,
+        durations: formData.value.durations,
+      };
+
+      try {
+        const { data } = await useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages`,
+          {
+            method: "POST",
+            body: JSON.stringify(payload), // Send JSON data
+            headers: {
+              "Content-Type": "application/json", // Set content type
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          },
+        ).json();
+
+        if (data.value?.status) {
+          emit("newRow", data.value.data);
+          Swal.fire({
+            text: "Form has been successfully submitted!",
+            icon: "success",
+            confirmButtonText: "Ok, got it!",
+            customClass: { confirmButton: "btn btn-primary" },
+          });
+          resetForm();
+          hideModal("#kt_modal_add_package");
+        } else {
+          Swal.fire({
+            text: data.value.message || "An error occurred.",
+            icon: "error",
+            confirmButtonText: "Ok, got it!",
+            customClass: { confirmButton: "btn btn-primary" },
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          text: "Submission failed. Please try again later.",
+          icon: "error",
+          confirmButtonText: "Ok, got it!",
+          customClass: { confirmButton: "btn btn-primary" },
+        });
+      } finally {
+        loading.value = false;
+      }
     }
   });
 };
