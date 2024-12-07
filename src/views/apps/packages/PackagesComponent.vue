@@ -168,7 +168,7 @@ const fetching = async () => {
         },
       },
     ).json();
-    tableData.value = [...data.value.data];
+    tableData.value = [...data.value.data.data];
     initCustomers.value = [...tableData.value];
   } catch (error) {
     console.error("Error fetching data:", error);

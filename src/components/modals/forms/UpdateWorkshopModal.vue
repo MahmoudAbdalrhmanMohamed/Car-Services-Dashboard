@@ -144,6 +144,7 @@
 import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { hideModal } from "../../../core/helpers/modal.ts";
+import { useFetch } from "@vueuse/core";
 
 const dialogImageUrl = ref("");
 const dialogVisible = ref(false);
@@ -200,31 +201,30 @@ const submit = async () => {
     if (valid) {
       loading.value = true;
 
-      const formDataToSend = new FormData();
-      formDataToSend.append("name", formData.value.name);
-      formDataToSend.append("address", formData.value.address);
-      formDataToSend.append("description", formData.value.description);
-      formDataToSend.append("phone", formData.value.phone);
-
+      const formDataToSend = {
+        name: formData.value.name,
+        address: formData.value.address,
+        description: formData.value.description,
+        phone: formData.value.phone,
+      };
       if (changeImg.value && formData.value.image.length) {
         formDataToSend.append("image", formData.value.image[0].raw);
       }
 
       try {
-        const response = await fetch(
+        const { data } = await useFetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops/${formData.value.id}`,
           {
             method: "PUT",
             headers: {
+              "Content-Type": "application/json",
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
-            body: formDataToSend,
+            body: JSON.stringify(formDataToSend),
           },
-        );
+        ).json();
 
-        const responseData = await response.json();
-
-        if (response.ok) {
+        if (data.value.status) {
           Swal.fire("Workshop updated successfully!", "", "success");
           emit("updateData", {
             name: formData.value.name,
@@ -237,7 +237,7 @@ const submit = async () => {
         } else {
           Swal.fire(
             "Error",
-            responseData.message || "An error occurred while updating.",
+            data.value.message || "An error occurred while updating.",
             "error",
           );
         }
