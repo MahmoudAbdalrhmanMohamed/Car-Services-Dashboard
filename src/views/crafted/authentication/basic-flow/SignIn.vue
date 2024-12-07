@@ -136,7 +136,13 @@ const onSubmitLogin = async (values) => {
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/login`,
       {
         method: "POST",
-        body: dataToSend,
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify({
+          email: dataLogin.value.email,
+          password: dataLogin.value.password,
+        }),
       },
     ).json();
 
