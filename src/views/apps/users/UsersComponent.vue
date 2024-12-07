@@ -49,7 +49,7 @@
     </div>
 
     <!-- Table -->
-    <div class="card-body pt-0">
+    <div v-if="!loading" class="card-body pt-0">
       <Datatable
         @on-sort="sort"
         @on-items-select="onItemSelect"
@@ -128,6 +128,9 @@
         </template>
       </Datatable>
     </div>
+    <div v-else class="w-full h-screen grid place-items-center">
+      <span class="loader"></span>
+    </div>
   </div>
   <ExportCustomerModal />
   <AddCustomerModal @newRow="addNewRow" />
@@ -155,10 +158,14 @@ const tableData = ref([]);
 const initCustomers = ref([]);
 const { locale } = useI18n();
 const dataVal = ref();
+const loading = ref(false);
 
+loading.value = true;
 // Fetch customers
 const fetching = async (page = 1) => {
   try {
+    tableData.value = [];
+    initCustomers.value = [];
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users?page=${page}`,
       {
@@ -427,4 +434,5 @@ onMounted(() => {
     new Dropdown(element);
   });
 });
+loading.value = false;
 </script>

@@ -2,7 +2,7 @@
   <div
     class="modal fade"
     id="kt_modal_update_model"
-    ref="addCustomerModalRef"
+    ref="updateCustomerModalRef"
     tabindex="-1"
     aria-hidden="true"
   >
@@ -26,8 +26,33 @@
           ref="formRef"
         >
           <div class="modal-body py-10 px-lg-17">
-            <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll">
-              <!-- Basic Brand Information -->
+            <div
+              class="scroll-y me-n7 pe-7"
+              id="kt_modal_update_customer_scroll"
+            >
+              <!-- Brand Dropdown -->
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("Brand Name")
+                }}</label>
+                <el-form-item prop="brandName">
+                  <el-select
+                    filterable
+                    v-model="formData.brandName"
+                    placeholder="Select a Brand"
+                    :loading="loadingBrands"
+                  >
+                    <el-option
+                      v-for="brand in brands"
+                      :key="brand.id"
+                      :label="locale === 'ar' ? brand.name.ar : brand.name.en"
+                      :value="brand.id"
+                    />
+                  </el-select>
+                </el-form-item>
+              </div>
+
+              <!-- Model Name in Arabic -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
                   $t("Model Name In Arabic")
@@ -41,6 +66,7 @@
                 </el-form-item>
               </div>
 
+              <!-- Model Name in English -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
                   $t("Model Name In English")
@@ -51,6 +77,28 @@
                     type="text"
                     :placeholder="$t('Model Name In English')"
                   />
+                </el-form-item>
+              </div>
+
+              <!-- Years Selection -->
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("Select Years")
+                }}</label>
+                <el-form-item prop="selectedYears">
+                  <el-select
+                    v-model="formData.selectedYears"
+                    placeholder="Select Years"
+                    multiple
+                    filterable
+                  >
+                    <el-option
+                      v-for="year in years"
+                      :key="year"
+                      :label="year"
+                      :value="year"
+                    />
+                  </el-select>
                 </el-form-item>
               </div>
             </div>
@@ -88,9 +136,10 @@
 <script setup>
 import { ref, watch } from "vue";
 import Swal from "sweetalert2";
-import { useFetch } from "@vueuse/core/index.cjs";
-const idRef = ref();
+import { useFetch } from "@vueuse/core";
+import { useI18n } from "vue-i18n";
 
+const { locale } = useI18n();
 const emit = defineEmits(["updateData"]);
 const props = defineProps({
   currentBrand: {
@@ -100,14 +149,25 @@ const props = defineProps({
 });
 
 const loading = ref(false);
+const loadingBrands = ref(false);
 const formRef = ref(null);
+const idRef = ref();
+
 const formData = ref({
+  brandName: "",
   nameAr: "",
   nameEn: "",
+  selectedYears: [],
 });
+
+const brands = ref([]);
+const years = Array.from({ length: 2025 - 1970 + 1 }, (_, i) => 1970 + i);
 
 // Validation rules
 const rules = {
+  brandName: [
+    { required: true, message: "Brand name is required", trigger: "change" },
+  ],
   nameAr: [
     {
       required: true,
@@ -122,70 +182,123 @@ const rules = {
       trigger: "change",
     },
   ],
+  selectedYears: [
+    {
+      type: "array",
+      required: true,
+      message: "Please select at least one year",
+      trigger: "change",
+    },
+  ],
 };
 
+// Fetch brands for dropdown
+const fetchBrands = async () => {
+  loadingBrands.value = true;
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+    brands.value = data.value.data || [];
+  } catch (error) {
+    console.error("Error fetching brands:", error);
+  } finally {
+    loadingBrands.value = false;
+  }
+};
+
+// Populate form with current model data
+watch(
+  () => props.currentBrand,
+  async (newBrand) => {
+    if (newBrand?.id) {
+      loading.value = true;
+      idRef.value = newBrand.id;
+
+      try {
+        const { data } = await useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${idRef.value}`,
+          {
+            method: "GET",
+            headers: {
+              "X-localization": locale.value,
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          },
+        ).json();
+
+        // Pre-fill form data
+        formData.value = {
+          brandName: data.value.data.brand.id, // Ensure dropdown matches the fetched brand_id
+          nameAr: data.value.data.name.ar,
+          nameEn: data.value.data.name.en,
+          selectedYears: data.value.data.years.map((year) => year.year),
+        };
+      } catch (error) {
+        console.error("Error fetching model data:", error);
+      } finally {
+        loading.value = false;
+      }
+    }
+  },
+);
+
+// Reset form
 const resetForm = () => {
   formData.value = {
+    brandName: "",
     nameAr: "",
     nameEn: "",
+    selectedYears: [],
   };
-  formRef.value.resetFields();
+  formRef.value?.resetFields();
 };
 
+// Submit updated model
 const submit = () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
-      const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${idRef.value}?_method="PUT"`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        },
-      );
-      emit("updateData", data.value.data);
 
-      loading.value = false;
-      Swal.fire({
-        text: "Form has been successfully submitted!",
-        icon: "success",
-        confirmButtonText: "Ok, got it!",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-      resetForm();
+      try {
+        const { data } = await useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${idRef.value}`,
+          {
+            method: "PUT",
+            body: JSON.stringify({
+              name: {
+                ar: formData.value.nameAr,
+                en: formData.value.nameEn,
+              },
+              brand_id: formData.value.brandName, // Send the selected brand_id
+              years: formData.value.selectedYears,
+            }),
+            headers: {
+              "Content-type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          },
+        ).json();
+
+        emit("updateData", data.value.data); // Emit updated data
+        Swal.fire("Model updated successfully!", "", "success");
+        resetForm();
+      } catch (error) {
+        Swal.fire("Failed to update model", error.message, "error");
+      } finally {
+        loading.value = false;
+      }
     }
   });
 };
 
-const fetchServiceName = async (id, lang) => {
-  loading.value = true;
-  const { data } = await useFetch(
-    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${id}`,
-    {
-      headers: {
-        "X-localization": lang,
-        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-      },
-    },
-  ).json();
-  loading.value = false;
-  return data.value.data.name[lang];
-};
-
-watch(
-  () => props.currentBrand,
-  async (newBrand) => {
-    idRef.value = newBrand.id || null;
-    const [nameAr, nameEn] = await Promise.all([
-      fetchServiceName(newBrand.id, "ar"),
-      fetchServiceName(newBrand.id, "en"),
-    ]);
-    formData.value = {
-      nameAr,
-      nameEn,
-    };
-  },
-);
+// Fetch brands on component load
+fetchBrands();
 </script>

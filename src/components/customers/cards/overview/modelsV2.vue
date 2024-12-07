@@ -4,7 +4,10 @@
     <div class="card-header border-0 pt-6">
       <!-- Search Bar -->
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="d-flex align-items-center position-relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
@@ -25,7 +28,16 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        ></div>
+        >
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#kt_modal_add_img"
+          >
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addImg") }}
+          </button>
+        </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -83,7 +95,7 @@
                 type="button"
                 class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
-                data-bs-target="#kt_modal_update_model_workshop"
+                data-bs-target="#kt_modal_update_img"
                 @click="openEditModal(user)"
               >
                 {{ $t("edit") }}
@@ -104,12 +116,9 @@
       </div>
     </div>
   </div>
-
+  <AddImg @addData="addData" />
   <!-- Update Socials Modal -->
-  <UpdateServicesWorkshopModal
-    @updateData="updateData"
-    :currentUser="currentUser"
-  />
+  <UpdateImg @submitted="updateData" :value="currentUser" />
 </template>
 
 <script setup>
@@ -118,7 +127,8 @@ import debounce from "lodash.debounce";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
-import UpdateServicesWorkshopModal from "@/components/modals/forms/UpdateServicesModelModal.vue";
+import UpdateImg from "@/components/modals/forms/UpdateImg.vue";
+import AddImg from "@/components/modals/forms/AddImg.vue";
 
 const currentUser = ref();
 const selectedIds = ref([]);

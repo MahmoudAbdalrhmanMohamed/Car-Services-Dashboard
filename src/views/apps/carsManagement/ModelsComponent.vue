@@ -27,19 +27,11 @@
         >
           <button
             type="button"
-            class="btn btn-light-primary me-3"
-            data-bs-toggle="modal"
-            data-bs-target="#kt_customers_export_modal"
-          >
-            <KTIcon icon-name="exit-up" icon-class="fs-2" /> {{ $t("export") }}
-          </button>
-          <button
-            type="button"
             class="btn btn-primary"
             data-bs-toggle="modal"
             data-bs-target="#kt_modal_add_model"
           >
-            <KTIcon icon-name="plus" icon-class="fs-2" /> {{$t('addModel')}}
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addModel") }}
           </button>
         </div>
         <div
@@ -78,6 +70,23 @@
         <template v-else v-slot:name="{ row: brand }">{{
           brand.name.en
         }}</template>
+        <template v-if="locale === 'ar'" v-slot:brand="{ row: brand }">{{
+          brand.brand.name.ar
+        }}</template>
+        <template v-else v-slot:brand="{ row: brand }">{{
+          brand.brand.name.en
+        }}</template>
+        <template v-slot:years="{ row: brand }">
+          <div class="flex items-center gap-2">
+            <span
+              v-for="(year, index) in brand.years"
+              class="text-white rounded-lg p-2"
+              :style="{ backgroundColor: colors[index % colors.length].value }"
+              :key="year"
+              >{{ year.year }}</span
+            >
+          </div>
+        </template>
 
         <template v-slot:actions="{ row: brand }">
           <a
@@ -123,7 +132,6 @@
 <script setup>
 import { ref, watch, onMounted } from "vue";
 import { Dropdown } from "bootstrap";
-
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddModelModal from "@/components/modals/forms/AddModelModal.vue";
@@ -140,10 +148,53 @@ const search = ref("");
 const tableData = ref([]);
 const initialBrands = ref([]);
 
+const colors = ref([
+  {
+    value: "#E63415",
+    label: "red",
+  },
+  {
+    value: "#FF6600",
+    label: "orange",
+  },
+  {
+    value: "#FFDE0A",
+    label: "yellow",
+  },
+  {
+    value: "#1EC79D",
+    label: "green",
+  },
+  {
+    value: "#14CCCC",
+    label: "cyan",
+  },
+  {
+    value: "#4167F0",
+    label: "blue",
+  },
+  {
+    value: "#6222C9",
+    label: "purple",
+  },
+]);
+
 const tableHeader = ref([
   {
     columnName: "modelName",
     columnLabel: "name",
+    sortEnabled: true,
+    columnWidth: 175,
+  },
+  {
+    columnName: "brand",
+    columnLabel: "brand",
+    sortEnabled: true,
+    columnWidth: 175,
+  },
+  {
+    columnName: "years",
+    columnLabel: "years",
     sortEnabled: true,
     columnWidth: 175,
   },
@@ -228,24 +279,12 @@ const openEditModal = (brand) => {
   currentBrand.value = { ...brand };
 };
 
-const addNewBrand = (newData) => {
-  const newBrand = {
-    name: locale.value === "ar" ? newData.nameAr : newData.nameEn,
-    id: newData.id,
-  };
-
-  tableData.value.push(newBrand);
-  initialBrands.value.push(newBrand);
+const addNewBrand = async () => {
+  await fetching();
 };
 
-const updateData = (updatedData) => {
-  tableData.value.some((el) => {
-    if (el.id === currentBrand.value.id) {
-      el.name = locale.value === "ar" ? updatedData.nameAr : updatedData.nameEn;
-
-      return true;
-    }
-  });
+const updateData = async () => {
+  await fetching();
 };
 
 onMounted(() => {

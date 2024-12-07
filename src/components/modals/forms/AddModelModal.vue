@@ -30,6 +30,27 @@
               <!-- Basic Brand Information -->
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2">{{
+                  $t("Brand Name")
+                }}</label>
+                <el-form-item prop="brandName">
+                  <el-select
+                    filterable
+                    v-model="formData.brandName"
+                    type="text"
+                  >
+                    <el-option
+                      v-for="year in tableData"
+                      :key="year.id"
+                      :label="locale === 'ar' ? year.name.ar : year.name.en"
+                      :value="year.id"
+                    />
+                  </el-select>
+                </el-form-item>
+              </div>
+
+              <!-- Model Information -->
+              <div class="fv-row mb-7">
+                <label class="required fs-6 fw-semibold mb-2">{{
                   $t("Model Name In Arabic")
                 }}</label>
                 <el-form-item prop="nameAr">
@@ -61,10 +82,9 @@
                 <el-form-item prop="selectedYears">
                   <el-select
                     v-model="formData.selectedYears"
-                    multiple
                     :placeholder="$t('Select Years')"
                     filterable
-                    allow-create
+                    multiple
                   >
                     <el-option
                       v-for="year in years"
@@ -105,18 +125,48 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
+import { useI18n } from "vue-i18n";
+import { hideModal } from "@/core/helpers/modal";
 
+const { locale } = useI18n();
+const tableData = ref();
 const emit = defineEmits(["data"]);
-
 const loading = ref(false);
 const formRef = ref(null);
 const formData = ref({
+  brandName: "",
   nameAr: "",
   nameEn: "",
   selectedYears: [], // Store selected years
+});
+
+const fetching = async () => {
+  try {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+    tableData.value = [...data.value.data];
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
+
+// Fetching directly without onMounted
+fetching(); // Directly calling the function
+
+// Watch for locale changes and re-fetch data if needed
+watch(locale, async () => {
+  await fetching();
 });
 
 // Generate years dynamically
@@ -124,6 +174,13 @@ const years = Array.from({ length: 2025 - 1970 + 1 }, (_, i) => 1970 + i);
 
 // Validation rules
 const rules = {
+  brandName: [
+    {
+      required: true,
+      message: "brand name is required",
+      trigger: "change",
+    },
+  ],
   nameAr: [
     {
       required: true,
@@ -150,6 +207,7 @@ const rules = {
 
 const resetForm = () => {
   formData.value = {
+    brandName: "",
     nameAr: "",
     nameEn: "",
     selectedYears: [], // Reset years
@@ -161,26 +219,28 @@ const submit = () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
-      const formDataToSend = new formData();
-      formDataToSend.append("name[en]", formData.value.nameEn);
-      formDataToSend.append("name[ar]", formData.value.nameAr);
-      formDataToSend.append(
-        "selectedYears",
-        JSON.stringify(formData.value.selectedYears),
-      ); // Send selected years
       const { data } = await useFetch(
         `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models`,
         {
           method: "POST",
-          body: formDataToSend,
+          body: JSON.stringify({
+            name: {
+              ar: formData.value.nameAr,
+              en: formData.value.nameEn,
+            },
+            brand_id: formData.value.brandName,
+            years: formData.value.selectedYears,
+          }),
           headers: {
+            "Content-type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
         },
       );
-      emit("data", data.value.data);
       loading.value = false;
       Swal.fire("Form submitted successfully!", "", "success");
+      hideModal("#kt_modal_add_model");
+      emit("data", data.value.data);
       resetForm();
     }
   });

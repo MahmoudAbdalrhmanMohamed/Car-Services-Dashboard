@@ -101,25 +101,12 @@
           :models="dataVal.models || []"
           card-classes="mb-6 mb-xl-9"
         />
-
-        <p
+        <ModelsV2
+          @newChnage="fetchData"
           v-if="dataVal.images"
-          class="my-4 capitalize text-base md:text-2xl font-semibold"
-        >
-          {{ $t("images") }}
-        </p>
-        <div
-          v-if="dataVal.images"
-          class="card p-4 flex justify-center items-center flex-wrap gap-4"
-        >
-          <img
-            :src="img"
-            v-for="img in dataVal.images"
-            alt="img"
-            class="rounded-xl w-16 h-8"
-          />
-        </div>
-        <!-- <Invoices card-classes="mb-6 mb-xl-9" /> -->
+          :images="dataVal.images || []"
+          card-classes="mb-6 mb-xl-9"
+        />
       </div>
     </div>
     <!--end::Content-->

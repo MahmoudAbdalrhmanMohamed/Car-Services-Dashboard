@@ -6,7 +6,10 @@
     <div class="card-header border-0 pt-6">
       <!-- Search Bar -->
       <div class="card-title">
-        <div class="d-flex align-items-center position-relative my-1">
+        <div
+          class="d-flex align-items-center position-relative my-1"
+          :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+        >
           <KTIcon
             icon-name="magnifier"
             icon-class="fs-1 position-absolute ms-6"
