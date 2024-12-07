@@ -137,7 +137,7 @@ import { useFetch } from "@vueuse/core";
 import PaymentRecords from "@/components/customers/cards/overview/PaymentRecordsV2.vue";
 import Models from "@/components/customers/cards/overview/models.vue";
 import ModelsV2 from "@/components/customers/cards/overview/modelsV2.vue";
-import Schedules from "@/components/customers/cards/overview/Schedules.vue";
+import Schedules from "@/components/customers/cards/overview/schedules.vue";
 import Services from "@/components/customers/cards/overview/Services.vue";
 import Invoices from "@/components/customers/cards/overview/Invoices.vue";
 
