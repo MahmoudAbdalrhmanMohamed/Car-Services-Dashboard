@@ -58,6 +58,7 @@
     <!-- Table -->
     <div class="card-body pt-0">
       <Datatable
+        v-if="tableData.length"
         @on-sort="sort"
         @on-items-select="onItemSelect"
         :data="tableData"

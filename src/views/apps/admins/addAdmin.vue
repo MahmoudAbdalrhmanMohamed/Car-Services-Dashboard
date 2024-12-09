@@ -1,6 +1,6 @@
 <template>
   <!--begin::Wrapper-->
-  <div v-if="!loading" class="w-lg-500px md:p-10">
+  <div v-if="!loading" class="md:p-10">
     <!--begin::Form-->
     <VForm
       class="form w-full"

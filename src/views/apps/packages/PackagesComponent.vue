@@ -144,6 +144,7 @@ import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.v
 import AddPackageModal from "@/components/modals/forms/AddPackageModal.vue";
 import UpdatePackageModal from "@/components/modals/forms/UpdatePackageModal.vue";
 import arraySort from "array-sort";
+import Swal from "sweetalert2/dist/sweetalert2.js";
 import { MenuComponent } from "@/assets/ts/components";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
@@ -206,26 +207,81 @@ const openEditModal = (user) => {
   currentUser.value = { ...user };
 };
 
-const deleteFewCustomers = () => {
-  selectedIds.value.forEach((id) => deleteCustomer(id));
-  selectedIds.value = [];
+const deleteFewCustomers = async () => {
+  if (!selectedIds.value.length) return;
+
+  // Show confirmation dialog
+  const confirmed = await Swal.fire({
+    title: "Are you sure?",
+    text: "You won't be able to revert this!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete them!",
+    cancelButtonText: "Cancel",
+  });
+
+  if (confirmed.isConfirmed) {
+    // Execute deletion for selected customers
+    await Promise.all(selectedIds.value.map((id) => deleteCustomer(id)));
+
+    // Clear the selected IDs
+    selectedIds.value = [];
+
+    // Success message
+    Swal.fire("Deleted!", "Selected items have been deleted.", "success");
+  }
 };
 
 const deleteCustomer = async (id) => {
-  const { data } = await useFetch(
-    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages/${id}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-      },
-    },
-  ).json();
-  if (data.value.status) {
-    tableData.value = tableData.value.filter((customer) => customer.id !== id);
-    initCustomers.value = initCustomers.value.filter(
-      (customer) => customer.id !== id,
-    );
+  // Show confirmation dialog
+  const confirmed = await Swal.fire({
+    title: "Are you sure?",
+    text: "You won't be able to revert this!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete it!",
+    cancelButtonText: "Cancel",
+  });
+
+  if (confirmed.isConfirmed) {
+    try {
+      const { data } = await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
+        },
+      ).json();
+
+      if (data.value.status) {
+        // Update table data after successful deletion
+        tableData.value = tableData.value.filter(
+          (customer) => customer.id !== id,
+        );
+        initCustomers.value = initCustomers.value.filter(
+          (customer) => customer.id !== id,
+        );
+
+        // Show success message
+        Swal.fire("Deleted!", "The customer has been deleted.", "success");
+      } else {
+        // Handle failure
+        Swal.fire(
+          "Error!",
+          "Failed to delete the customer. Please try again.",
+          "error",
+        );
+      }
+    } catch (error) {
+      console.error("Error deleting customer:", error);
+      Swal.fire(
+        "Error!",
+        "An error occurred while deleting the customer.",
+        "error",
+      );
+    }
   }
 };
 

@@ -45,10 +45,10 @@ const MainMenuConfig: Array<MenuItem> = [
             heading: "models",
             route: "/apps/cars-management/models",
           },
-          {
-            heading: "years",
-            route: "/apps/cars-management/years",
-          },
+          // {
+          //   heading: "years",
+          //   route: "/apps/cars-management/years",
+          // },
         ],
       },
       {

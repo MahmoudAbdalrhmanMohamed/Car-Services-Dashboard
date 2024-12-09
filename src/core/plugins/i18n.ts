@@ -2,6 +2,14 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    noRole: "No Role",
+    continue: "Continue",
+    "Sign In": "Sign In",
+    "Add Admin": "Add Admin",
+    "Account Settings": "Account Settings",
+    Language: "Language",
+    "Sign Out": "Sign Out",
+    Pro: "Pro",
     addPhoto: "Add Photo",
     updatePhoto: "Update Photo",
     Images: "Images",
@@ -250,6 +258,14 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    noRole: "بدون دور",
+    continue: "استمر",
+    "Sign In": "تسجيل الدخول",
+    "Add Admin": "إضافة مشرف",
+    "Account Settings": "إعدادات الحساب",
+    Language: "اللغة",
+    "Sign Out": "تسجيل الخروج",
+    Pro: "برو",
     addPhoto: "إضافة صورة",
     updatePhoto: "تحديث الصورة",
     Images: "الصور",

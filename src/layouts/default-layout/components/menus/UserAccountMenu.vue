@@ -17,8 +17,9 @@
         <div class="d-flex flex-column">
           <div class="fw-bold d-flex align-items-center fs-5">
             Max Smith
-            <span class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2"
-              >Pro</span
+            <span
+              class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2"
+              >{{ $t("Pro") }}</span
             >
           </div>
           <a href="#" class="fw-semibold text-muted text-hover-primary fs-7"
@@ -36,7 +37,7 @@
     >
       <div class="menu-link px-5">
         <span class="menu-title position-relative">
-          Language
+          {{ $t("Language") }}
           <span
             class="fs-8 rounded bg-light px-3 py-2 position-absolute translate-middle-y top-50 end-0"
           >
@@ -96,19 +97,19 @@
     <!--begin::Menu item-->
     <div class="menu-item px-5 my-1">
       <router-link to="/pages/profile/overview" class="menu-link px-5">
-        Account Settings
+        {{ $t("Account Settings") }}
       </router-link>
     </div>
     <div class="menu-item px-5 my-1">
       <router-link to="/apps/admins" class="menu-link px-5">
-        Add Admin
+        {{ $t("Add Admin") }}
       </router-link>
     </div>
     <!--end::Menu item-->
 
     <!--begin::Menu item-->
     <div class="menu-item px-5">
-      <a @click="signOut()" class="menu-link px-5"> Sign Out </a>
+      <a @click="signOut()" class="menu-link px-5"> {{ $t("Sign Out") }} </a>
     </div>
     <!--end::Menu item-->
   </div>
@@ -167,6 +168,8 @@ const signOut = async () => {
   ).json();
   if (data.value.status) {
     localStorage.removeItem("authToken");
+    localStorage.removeItem("lang");
+    localStorage.removeItem("direction");
     Swal.fire({
       text: "You have successfully logged Out!",
       icon: "success",

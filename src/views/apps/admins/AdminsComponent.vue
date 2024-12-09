@@ -71,7 +71,9 @@
       >
         <template v-slot:username="{ row: user }">{{ user.username }}</template>
         <template v-slot:email="{ row: user }">{{ user.email }}</template>
-        <template v-slot:role="{ row: user }">{{ user.role[0].name }}</template>
+        <template v-slot:role="{ row: user }">{{
+          user.role[0]?.name || $t('noRole')
+        }}</template>
 
         <template v-slot:actions="{ row: user }">
           <a

@@ -64,7 +64,8 @@
         :checkbox-enabled="true"
         checkbox-label="id"
       >
-        <template v-slot:name="{ row: brand }">{{ brand.name }}</template>
+        <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{ brand.name.ar }}</template>
+        <template v-else v-slot:name="{ row: brand }">{{ brand.name.en }}</template>
 
         <template v-slot:actions="{ row: brand }">
           <a

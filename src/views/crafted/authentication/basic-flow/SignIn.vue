@@ -11,14 +11,18 @@
       <!--begin::Heading-->
       <div class="text-center mb-10">
         <!--begin::Title-->
-        <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">Sign In</h1>
+        <h1 class="text-gray-900 mb-3 text-xl md:text-3xl">
+          {{ $t("signIn") }}
+        </h1>
       </div>
       <!--end::Heading-->
 
       <!--begin::Input group-->
       <div class="fv-row mb-10">
         <!--begin::Label-->
-        <label class="form-label fs-6 fw-bold text-gray-900">Email</label>
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("email")
+        }}</label>
         <!--end::Label-->
 
         <!--begin::Input-->
@@ -44,9 +48,9 @@
         <!--begin::Wrapper-->
         <div class="d-flex flex-stack mb-2">
           <!--begin::Label-->
-          <label class="form-label fw-bold text-gray-900 fs-6 mb-0"
-            >Password</label
-          >
+          <label class="form-label fw-bold text-gray-900 fs-6 mb-0">{{
+            $t("password")
+          }}</label>
         </div>
         <!--end::Wrapper-->
 
@@ -78,10 +82,10 @@
           id="kt_sign_in_submit"
           class="btn btn-lg btn-primary w-100 mb-5"
         >
-          <span class="indicator-label"> Continue </span>
+          <span class="indicator-label"> {{ $t("continue") }} </span>
 
           <span class="indicator-progress">
-            Please wait...
+            {{ $t("pleaseWait") }}
             <span
               class="spinner-border spinner-border-sm align-middle ms-2"
             ></span>

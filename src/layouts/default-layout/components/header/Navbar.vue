@@ -9,7 +9,9 @@
         class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px"
         data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
         data-kt-menu-attach="parent"
-        data-kt-menu-placement="bottom-end"
+        :data-kt-menu-placement="
+          locale === 'en' ? 'bottom-end' : 'bottom-start'
+        "
         id="kt_menu_item_wow"
       >
         <KTIcon icon-name="notification-status" icon-class="fs-2" />
@@ -26,7 +28,9 @@
         class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-30px h-30px w-md-40px h-md-40px"
         data-kt-menu-trigger="{default:'click', lg: 'hover'}"
         data-kt-menu-attach="parent"
-        data-kt-menu-placement="bottom-end"
+        :data-kt-menu-placement="
+          locale === 'en' ? 'bottom-end' : 'bottom-start'
+        "
       >
         <KTIcon
           v-if="themeMode === 'light'"
