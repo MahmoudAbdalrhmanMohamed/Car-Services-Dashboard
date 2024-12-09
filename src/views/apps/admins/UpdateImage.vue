@@ -199,7 +199,8 @@ const submit = async () => {
           confirmButtonText: "OK",
         });
         resetForm();
-        router.push({ name: "dashboard" }); // Navigate to a specific route
+        localStorage.clear();
+        router.push("/sign-in");
       } else {
         throw new Error(result.message || "Update failed");
       }

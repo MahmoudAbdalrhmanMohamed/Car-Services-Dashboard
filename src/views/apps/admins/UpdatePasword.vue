@@ -171,7 +171,8 @@ const onSubmitPassword = async (values) => {
         icon: "success",
         confirmButtonText: "Ok, got it!",
       }).then(() => {
-        router.push({ name: "apps-admins-all" });
+        localStorage.clear();
+        router.push("/sign-in");
       });
     } else {
       throw new Error(

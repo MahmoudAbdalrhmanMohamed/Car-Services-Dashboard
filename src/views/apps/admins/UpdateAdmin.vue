@@ -204,6 +204,8 @@ onMounted(async () => {
 
     roles.value = rolesResponse.value?.data.data || [];
     loading.value = false;
+    localStorage.clear();
+    router.push("/sign-in");
   } catch (error) {
     Swal.fire({
       text: "Failed to fetch data. Please try again.",
