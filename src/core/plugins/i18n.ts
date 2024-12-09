@@ -2,6 +2,14 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    confirmPassword: "Confirm Password",
+    newPassword: "New Password",
+    currentPassword: "Current Password",
+    "Update Password": "Update Password",
+    "Update Image": "Update Image",
+    updatePassword: "Update Password",
+    "Update Name": "Update Name",
+    updateName: "Update Name",
     noRole: "No Role",
     continue: "Continue",
     "Sign In": "Sign In",
@@ -258,6 +266,14 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    confirmPassword: "تأكيد كلمة المرور",
+    newPassword: "كلمة المرور الجديدة",
+    currentPassword: "كلمة المرور الحالية",
+    "Update Password": "تحديث كلمة المرور",
+    "Update Image": "تحديث الصورة",
+    updatePassword: "تحديث كلمة المرور",
+    "Update Name": "تحديث الاسم",
+    updateName: "تحديث الاسم",
     noRole: "بدون دور",
     continue: "استمر",
     "Sign In": "تسجيل الدخول",

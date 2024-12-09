@@ -1,10 +1,8 @@
 <template>
   <!--begin::Navbar-->
   <div class="app-navbar flex-shrink-0">
-    <!--end::Activities-->
     <!--begin::Notifications-->
     <div class="app-navbar-item ms-1 ms-md-4">
-      <!--begin::Menu- wrapper-->
       <div
         class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px"
         data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
@@ -17,12 +15,11 @@
         <KTIcon icon-name="notification-status" icon-class="fs-2" />
       </div>
       <KTNotificationMenu />
-      <!--end::Menu wrapper-->
     </div>
     <!--end::Notifications-->
+
     <!--begin::Theme mode-->
     <div class="app-navbar-item ms-1 ms-md-3">
-      <!--begin::Menu toggle-->
       <a
         href="#"
         class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-30px h-30px w-md-40px h-md-40px"
@@ -39,13 +36,12 @@
         />
         <KTIcon v-else icon-name="moon" icon-class="fs-2" />
       </a>
-      <!--begin::Menu toggle-->
       <KTThemeModeSwitcher />
     </div>
     <!--end::Theme mode-->
+
     <!--begin::User menu-->
     <div class="app-navbar-item ms-1 ms-md-4" id="kt_header_user_menu_toggle">
-      <!--begin::Menu wrapper-->
       <div
         class="cursor-pointer symbol symbol-35px"
         data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
@@ -55,15 +51,17 @@
         "
       >
         <img
-          :src="getAssetPath('media/avatars/300-3.jpg')"
+          v-if="!loading"
+          :src="localFormData"
           class="rounded-3"
           alt="user"
         />
+        <span v-else class="loader"></span>
       </div>
       <KTUserMenu />
-      <!--end::Menu wrapper-->
     </div>
     <!--end::User menu-->
+
     <!--begin::Header menu toggle-->
     <div class="app-navbar-item d-lg-none ms-2 me-n2">
       <div
@@ -78,42 +76,54 @@
   <!--end::Navbar-->
 </template>
 
-<script lang="ts">
-import { getAssetPath } from "@/core/helpers/assets";
-import { computed, defineComponent } from "vue";
-import KTSearch from "@/layouts/default-layout/components/search/Search.vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useThemeStore } from "@/stores/theme";
+import { ThemeModeComponent } from "@/assets/ts/layout";
 import KTNotificationMenu from "@/layouts/default-layout/components/menus/NotificationsMenu.vue";
 import KTUserMenu from "@/layouts/default-layout/components/menus/UserAccountMenu.vue";
 import KTThemeModeSwitcher from "@/layouts/default-layout/components/theme-mode/ThemeModeSwitcher.vue";
-import { ThemeModeComponent } from "@/assets/ts/layout";
-import { useThemeStore } from "@/stores/theme";
-import { useI18n } from "vue-i18n";
+import { useFetch } from "@vueuse/core";
+import { getAssetPath } from "@/core/helpers/assets";
 
-export default defineComponent({
-  name: "header-navbar",
-  components: {
-    KTSearch,
-    KTNotificationMenu,
-    KTUserMenu,
-    KTThemeModeSwitcher,
-  },
-  setup() {
-    const store = useThemeStore();
+// Setup state management
+const store = useThemeStore();
+const { locale } = useI18n();
+const loading = ref(false);
+const localFormData = ref("");
 
-    const { locale } = useI18n();
+// Fetch data function
+const fetchData = async () => {
+  try {
+    loading.value = true;
+    const response = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/info`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
 
-    const themeMode = computed(() => {
-      if (store.mode === "system") {
-        return ThemeModeComponent.getSystemMode();
-      }
-      return store.mode;
-    });
+    if (response.data?.value?.data?.image) {
+      localFormData.value = response.data.value.data.image;
+    }
+    loading.value = false;
+  } catch (error) {
+    console.error("Error fetching data:", error);
+    loading.value = false;
+  }
+};
 
-    return {
-      themeMode,
-      getAssetPath,
-      locale,
-    };
-  },
+// Automatically fetch data on mount
+onMounted(fetchData);
+
+// Computed property for theme mode
+const themeMode = computed(() => {
+  if (store.mode === "system") {
+    return ThemeModeComponent.getSystemMode();
+  }
+  return store.mode;
 });
 </script>

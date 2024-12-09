@@ -103,13 +103,15 @@
           class="form-select form-select-lg form-control-solid"
           name="role"
         >
-          <option
-            v-for="role in roles.data.data"
-            :value="role.id"
-            :key="role.id"
-          >
-            {{ role.name }}
-          </option>
+          <template v-if="roles?.data?.data">
+            <option
+              v-for="role in roles.data.data"
+              :value="role.id"
+              :key="role.id"
+            >
+              {{ role.name }}
+            </option>
+          </template>
         </Field>
         <div class="fv-plugins-message-container">
           <div class="fv-help-block">

@@ -59,6 +59,33 @@ const routes: Array<RouteRecordRaw> = [
         },
       },
       {
+        path: "/apps/admins/updateName",
+        name: "apps-admins-updateName",
+        component: () => import("@/views/apps/admins/UpdateName.vue"),
+        meta: {
+          pageTitle: "updateName",
+          breadcrumbs: ["Apps", "Admins", "Update Name"],
+        },
+      },
+      {
+        path: "/apps/admins/updatePassword",
+        name: "apps-admins-updatePassword",
+        component: () => import("@/views/apps/admins/UpdatePasword.vue"),
+        meta: {
+          pageTitle: "updatePassword",
+          breadcrumbs: ["Apps", "Admins", "Update Password"],
+        },
+      },
+      {
+        path: "/apps/admins/updateImage",
+        name: "apps-admins-updateImage",
+        component: () => import("@/views/apps/admins/UpdateImage.vue"),
+        meta: {
+          pageTitle: "updateImage",
+          breadcrumbs: ["Apps", "Admins", "Update Image"],
+        },
+      },
+      {
         path: "/apps/admins/updateAdmins/:updateAdmin",
         name: "apps-admins",
         component: () => import("@/views/apps/admins/UpdateAdmin.vue"),
