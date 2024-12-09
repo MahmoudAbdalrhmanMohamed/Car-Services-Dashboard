@@ -85,7 +85,7 @@
               class="btn btn-lg btn-primary d-flex items-center"
               type="submit"
             >
-              <span v-if="!loading">{{ $t("updatePhoto") }}</span>
+              <span v-if="!loading">{{ $t("addPhoto") }}</span>
               <span v-if="loading" class="indicator-progress">
                 {{ $t("pleaseWait") }}
                 <span
@@ -106,7 +106,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
 import { hideModal } from "@/core/helpers/modal";
@@ -119,10 +119,13 @@ const dialogVisible = ref(false);
 const errorVal = ref(false);
 const changeImg = ref(false);
 const loading = ref(false);
+const id = ref(null);
 
 const formData = ref({
   files: [],
 });
+
+const props = defineProps(["workshop_id"]);
 
 // Validation Rules
 const rules = ref({
@@ -130,6 +133,11 @@ const rules = ref({
     { required: true, message: "Please upload an image", trigger: "change" },
   ],
 });
+id.value = props.workshop_id;
+watch(
+  () => props.workshop_id,
+  (newVal) => (id.value = newVal || ""),
+);
 
 // File Handlers
 const handleRemove = () => {
@@ -172,7 +180,8 @@ const submit = async () => {
       const formDataToSend = new FormData();
 
       if (formData.value.files.length && changeImg.value) {
-        formDataToSend.append("photo", formData.value.files[0].raw);
+        formDataToSend.append("image", formData.value.files[0].raw);
+        formDataToSend.append("workshop_id", id.value);
       } else {
         Swal.fire({
           text: "Please select an image to upload.",
@@ -184,7 +193,7 @@ const submit = async () => {
       }
 
       const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/photo`,
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/images`,
         {
           method: "POST",
           body: formDataToSend,
@@ -197,7 +206,7 @@ const submit = async () => {
       loading.value = false;
 
       if (data.value?.status) {
-        emit("addData", data.value);
+        emit("addData", data.value.data);
         Swal.fire({
           text: "Photo updated successfully!",
           icon: "success",

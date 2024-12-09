@@ -102,7 +102,7 @@
           card-classes="mb-6 mb-xl-9"
         />
         <ModelsV2
-          @newChnage="fetchData"
+          :workshop_id="route.params.workshop"
           v-if="dataVal.images"
           :images="dataVal.images || []"
           card-classes="mb-6 mb-xl-9"

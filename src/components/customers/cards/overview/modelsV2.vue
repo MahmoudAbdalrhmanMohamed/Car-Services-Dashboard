@@ -17,7 +17,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            placeholder="Search Customers"
+            :placeholder="$t('search')"
           />
         </div>
       </div>
@@ -91,7 +91,7 @@
             aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
-              <button
+              <!-- <button
                 type="button"
                 class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
@@ -99,7 +99,7 @@
                 @click="openEditModal(user)"
               >
                 {{ $t("edit") }}
-              </button>
+              </button> -->
             </div>
             <div class="menu-item px-3">
               <a @click="deleteCustomer(user.id)" class="menu-link px-3">{{
@@ -116,9 +116,12 @@
       </div>
     </div>
   </div>
-  <AddImg @addData="addData" />
-  <!-- Update Socials Modal -->
-  <UpdateImg @submitted="updateData" :value="currentUser" />
+  <AddImg @addData="addData" :workshop_id="props.workshop_id" />
+  <!-- <UpdateImg
+    @submitted="updateData"
+    :value="currentUser"
+    :workshop_id="props.workshop_id"
+  /> -->
 </template>
 
 <script setup>
@@ -129,6 +132,7 @@ import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import UpdateImg from "@/components/modals/forms/UpdateImg.vue";
 import AddImg from "@/components/modals/forms/AddImg.vue";
+import { useFetch } from "@vueuse/core";
 
 const currentUser = ref();
 const selectedIds = ref([]);
@@ -136,11 +140,15 @@ const search = ref("");
 const tableData = ref([]);
 const initCustomers = ref([]);
 const { locale } = useI18n();
+// const emit = defineEmits(["newChnage"]);
 
 const props = defineProps({
   images: {
     type: Array,
     default: () => [], // Default to an empty array if not provided
+  },
+  workshop_id: {
+    default: "",
   },
   cardClasses: {
     type: String,
@@ -180,8 +188,38 @@ const deleteCustomer = async (id) => {
     confirmButtonText: "Yes, delete!",
   });
   if (confirmed.isConfirmed) {
-    tableData.value = tableData.value.filter((customer) => customer.id !== id);
-    Swal.fire("Deleted!", "The customer was removed.", "success");
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/images/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+    if (data.value.status) {
+      tableData.value = tableData.value.filter(
+        (customer) => customer.id !== id,
+      );
+      Swal.fire("Deleted!", "The customer was removed.", "success");
+    }
+  }
+};
+
+const deleteSelectedCustomers = async () => {
+  if (!selectedIds.value.length) return;
+
+  const confirmed = await Swal.fire({
+    title: "Delete selected customers?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete!",
+  });
+
+  if (confirmed.isConfirmed) {
+    await Promise.all(selectedIds.value.map((id) => deleteCustomer(id)));
+    selectedIds.value = [];
+    Swal.fire("Deleted!", "The selected customers were removed.", "success");
   }
 };
 
@@ -214,5 +252,13 @@ const openEditModal = (user) => {
 const updateData = (updatedUser) => {
   const index = tableData.value.findIndex((user) => user.id === updatedUser.id);
   if (index !== -1) tableData.value[index] = updatedUser;
+};
+
+const onItemSelect = (selectedItems) => {
+  selectedIds.value = selectedItems;
+};
+
+const addData = (data) => {
+  tableData.value.push({ ...data });
 };
 </script>

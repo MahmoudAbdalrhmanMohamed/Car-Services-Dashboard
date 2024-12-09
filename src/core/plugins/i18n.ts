@@ -2,6 +2,10 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    addPhoto: "Add Photo",
+    updatePhoto: "Update Photo",
+    Images: "Images",
+    addImg: "Add Img",
     "Brand Name": "Brand Name",
     "Brand Name In English": "Brand Name In English",
     "Brand Name In Arabic": "Brand Name In Arabic",
@@ -246,6 +250,10 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    addPhoto: "إضافة صورة",
+    updatePhoto: "تحديث الصورة",
+    Images: "الصور",
+    addImg: "إضافة صورة",
     "Brand Name": "اسم العلامة التجارية",
     "Brand Name In English": "اسم العلامة التجارية بالإنجليزية",
     "Brand Name In Arabic": "اسم العلامة التجارية بالعربية",

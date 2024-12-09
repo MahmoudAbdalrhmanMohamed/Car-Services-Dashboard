@@ -106,20 +106,22 @@
 </template>
 
 <script setup>
-import { ref, watch, defineProps, defineEmits } from "vue";
+import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
 import { hideModal } from "@/core/helpers/modal";
 
 // Props and Emits
-defineProps({
+const props = defineProps({
   value: {
-    type: Object,
     required: true,
+  },
+  workshop_id: {
+    default: "",
   },
 });
 
-defineEmits(["update:files", "submitted"]);
+const emit = defineEmits(["submitted"]);
 
 // Local State
 const formRef = ref(null);
@@ -128,19 +130,25 @@ const dialogVisible = ref(false);
 const errorVal = ref(false);
 const changeImg = ref(false);
 const loading = ref(false);
+const id = ref(null);
 
 // Form data
 const localFormData = ref({
-  files: [],
+  files: [{ url: "", name: "" }],
 });
 
 // Watch Prop
 watch(
-  () => value,
+  () => props.value,
   (newVal) => {
-    localFormData.value.files = newVal.files || [];
+    localFormData.value.files[0].url = newVal.image || "";
   },
-  { immediate: true },
+);
+watch(
+  () => props.workshop_id,
+  (newVal) => {
+    id.value = newVal || "";
+  },
 );
 
 // Validation Rules
@@ -153,7 +161,6 @@ const rules = ref({
 // File Handlers
 const handleRemove = () => {
   errorVal.value = false;
-  emit("update:files", []);
 };
 
 const handleUpload = (file) => {
@@ -163,7 +170,6 @@ const handleUpload = (file) => {
   }
   errorVal.value = false;
   changeImg.value = true;
-  emit("update:files", [file]);
   return true;
 };
 
@@ -178,7 +184,6 @@ const resetForm = () => {
   localFormData.value = {
     files: [],
   };
-  emit("update:files", []);
 };
 
 // Submit Form
@@ -195,6 +200,7 @@ const submit = async () => {
 
       if (localFormData.value.files.length && changeImg.value) {
         formDataToSend.append("photo", localFormData.value.files[0].raw);
+        formDataToSend.append("workshop_id", id.value);
       } else {
         Swal.fire({
           text: "Please select an image to upload.",
@@ -206,7 +212,7 @@ const submit = async () => {
       }
 
       const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/photo`,
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/images/${id.value}`,
         {
           method: "POST",
           body: formDataToSend,
