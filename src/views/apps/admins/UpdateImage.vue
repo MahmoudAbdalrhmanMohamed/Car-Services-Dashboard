@@ -199,7 +199,7 @@ const submit = async () => {
           confirmButtonText: "OK",
         });
         resetForm();
-        localStorage.clear();
+        localStorage.removeItem("authToken");
         router.push("/sign-in");
       } else {
         throw new Error(result.message || "Update failed");

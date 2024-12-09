@@ -163,11 +163,12 @@ const onSubmitRole = async (values) => {
     // Ensure proper response handling
     if (response.data?.value?.status) {
       Swal.fire({
-        text: "Role successfully updated!",
+        text: "successfully updated!",
         icon: "success",
         confirmButtonText: "Ok, got it!",
       }).then(() => {
-        router.push({ name: "apps-admins-all" });
+        localStorage.removeItem("authToken");
+        router.push("/sign-in");
       });
     } else {
       throw new Error(

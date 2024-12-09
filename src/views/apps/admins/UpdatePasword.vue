@@ -171,7 +171,7 @@ const onSubmitPassword = async (values) => {
         icon: "success",
         confirmButtonText: "Ok, got it!",
       }).then(() => {
-        localStorage.clear();
+        localStorage.removeItem("authToken");
         router.push("/sign-in");
       });
     } else {

@@ -180,7 +180,7 @@ const signOut = async () => {
       },
     ).json();
     if (data.value.status) {
-      localStorage.clear();
+      localStorage.removeItem("authToken");
       Swal.fire({
         text: "You have successfully logged out!",
         icon: "success",
