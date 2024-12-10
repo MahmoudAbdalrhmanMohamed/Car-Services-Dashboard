@@ -2,6 +2,9 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    active: "active",
+    allUsers: "All Users",
+    activeUsers: "Active Users",
     confirmPassword: "Confirm Password",
     newPassword: "New Password",
     currentPassword: "Current Password",
@@ -266,6 +269,9 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    active: "نشط",
+    allUsers: "جميع المستخدمين",
+    activeUsers: "المستخدمون النشطون",
     confirmPassword: "تأكيد كلمة المرور",
     newPassword: "كلمة المرور الجديدة",
     currentPassword: "كلمة المرور الحالية",

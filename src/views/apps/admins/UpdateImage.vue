@@ -207,7 +207,7 @@ const submit = async () => {
     } catch (error) {
       loading.value = false;
       Swal.fire({
-        text: error.message || "Failed to update photo. Please try again.",
+        text:"Failed to update photo. Please try again.",
         icon: "error",
         confirmButtonText: "Retry",
       });

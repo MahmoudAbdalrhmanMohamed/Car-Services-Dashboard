@@ -177,7 +177,7 @@ const onSubmitRole = async (values) => {
     }
   } catch (error) {
     Swal.fire({
-      text: error.message || "Something went wrong!",
+      text: "Something went wrong!",
       icon: "error",
       confirmButtonText: "Try again!",
     });

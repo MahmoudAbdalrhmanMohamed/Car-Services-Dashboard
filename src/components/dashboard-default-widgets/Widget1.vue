@@ -29,7 +29,7 @@
         <div
           class="d-flex justify-content-between fw-bold fs-6 text-white opacity-50 w-100 mt-auto mb-2"
         >
-          <span>43 Pending</span>
+          <span>43 {{ $t("active") }}</span>
           <span>72%</span>
         </div>
 

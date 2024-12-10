@@ -126,23 +126,34 @@ const submit = () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
-      const formDataToSend = new formData();
-      formDataToSend.append("name[en]", formData.value.nameEn);
-      formDataToSend.append("name[ar]", formData.value.nameAr);
-      const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
-        {
-          method: "POST",
-          body: formDataToSend,
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      // Prepare JSON payload
+      const payload = {
+        name: {
+          ar: formData.value.nameAr,
+          en: formData.value.nameEn,
         },
-      );
-      emit("data", data.value.data);
-      loading.value = false;
-      Swal.fire("Form submitted successfully!", "", "success");
-      resetForm();
+      };
+
+      try {
+        const { data } = await useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+          {
+            method: "POST",
+            body: JSON.stringify(payload),
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          },
+        );
+        emit("data", data.value.data);
+        Swal.fire("Form submitted successfully!", "", "success");
+        resetForm();
+      } catch (error) {
+        Swal.fire("Error submitting the form!", error.message, "error");
+      } finally {
+        loading.value = false;
+      }
     }
   });
 };

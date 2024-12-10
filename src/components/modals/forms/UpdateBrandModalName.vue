@@ -139,39 +139,58 @@ const submit = () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
+      // Emit update event with current form data
       emit("updateData", formData.value);
-      const formDataToSend = new formData();
-      formDataToSend.append("name[en]", formData.value.nameEn);
-      formDataToSend.append("name[ar]", formData.value.nameAr);
-      await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${idRef.value}?_method="PUT"`,
-        {
-          method: "POST",
-          body: formDataToSend,
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+
+      // Prepare JSON payload
+      const payload = {
+        name: {
+          ar: formData.value.nameAr,
+          en: formData.value.nameEn,
         },
-      );
-      loading.value = false;
-      Swal.fire({
-        text: "Form Submitted",
-        icon: "success",
-        confirmButtonText: "Ok Got It",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-      resetForm();
+      };
+
+      try {
+        await useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${idRef.value}`,
+          {
+            method: "PUT", // Direct PUT request
+            body: JSON.stringify(payload), // Convert payload to JSON
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          },
+        );
+
+        Swal.fire({
+          text: "Form Submitted",
+          icon: "success",
+          confirmButtonText: "Ok Got It",
+          customClass: { confirmButton: "btn btn-primary" },
+        });
+
+        resetForm();
+      } catch (error) {
+        Swal.fire({
+          text: "Error submitting the form",
+          icon: "error",
+          confirmButtonText: "Retry",
+          customClass: { confirmButton: "btn btn-danger" },
+        });
+      } finally {
+        loading.value = false;
+      }
     }
   });
 };
 
-const fetchServiceName = async (id, lang) => {
+const fetchServiceName = async (id) => {
   loading.value = true;
   const { data } = await useFetch(
     `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${id}`,
     {
       headers: {
-        "X-localization": lang,
         Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
     },
@@ -185,10 +204,8 @@ watch(
   () => props.currentBrand,
   async (newBrand) => {
     idRef.value = newBrand.id || null;
-    const [nameAr, nameEn] = await Promise.all([
-      fetchServiceName(newBrand.id, "ar"),
-      fetchServiceName(newBrand.id, "en"),
-    ]);
+    const nameAr = newBrand.name.ar;
+    const nameEn = newBrand.name.en;
     formData.value = {
       nameAr,
       nameEn,

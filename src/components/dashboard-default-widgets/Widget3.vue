@@ -13,7 +13,9 @@
           <!--end::Currency-->
 
           <!--begin::Amount-->
-          <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">69,700</span>
+          <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2"
+            >69,700</span
+          >
           <!--end::Amount-->
 
           <!--begin::Badge-->
@@ -27,7 +29,7 @@
 
         <!--begin::Subtitle-->
         <span class="text-gray-500 pt-1 fw-semibold fs-6"
-          >Projects Earnings in April</span
+          >Project Earnings in April</span
         >
         <!--end::Subtitle-->
       </div>
@@ -38,7 +40,7 @@
     <!--begin::Card body-->
     <div class="card-body pt-2 pb-4 d-flex flex-wrap align-items-center">
       <!--begin::Chart-->
-      <div class="d-flex flex-center me-5 pt-2">
+      <!-- <div class="d-flex flex-center me-5 pt-2">
         <div
           id="kt_card_widget_17_chart"
           :style="{
@@ -48,7 +50,7 @@
           :data-kt-size="chartSize"
           :data-kt-line="11"
         ></div>
-      </div>
+      </div> -->
       <!--end::Chart-->
 
       <!--begin::Labels-->
@@ -162,7 +164,7 @@ export default defineComponent({
       var drawCircle = function (
         color: string,
         lineWidth: number,
-        percent: number
+        percent: number,
       ) {
         percent = Math.min(Math.max(0, percent || 1), 1);
         ctx.beginPath();
@@ -178,12 +180,12 @@ export default defineComponent({
       drawCircle(
         getCSSVariableValue("--bs-primary"),
         options.lineWidth,
-        100 / 150
+        100 / 150,
       );
       drawCircle(
         getCSSVariableValue("--bs-success"),
         options.lineWidth,
-        100 / 250
+        100 / 250,
       );
     };
 
