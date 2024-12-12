@@ -60,12 +60,12 @@
       />
     </div> -->
 
-    <div class="col-xl-6">
+    <div class="w-full">
       <Widget9 className="h-lg-100" :height="300" />
     </div>
   </div>
   <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <div class="col-xl-6">
+    <div class="w-full">
       <WidgetMoney className="h-lg-100" :height="300" />
     </div>
   </div>
@@ -73,21 +73,12 @@
 
   <!--begin::Row-->
   <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <!-- <div class="col-xl-4">
-      <MixedWidget5
-        widget-classes="card-xl-stretch mb-xl-8 h-md-100"
-        chart-color="primary"
-        chart-height="150"
-      ></MixedWidget5>
-    </div> -->
-    <!--end::Col-->
-
-    <div class="col-xl-8">
+    <div class="w-full">
       <Widget10 className="h-md-100" />
     </div>
   </div>
   <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <div class="col-xl-8">
+    <div class="w-full">
       <Widget10 className="h-md-100" />
     </div>
   </div>
