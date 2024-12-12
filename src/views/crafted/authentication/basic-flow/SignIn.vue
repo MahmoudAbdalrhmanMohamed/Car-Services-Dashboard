@@ -168,7 +168,7 @@ const onSubmitLogin = async (values) => {
     }
   } catch (error) {
     Swal.fire({
-      text: "Something went wrong. Please try again.",
+      text: "Wrong Email or Password. Please try again.",
       icon: "error",
       buttonsStyling: false,
       confirmButtonText: "Try again!",

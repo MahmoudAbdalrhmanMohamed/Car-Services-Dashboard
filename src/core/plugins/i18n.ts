@@ -2,6 +2,9 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    zoomOut: "Zoom Out",
+    zoomIn: "Zoom In",
+    earning: "Earning",
     active: "active",
     allUsers: "All Users",
     activeUsers: "Active Users",
@@ -40,7 +43,7 @@ const messages = {
     Roles: "Roles",
     updateRole: "updateRole",
     searchRoles: "Search Roles",
-    addRole: "addRole",
+    addRole: "Add Role",
     "Add Role": "Add Role",
     editor: "editor",
     viewer: "viewer",
@@ -269,6 +272,9 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    zoomOut: "تصغير",
+    zoomIn: "تكبير",
+    earning: "الأرباح",
     active: "نشط",
     allUsers: "جميع المستخدمين",
     activeUsers: "المستخدمون النشطون",
