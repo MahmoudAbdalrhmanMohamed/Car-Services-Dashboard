@@ -135,6 +135,8 @@ const fetching = async () => {
     }
   } catch (error) {
     console.error("Error:", error.message);
+    localStorage.removeItem("authToken");
+    router.replace("/");
   } finally {
     loading.value = false;
     isFetching.value = false;
