@@ -116,6 +116,8 @@ const fetching = async () => {
       },
     ).json();
 
+    console.log(data.value.message);
+
     if (data.value.status) {
       dataVal.value = data.value.data;
     } else if (data.value.message === "Unauthenticated") {
