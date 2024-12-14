@@ -9,19 +9,19 @@
           (themeMode === 'dark' && layout === 'light-sidebar')
         "
         alt="Logo"
-        :src="getAssetPath('media/logos/logo.svg')"
-        class="h-25px app-sidebar-logo-default"
+        :src="getAssetPath('logo.webp')"
+        class="w-150px app-sidebar-logo-default"
       />
       <img
         v-if="themeMode === 'light' && layout === 'light-sidebar'"
         alt="Logo"
-        :src="getAssetPath('media/logos/logo.svg')"
-        class="h-25px app-sidebar-logo-default"
+        :src="getAssetPath('logo.webp')"
+        class="w-120px app-sidebar-logo-default"
       />
       <img
         alt="Logo"
-        :src="getAssetPath('media/logos/logo.svg')"
-        class="h-20px app-sidebar-logo-minimize"
+        :src="getAssetPath('logo.webp')"
+        class="w-100px app-sidebar-logo-minimize"
       />
     </router-link>
     <!--end::Logo image-->

@@ -59,8 +59,8 @@
           <router-link to="/" class="d-lg-none">
             <img
               alt="Logo"
-              :src="getAssetPath('media/logos/logo.svg')"
-              class="h-30px"
+              :src="getAssetPath('logo.webp')"
+              class="w-100px"
             />
           </router-link>
         </div>

@@ -452,24 +452,18 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   document.title = `${to.meta.pageTitle} - ${import.meta.env.VITE_APP_NAME}`;
 
-  // Check if the route requires authentication
   if (to.meta.middleware === "auth") {
     const token = localStorage.getItem("authToken");
-
     if (token) {
-      // User is authenticated, allow access
       if (to.name === "sign-in") {
-        // Prevent access to sign-in if already logged in
-        next({ name: "dashboard" }); // Redirect to a default authenticated page
+        next({ name: "dashboard" });
       } else {
-        next(); // Proceed to the requested route
+        next();
       }
     } else {
-      // No token, redirect to sign-in
       next({ name: "sign-in" });
     }
   } else {
-    // Route does not require authentication
     next();
   }
 });

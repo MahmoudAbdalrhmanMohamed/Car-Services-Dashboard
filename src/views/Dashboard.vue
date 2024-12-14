@@ -1,102 +1,146 @@
 <template>
-  <!--begin::Row-->
-  <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <!--begin::Col-->
-    <div class="col-md-6 col-lg-6 col-xl-6 col-xxl-3 mb-md-5 mb-xl-10">
-      <Widget1
-        className="h-md-50 mb-5 mb-xl-10"
-        :description="$t('allUsers')"
-        bgColor="#F1416C"
-      />
-
-      <Widget2
-        className="h-md-50 mb-5 mb-xl-10"
-        :icon="false"
-        stats="357"
-        :description="$t('Workshops')"
-        labelColor="dark"
-        textColor="gray-300"
-      />
+  <div v-if="!loading">
+    <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="col-md-6 col-lg-6 col-xl-6 col-xxl-3 mb-md-5 mb-xl-10">
+        <Widget1
+          :usersCount="dataVal.usersCount"
+          :usersVerifiedCount="dataVal.usersVerifiedCount"
+          className="h-md-50 mb-5 mb-xl-10"
+          :description="$t('allUsers')"
+          bgColor="#F1416C"
+        />
+        <Widget2
+          className="h-md-50 mb-5 mb-xl-10"
+          :icon="false"
+          :stats="dataVal.workshopsCount"
+          :description="$t('Workshops')"
+          labelColor="dark"
+          textColor="gray-300"
+        />
+      </div>
+      <div class="col-md-6 col-lg-6 col-xl-6 col-xxl-3 mb-md-5 mb-xl-10">
+        <Widget3
+          :data="dataVal.totalEarning"
+          className="h-md-50 mb-5 mb-xl-10"
+          :chartSize="70"
+        />
+      </div>
     </div>
-    <!--end::Col-->
-
-    <!--begin::Col-->
-    <div class="col-md-6 col-lg-6 col-xl-6 col-xxl-3 mb-md-5 mb-xl-10">
-      <Widget3 className="h-md-50 mb-5 mb-xl-10" :chartSize="70" />
-
-      <!-- <Widget4 className="h-lg-50" /> -->
+    <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="w-full">
+        <Widget9 :data="dataVal.charts" className="h-lg-100" :height="300" />
+      </div>
     </div>
-    <!--end::Col-->
-
-    <!--begin::Col-->
-    <!-- <div class="col-xxl-6">
-      <Widget5 className="h-md-100" />
+    <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="w-full">
+        <WidgetMoney
+          :data="dataVal.charts"
+          className="h-lg-100"
+          :height="300"
+        />
+      </div>
+    </div>
+    <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="w-full">
+        <WidgetUsers
+          :data="dataVal.charts"
+          className="h-lg-100"
+          :height="300"
+        />
+      </div>
+    </div>
+    <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="w-full">
+        <WidgetWorkshops
+          :data="dataVal.charts"
+          className="h-lg-100"
+          :height="300"
+        />
+      </div>
+    </div>
+    <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="w-full">
+        <Widget10
+          v-if="dataVal.workshops.length"
+          :workshops="dataVal.workshops"
+          className="h-md-100"
+        />
+      </div>
+    </div>
+    <!-- <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+      <div class="w-full">
+        <Widget10 className="h-md-100" />
+      </div>
     </div> -->
-    <!--end::Col-->
   </div>
-  <!--end::Row-->
-
-  <!--begin::Row-->
-  <!-- <div class="row gx-5 gx-xl-10">
-
-    <div class="col-xxl-6 mb-5 mb-xl-10">
-      <Widget6 className="h-xl-100" height="275px" />
-    </div>
-
-
-
-    <div class="col-xl-6 mb-5 mb-xl-10">
-      <Widget7 className="h-xl-100" />
-    </div>
-
-  </div> -->
-
-  <!--begin::Row-->
-  <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <!-- <div class="col-xxl-6">
-      <Widget8
-        className="h-xl-100"
-        :image="getAssetPath('media/stock/600x600/img-65.jpg')"
-      />
-    </div> -->
-
-    <div class="w-full">
-      <Widget9 className="h-lg-100" :height="300" />
-    </div>
+  <div v-else class="w-full h-screen grid place-items-center">
+    <span class="loader"></span>
   </div>
-  <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <div class="w-full">
-      <WidgetMoney className="h-lg-100" :height="300" />
-    </div>
-  </div>
-  <!--end::Row-->
-
-  <!--begin::Row-->
-  <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <div class="w-full">
-      <Widget10 className="h-md-100" />
-    </div>
-  </div>
-  <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-    <div class="w-full">
-      <Widget10 className="h-md-100" />
-    </div>
-  </div>
-  <!--end::Row-->
 </template>
 
 <script setup>
-// import { getAssetPath } from "@/core/helpers/assets";
 import Widget1 from "@/components/dashboard-default-widgets/Widget1.vue";
 import Widget2 from "@/components/dashboard-default-widgets/Widget2.vue";
 import Widget3 from "@/components/dashboard-default-widgets/Widget3.vue";
-// import Widget4 from "@/components/dashboard-default-widgets/Widget4.vue";
-// import Widget5 from "@/components/dashboard-default-widgets/Widget5.vue";
-// import Widget6 from "@/components/dashboard-default-widgets/Widget6.vue";
-// import Widget7 from "@/components/dashboard-default-widgets/Widget7.vue";
-// import Widget8 from "@/components/dashboard-default-widgets/Widget8.vue";
 import Widget9 from "@/components/dashboard-default-widgets/Widget9.vue";
 import WidgetMoney from "@/components/dashboard-default-widgets/WidgetMoney.vue";
+import WidgetUsers from "@/components/dashboard-default-widgets/WidgetUsers.vue";
+import WidgetWorkshops from "@/components/dashboard-default-widgets/WidgetWorkshops.vue";
 import Widget10 from "@/components/dashboard-default-widgets/Widget10.vue";
-// import MixedWidget5 from "@/components/widgets/mixed/Widget5.vue";
+import { useFetch } from "@vueuse/core";
+import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+const { locale } = useI18n();
+const dataVal = ref(null);
+const loading = ref(false);
+const isFetching = ref(false); // Prevent concurrent API calls
+
+const fetching = async () => {
+  if (isFetching.value) return; // Prevent duplicate fetch calls
+  isFetching.value = true;
+
+  try {
+    loading.value = true;
+
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/dashboard`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+
+    if (data.value.status) {
+      dataVal.value = data.value.data;
+    } else if (data.value.message === "Unauthenticated") {
+      localStorage.removeItem("authToken");
+      router.replace("/");
+    } else {
+      throw new Error(data.value.message);
+    }
+  } catch (error) {
+    console.error("Error:", error.message);
+  } finally {
+    loading.value = false;
+    isFetching.value = false;
+  }
+};
+
+// Initial fetch
+fetching();
+
+// Watch locale and refetch only when necessary
+watch(
+  () => locale.value,
+  async () => {
+    await fetching();
+  },
+  { flush: "post" },
+);
 </script>

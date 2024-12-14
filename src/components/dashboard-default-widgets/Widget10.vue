@@ -4,23 +4,11 @@
     <div class="card-header pt-7">
       <!--begin::Title-->
       <h3 class="card-title align-items-start flex-column">
-        <span class="card-label fw-bold text-gray-800">Projects Stats</span>
-
-        <span class="text-gray-500 mt-1 fw-semibold fs-6"
-          >Updated 37 minutes ago</span
-        >
+        <span class="card-label fw-bold text-gray-800">{{
+          $t("Workshops Stats")
+        }}</span>
       </h3>
-      <!--end::Title-->
-
-      <!--begin::Toolbar-->
-      <div class="card-toolbar">
-        <a href="#" class="btn btn-sm btn-light">History</a>
-      </div>
-      <!--end::Toolbar-->
     </div>
-    <!--end::Header-->
-
-    <!--begin::Body-->
     <div class="card-body pt-6">
       <!--begin::Table container-->
       <div class="table-responsive">
@@ -29,87 +17,85 @@
           <!--begin::Table head-->
           <thead>
             <tr class="fs-7 fw-bold text-gray-500 border-bottom-0">
-              <th class="p-0 pb-3 min-w-175px text-start">ITEM</th>
-              <th class="p-0 pb-3 min-w-100px text-end">BUDGET</th>
-              <th class="p-0 pb-3 min-w-100px text-end">PROGRESS</th>
-              <th class="p-0 pb-3 min-w-175px text-end pe-12">STATUS</th>
-              <th class="p-0 pb-3 w-50px text-end">VIEW</th>
+              <th
+                class="p-0 pb-3 min-w-175px px-6"
+                :class="locale === 'en' ? 'text-start' : 'text-end'"
+              >
+                {{ $t("workshop") }}
+              </th>
+              <th
+                class="p-0 pb-3 min-w-100px"
+                :class="locale === 'en' ? 'text-start' : 'text-end'"
+              >
+                {{ $t("description") }}
+              </th>
+              <th class="p-0 pb-3 min-w-100px">
+                {{ $t("address") }}
+              </th>
+              <th class="p-0 pb-3 w-50px text-end">{{ $t("view") }}</th>
             </tr>
           </thead>
           <!--end::Table head-->
 
           <!--begin::Table body-->
           <tbody>
-            <template v-for="(row, i) in table" :key="i">
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center">
-                    <div class="symbol symbol-50px me-3">
-                      <img :src="row.img" class="" alt="" />
+            <template v-if="workshops.length">
+              <template v-for="row in workshops" :key="row.id">
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="symbol symbol-50px mx-4">
+                        <img :src="row.image" class="" alt="" />
+                      </div>
+
+                      <div class="d-flex justify-content-start flex-column">
+                        <router-link
+                          :to="`/apps/workshops/workshop/${row.id}`"
+                          class="text-gray-800 fw-bold text-hover-primary mb-1 fs-6"
+                          >{{ row.name }}</router-link
+                        >
+                        <span class="text-gray-500 fw-semibold d-block fs-7">{{
+                          row.phone
+                        }}</span>
+                      </div>
                     </div>
+                  </td>
 
-                    <div class="d-flex justify-content-start flex-column">
-                      <a
-                        href="#"
-                        class="text-gray-800 fw-bold text-hover-primary mb-1 fs-6"
-                        >{{ row.title }}</a
-                      >
-                      <span class="text-gray-500 fw-semibold d-block fs-7">{{
-                        row.name
-                      }}</span>
-                    </div>
-                  </div>
-                </td>
+                  <td class="pe-0">
+                    <span
+                      class="text-gray-600 fw-bold fs-6 overflow-hidden text-ellipsis max-w-40"
+                      :class="locale === 'en' ? '' : 'text-end'"
+                    >
+                      {{ row.description }}</span
+                    >
+                  </td>
 
-                <td class="text-end pe-0">
-                  <span class="text-gray-600 fw-bold fs-6"
-                    >$ {{ row.price }}</span
-                  >
-                </td>
+                  <td class="p-0">
+                    <span
+                      :class="[
+                        `badge py-3 px-4 fs-7 overflow-hidden text-ellipsis max-w-40`,
+                        locale === 'en' ? '' : 'text-end',
+                      ]"
+                      >{{ row.address }}</span
+                    >
+                  </td>
 
-                <td class="text-end pe-0">
-                  <!--begin::Label-->
-                  <span
-                    v-if="row.icon"
-                    class="badge badge-light-success fs-base"
-                  >
-                    <KTIcon
-                      icon-name="arrow-up"
-                      icon-class="fs-5 text-success ms-n1"
-                    />
-                    {{ row.statistics }} %
-                  </span>
-                  <!--end::Label-->
-                  <!--begin::Label-->
-                  <span v-else class="badge badge-light-danger fs-base">
-                    <KTIcon
-                      icon-name="arrow-down"
-                      icon-class="fs-5 text-danger ms-n1"
-                    />
-                    {{ row.statistics }} %
-                  </span>
-                  <!--end::Label-->
-                </td>
-
-                <td class="text-end pe-12">
-                  <span
-                    :class="`badge py-3 px-4 fs-7 badge-light-${row.status.state}`"
-                    >{{ row.status.label }}</span
-                  >
-                </td>
-
-                <td class="text-end">
-                  <a
-                    href="#"
-                    class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary w-30px h-30px"
-                  >
-                    <KTIcon
-                      icon-name="black-right"
-                      icon-class="fs-5 text-gray-700"
-                    />
-                  </a>
-                </td>
-              </tr>
+                  <td class="text-end">
+                    <router-link
+                      :to="`/apps/workshops/workshop/${row.id}`"
+                      class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary w-30px h-30px"
+                    >
+                      <KTIcon
+                        icon-name="black-right"
+                        icon-class="fs-5 text-gray-700"
+                      />
+                    </router-link>
+                  </td>
+                </tr>
+              </template>
+            </template>
+            <template v-else class="w-full h-full">
+              {{ $t("noData") }}
             </template>
           </tbody>
           <!--end::Table body-->
@@ -120,90 +106,81 @@
     <!--end: Card Body-->
   </div>
 </template>
-
-<script lang="ts">
+<script setup>
 import { getAssetPath } from "@/core/helpers/assets";
-import { defineComponent } from "vue";
+import { useI18n } from "vue-i18n";
+const { locale } = useI18n();
 
-export default defineComponent({
-  name: "default-dashboard-widget-10",
-  components: {},
-  props: {
-    className: { type: String, required: false },
+const table = [
+  {
+    img: getAssetPath("media/stock/600x600/img-49.jpg"),
+    title: "Mivy App",
+    name: "Jane Cooper",
+    price: "32,400",
+    statistics: "9.2",
+    icon: true,
+    chartColor: "success",
+    status: {
+      label: "In Process",
+      state: "primary",
+    },
   },
-  setup() {
-    const table = [
-      {
-        img: getAssetPath("media/stock/600x600/img-49.jpg"),
-        title: "Mivy App",
-        name: "Jane Cooper",
-        price: "32,400",
-        statistics: "9.2",
-        icon: true,
-        chartColor: "success",
-        status: {
-          label: "In Process",
-          state: "primary",
-        },
-      },
-      {
-        img: getAssetPath("media/stock/600x600/img-40.jpg"),
-        title: "Avionica",
-        name: "Esther Howard",
-        price: "256,910",
-        statistics: "0.4",
-        icon: false,
-        chartColor: "danger",
-        status: {
-          label: "On Hold",
-          state: "warning",
-        },
-      },
-      {
-        img: getAssetPath("media/stock/600x600/img-39.jpg"),
-        title: "Charto CRM",
-        name: "Jenny Wilson",
-        price: "8,220",
-        statistics: "9.2",
-        icon: true,
-        chartColor: "success",
-        status: {
-          label: "In Process",
-          state: "primary",
-        },
-      },
-      {
-        img: getAssetPath("media/stock/600x600/img-47.jpg"),
-        title: "Tower Hill",
-        name: "Cody Fisher",
-        price: "74,000",
-        statistics: "9.2",
-        icon: true,
-        chartColor: "success",
-        status: {
-          label: "Completed",
-          state: "success",
-        },
-      },
-      {
-        img: getAssetPath("media/stock/600x600/img-48.jpg"),
-        title: "9 Degree",
-        name: "Savannah Nguyen",
-        price: "183,300",
-        statistics: "0.4",
-        icon: false,
-        chartColor: "danger",
-        status: {
-          label: "In Process",
-          state: "primary",
-        },
-      },
-    ];
+  {
+    img: getAssetPath("media/stock/600x600/img-40.jpg"),
+    title: "Avionica",
+    name: "Esther Howard",
+    price: "256,910",
+    statistics: "0.4",
+    icon: false,
+    chartColor: "danger",
+    status: {
+      label: "On Hold",
+      state: "warning",
+    },
+  },
+  {
+    img: getAssetPath("media/stock/600x600/img-39.jpg"),
+    title: "Charto CRM",
+    name: "Jenny Wilson",
+    price: "8,220",
+    statistics: "9.2",
+    icon: true,
+    chartColor: "success",
+    status: {
+      label: "In Process",
+      state: "primary",
+    },
+  },
+  {
+    img: getAssetPath("media/stock/600x600/img-47.jpg"),
+    title: "Tower Hill",
+    name: "Cody Fisher",
+    price: "74,000",
+    statistics: "9.2",
+    icon: true,
+    chartColor: "success",
+    status: {
+      label: "Completed",
+      state: "success",
+    },
+  },
+  {
+    img: getAssetPath("media/stock/600x600/img-48.jpg"),
+    title: "9 Degree",
+    name: "Savannah Nguyen",
+    price: "183,300",
+    statistics: "0.4",
+    icon: false,
+    chartColor: "danger",
+    status: {
+      label: "In Process",
+      state: "primary",
+    },
+  },
+];
 
-    return {
-      table,
-      getAssetPath,
-    };
-  },
+defineProps({
+  className: { type: String, required: false },
+  workshops: { required: false },
 });
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <div class="card card-flush" :class="className">
+  <div class="card card-flush" v-if="!loading" :class="className">
     <!--begin::Header-->
     <div class="card-header pt-5">
       <!--begin::Title-->
@@ -21,94 +21,113 @@
     <!--end::Header-->
 
     <!--begin::Card body-->
-    <div class="card-body d-flex flex-column justify-content-end pe-0">
+    <div class="card-body d-flex flex-column justify-content-end px-8">
       <!--begin::Title-->
-      <span class="fs-6 fw-bolder text-gray-800 d-block mb-2"
-        >Today’s Heroes</span
-      >
+      <span class="fs-6 fw-bolder text-gray-800 d-block mb-2">{{
+        $t("today’sHeroes")
+      }}</span>
       <!--end::Title-->
-
       <!--begin::Users group-->
       <div class="symbol-group symbol-hover flex-nowrap">
-        <template v-for="(item, i) in profiles" :key="i">
-          <div
+        <template v-for="item in dataVal.data.slice(0, 5)" :key="item.id">
+          <router-link
+            :to="`/apps/workshops/workshop/${item.id}`"
             class="symbol symbol-35px symbol-circle"
             data-bs-toggle="tooltip"
             :title="item.name"
           >
-            <img v-if="item.src" alt="Pic" :src="item.src" />
-            <span
-              v-else
-              class="symbol-label fw-bold"
-              :class="`bg-${item.state} text-inverse-${item.state}`"
-              >{{ item.initials }}</span
-            >
-          </div>
+            <img alt="Pic" :src="item.image" />
+          </router-link>
         </template>
-        <a
-          href="#"
+        <router-link
+          to="/apps/Workshops"
           class="symbol symbol-35px symbol-circle"
           data-bs-toggle="modal"
           data-bs-target="#kt_modal_view_users"
         >
           <span class="symbol-label bg-dark text-gray-300 fs-8 fw-bold"
-            >+42</span
+            >+{{ dataVal.meta.total - 5 }}</span
           >
-        </a>
+        </router-link>
       </div>
       <!--end::Users group-->
     </div>
     <!--end::Card body-->
   </div>
+  <div class="w-full h-full grid place-items-center">
+    <span class="loader"></span>
+  </div>
 </template>
 
-<script lang="ts">
-import { getAssetPath } from "@/core/helpers/assets";
-import { defineComponent } from "vue";
+<script setup>
+import { useFetch } from "@vueuse/core";
+import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
-export default defineComponent({
-  name: "default-dashboard-widget-3",
-  components: {},
-  props: {
-    stats: { type: String, required: true },
-    description: { type: String, required: true },
-    className: { type: String, required: false },
-  },
-  setup() {
-    const profiles = [
-      {
-        name: "Alan Warden",
-        initials: "A",
-        state: "warning",
-      },
-      {
-        name: "Michael Eberon",
-        src: getAssetPath("media/avatars/300-11.jpg"),
-      },
-      {
-        name: "Susan Redwood",
-        initials: "S",
-        state: "primary",
-      },
-      {
-        name: "Melody Macy",
-        src: getAssetPath("media/avatars/300-2.jpg"),
-      },
-      {
-        name: "Perry Matthew",
-        initials: "P",
-        state: "danger",
-      },
-      {
-        name: "Barry Walter",
-        src: getAssetPath("media/avatars/300-12.jpg"),
-      },
-    ];
-
-    return {
-      profiles,
-      getAssetPath,
-    };
-  },
+// Props definition
+defineProps({
+  stats: { required: true },
+  description: { type: String, required: true },
+  className: { type: String, required: false },
+  icon: { type: Boolean, default: false },
+  labelColor: { type: String, default: "" },
+  textColor: { type: String, default: "" },
 });
+
+const { locale } = useI18n();
+const router = useRouter();
+const loading = ref(false);
+const dataVal = ref(null);
+const isFetching = ref(false); // Prevent concurrent calls
+const emit = defineEmits(["start", "end"]);
+
+// Fetch data
+const fetching = async () => {
+  if (isFetching.value) return; // Prevent duplicate fetch calls
+  isFetching.value = true;
+
+  try {
+    emit("start");
+    loading.value = true;
+
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      }
+    ).json();
+
+    if (data.value.status) {
+      dataVal.value = data.value.data;
+    } else if (data.value.message === "Unauthenticated") {
+      localStorage.removeItem("authToken");
+      router.replace("/");
+    } else {
+      throw new Error(data.value.message);
+    }
+  } catch (error) {
+    console.error("Error:", error.message);
+  } finally {
+    loading.value = false;
+    emit("end");
+    isFetching.value = false;
+  }
+};
+
+// Initial fetch
+fetching();
+
+// Watch locale and refetch only when changed
+watch(
+  () => locale.value,
+  async () => {
+    await fetching();
+  },
+  { flush: "post" } // Prevents reactivity glitches
+);
 </script>

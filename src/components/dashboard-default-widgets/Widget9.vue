@@ -7,9 +7,7 @@
         <span class="card-label fw-bold text-gray-900">
           {{ $t("Workshops") }} - {{ $t("Users") }}
         </span>
-        <span class="text-gray-500 mt-1 fw-semibold fs-6">
-          1,046 Inbound Calls today
-        </span>
+      
       </h3>
       <!--end::Title-->
     </div>
@@ -22,7 +20,10 @@
         class="min-h-auto w-100 ps-4 pe-6"
         ref="chartRef"
         :options="chart"
-        :series="series"
+        :series="[
+          { name: 'workshops', data: [...data.workshops] },
+          { name: 'users', data: [...data.users] },
+        ]"
         :height="height"
       ></apexchart>
       <!--end::Chart-->
@@ -50,28 +51,13 @@ import { getAssetPath } from "@/core/helpers/assets";
 // Props
 const props = defineProps({
   className: { type: String, required: false },
+  data: { required: false },
   height: { type: Number, required: true },
 });
 
 // Refs and reactive data
 const chartRef = ref(null);
 const chart = ref({});
-const series = [
-  {
-    name: "Inbound Calls",
-    data: [
-      65, 80, 80, 60, 60, 45, 45, 80, 80, 70, 70, 90, 90, 80, 80, 80, 60, 60,
-      50,
-    ],
-  },
-  {
-    name: "Outbound Calls",
-    data: [
-      90, 110, 110, 95, 95, 85, 85, 95, 95, 115, 115, 100, 100, 115, 115, 95,
-      95, 85, 85,
-    ],
-  },
-];
 
 const themeStore = useThemeStore();
 const themeMode = computed(() => themeStore.mode);
@@ -155,21 +141,37 @@ const chartOptions = (height, tickAmount) => {
     xaxis: {
       categories: [
         "",
-        "8 AM",
-        "8:30 AM",
-        "9 AM",
-        "9:30 AM",
-        "10 AM",
-        "10:30 AM",
-        "11 AM",
-        "11:30 AM",
-        "12 PM",
-        "12:30 PM",
-        "1 PM",
-        "1:30 PM",
-        "2 PM",
-        "2:30 PM",
-        "3 PM",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
         "",
       ],
       axisBorder: {

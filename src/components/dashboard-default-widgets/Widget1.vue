@@ -2,14 +2,16 @@
   <div
     class="card card-flush bgi-no-repeat bgi-size-contain bgi-position-x-end"
     :class="className"
-    :style="{ backgroundColor: bgColor, backgroundImage: `url('${bgImage}')` }"
+    :style="{ backgroundColor: bgColor }"
   >
     <!--begin::Header-->
     <div class="card-header pt-5">
       <!--begin::Title-->
       <div class="card-title d-flex flex-column">
         <!--begin::Amount-->
-        <span class="fs-2hx fw-bold text-white me-2 lh-1 ls-n2">69</span>
+        <span class="fs-2hx fw-bold text-white me-2 lh-1 ls-n2">{{
+          usersCount
+        }}</span>
         <!--end::Amount-->
 
         <!--begin::Subtitle-->
@@ -29,15 +31,15 @@
         <div
           class="d-flex justify-content-between fw-bold fs-6 text-white opacity-50 w-100 mt-auto mb-2"
         >
-          <span>43 {{ $t("active") }}</span>
-          <span>72%</span>
+          <span>{{ usersVerifiedCount }} {{ $t("active") }}</span>
+          <span>{{ (usersVerifiedCount / usersCount).toFixed(2) * 100 }}%</span>
         </div>
 
         <div class="h-8px mx-3 w-100 bg-white bg-opacity-50 rounded">
           <div
             class="bg-white rounded h-8px"
             role="progressbar"
-            style="width: 72%"
+            :style="`width: ${(usersVerifiedCount / usersCount) * 100}%`"
             aria-valuenow="50"
             aria-valuemin="0"
             aria-valuemax="100"
@@ -50,17 +52,16 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from "vue";
+<script setup>
+import { defineProps } from "vue";
 
-export default defineComponent({
-  name: "default-dashboard-widget-1",
-  components: {},
-  props: {
-    className: { type: String, required: false },
-    bgColor: { type: String, required: false, default: "#080655" },
-    bgImage: { type: String, required: false },
-    description: { type: String, required: true },
-  },
+defineProps({
+  className: { type: String, required: false },
+  bgColor: { type: String, required: false, default: "#080655" },
+  bgImage: { type: String, required: false },
+  usersCount: { type: String, required: false },
+  usersCount: { required: false },
+  usersVerifiedCount: { required: false },
+  description: { type: String, required: true },
 });
 </script>

@@ -13,23 +13,23 @@
           <!--end::Currency-->
 
           <!--begin::Amount-->
-          <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2"
-            >69,700</span
-          >
+          <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{
+            data
+          }}</span>
           <!--end::Amount-->
 
           <!--begin::Badge-->
-          <span class="badge badge-light-success fs-base">
+          <!-- <span class="badge badge-light-success fs-base">
             <KTIcon icon-name="arrow-up" icon-class="fs-5 text-success ms-n1" />
             2.2%
-          </span>
+          </span> -->
           <!--end::Badge-->
         </div>
         <!--end::Info-->
 
         <!--begin::Subtitle-->
         <span class="text-gray-500 pt-1 fw-semibold fs-6"
-          >Project Earnings in April</span
+          >Project Earnings</span
         >
         <!--end::Subtitle-->
       </div>
@@ -40,7 +40,7 @@
     <!--begin::Card body-->
     <div class="card-body pt-2 pb-4 d-flex flex-wrap align-items-center">
       <!--begin::Chart-->
-      <!-- <div class="d-flex flex-center me-5 pt-2">
+      <div class="d-flex flex-center me-5 pt-2">
         <div
           id="kt_card_widget_17_chart"
           :style="{
@@ -50,7 +50,7 @@
           :data-kt-size="chartSize"
           :data-kt-line="11"
         ></div>
-      </div> -->
+      </div>
       <!--end::Chart-->
 
       <!--begin::Labels-->
@@ -62,11 +62,11 @@
           <!--end::Bullet-->
 
           <!--begin::Label-->
-          <div class="text-gray-500 flex-grow-1 me-4">Leaf CRM</div>
+          <div class="text-gray-500 flex-grow-1 me-4">{{ $t("users") }}</div>
           <!--end::Label-->
 
           <!--begin::Stats-->
-          <div class="fw-bolder text-gray-700 text-xxl-end">$7,660</div>
+          <div class="fw-bolder text-gray-700 text-xxl-end">${{ data }}</div>
           <!--end::Stats-->
         </div>
         <!--end::Label-->
@@ -78,11 +78,13 @@
           <!--end::Bullet-->
 
           <!--begin::Label-->
-          <div class="text-gray-500 flex-grow-1 me-4">Mivy App</div>
+          <div class="text-gray-500 flex-grow-1 me-4">
+            {{ $t("workshops") }}
+          </div>
           <!--end::Label-->
 
           <!--begin::Stats-->
-          <div class="fw-bolder text-gray-700 text-xxl-end">$2,820</div>
+          <div class="fw-bolder text-gray-700 text-xxl-end">${{ data }}</div>
           <!--end::Stats-->
         </div>
         <!--end::Label-->
@@ -101,7 +103,7 @@
           <!--end::Label-->
 
           <!--begin::Stats-->
-          <div class="fw-bolder text-gray-700 text-xxl-end">$45,257</div>
+          <div class="fw-bolder text-gray-700 text-xxl-end">${{ data }}</div>
           <!--end::Stats-->
         </div>
         <!--end::Label-->
@@ -112,90 +114,68 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup>
+import { onMounted } from "vue";
 import { getAssetPath } from "@/core/helpers/assets";
-import { defineComponent, onMounted } from "vue";
 import { getCSSVariableValue } from "@/assets/ts/_utils";
 
-export default defineComponent({
-  name: "default-dashboard-widget-2",
-  components: {},
-  props: {
-    className: { type: String, required: false },
-    chartSize: { type: Number, required: true },
-  },
-  setup(props, { expose }) {
-    const initChart = () => {
-      expose();
-      var el = document.getElementById("kt_card_widget_17_chart");
+// Props
+defineProps({
+  className: { type: String, required: false },
+  data: { required: false },
+  chartSize: { type: Number, required: true },
+});
 
-      if (!el) {
-        return;
-      }
+// Function to initialize the chart
+const initChart = () => {
+  const el = document.getElementById("kt_card_widget_17_chart");
 
-      var options = {
-        size: el.getAttribute("data-kt-size")
-          ? parseInt(el.getAttribute("data-kt-size") as string)
-          : 70,
-        lineWidth: el.getAttribute("data-kt-line")
-          ? parseInt(el.getAttribute("data-kt-line") as string)
-          : 11,
-        rotate: el.getAttribute("data-kt-rotate")
-          ? parseInt(el.getAttribute("data-kt-rotate") as string)
-          : 145,
-        //percent:  el.getAttribute('data-kt-percent') ,
-      };
+  if (!el) return;
 
-      var canvas = document.createElement("canvas");
-      var span = document.createElement("span");
+  const options = {
+    size: el.getAttribute("data-kt-size")
+      ? parseInt(el.getAttribute("data-kt-size"))
+      : 70,
+    lineWidth: el.getAttribute("data-kt-line")
+      ? parseInt(el.getAttribute("data-kt-line"))
+      : 11,
+    rotate: el.getAttribute("data-kt-rotate")
+      ? parseInt(el.getAttribute("data-kt-rotate"))
+      : 145,
+  };
 
-      var ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-      canvas.width = canvas.height = options.size;
+  const canvas = document.createElement("canvas");
+  const span = document.createElement("span");
+  const ctx = canvas.getContext("2d");
 
-      el.appendChild(span);
-      el.appendChild(canvas);
+  canvas.width = canvas.height = options.size;
 
-      ctx.translate(options.size / 2, options.size / 2); // change center
-      ctx.rotate((-1 / 2 + options.rotate / 180) * Math.PI); // rotate -90 deg
+  el.appendChild(span);
+  el.appendChild(canvas);
 
-      //imd = ctx.getImageData(0, 0, 240, 240);
-      var radius = (options.size - options.lineWidth) / 2;
+  ctx.translate(options.size / 2, options.size / 2); // Center canvas
+  ctx.rotate((-1 / 2 + options.rotate / 180) * Math.PI); // Rotate -90 degrees
 
-      var drawCircle = function (
-        color: string,
-        lineWidth: number,
-        percent: number,
-      ) {
-        percent = Math.min(Math.max(0, percent || 1), 1);
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2 * percent, false);
-        ctx.strokeStyle = color;
-        ctx.lineCap = "round"; // butt, round or square
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
-      };
+  const radius = (options.size - options.lineWidth) / 2;
 
-      // Init
-      drawCircle("#E4E6EF", options.lineWidth, 100 / 100);
-      drawCircle(
-        getCSSVariableValue("--bs-primary"),
-        options.lineWidth,
-        100 / 150,
-      );
-      drawCircle(
-        getCSSVariableValue("--bs-success"),
-        options.lineWidth,
-        100 / 250,
-      );
-    };
+  const drawCircle = (color, lineWidth, percent) => {
+    percent = Math.min(Math.max(0, percent || 1), 1);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2 * percent, false);
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round"; // butt, round or square
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  };
 
-    onMounted(() => {
-      initChart();
-    });
+  // Draw the chart
+  drawCircle("#E4E6EF", options.lineWidth, 100 / 100);
+  drawCircle(getCSSVariableValue("--bs-primary"), options.lineWidth, 100 / 150);
+  drawCircle(getCSSVariableValue("--bs-success"), options.lineWidth, 100 / 250);
+};
 
-    return {
-      getAssetPath,
-    };
-  },
+// Lifecycle hook
+onMounted(() => {
+  initChart();
 });
 </script>

@@ -2,6 +2,8 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    "Workshops Stats": "Workshops Stats",
+    "today’sHeroes": "today’sHeroes",
     zoomOut: "Zoom Out",
     zoomIn: "Zoom In",
     earning: "Earning",
@@ -272,6 +274,8 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    "Workshops Stats": "إحصائيات الورش",
+    "today’sHeroes": "أبطال اليوم",
     zoomOut: "تصغير",
     zoomIn: "تكبير",
     earning: "الأرباح",
