@@ -113,7 +113,7 @@ const fetching = async () => {
   try {
     loading.value = true;
 
-    const { data } = await useFetch(
+    const response = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/dashboard`,
       {
         method: "GET",
@@ -124,14 +124,14 @@ const fetching = async () => {
       },
     ).json();
 
-    if (data.value.status) {
-      dataVal.value = data.value.data;
-    } else if (data.value.message === "Unauthenticated") {
+    if (response?.data.value?.status) {
+      dataVal.value = response.data.value.data;
+    } else if (response?.data.value?.message === "Unauthenticated") {
       console.warn("Unauthenticated, clearing token and redirecting.");
       localStorage.removeItem("authToken");
       router.replace("/");
     } else {
-      throw new Error(data.value.message);
+      throw new Error(response?.data.value?.message);
     }
   } catch (error) {
     console.error("Error:", error.message);
