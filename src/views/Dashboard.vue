@@ -99,7 +99,15 @@ const loading = ref(false);
 const isFetching = ref(false); // Prevent concurrent API calls
 
 const fetching = async () => {
-  if (isFetching.value) return; // Prevent duplicate fetch calls
+  if (isFetching.value) return;
+
+  const authToken = localStorage.getItem("authToken");
+  if (!authToken) {
+    console.error("No token found, redirecting to login.");
+    router.replace("/"); // Redirect to login if token is missing
+    return;
+  }
+
   isFetching.value = true;
 
   try {
@@ -111,16 +119,15 @@ const fetching = async () => {
         method: "GET",
         headers: {
           "X-localization": locale.value,
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          Authorization: `Bearer ${authToken}`,
         },
       },
     ).json();
 
-    console.log(data.value.message);
-
     if (data.value.status) {
       dataVal.value = data.value.data;
     } else if (data.value.message === "Unauthenticated") {
+      console.warn("Unauthenticated, clearing token and redirecting.");
       localStorage.removeItem("authToken");
       router.replace("/");
     } else {
