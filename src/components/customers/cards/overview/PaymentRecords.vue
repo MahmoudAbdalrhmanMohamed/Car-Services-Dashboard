@@ -13,7 +13,7 @@
         :items-per-page-dropdown-enabled="false"
       >
         <template v-slot:brand="{ row: payment }">
-          {{ payment.brand }}
+          {{ payment.brand}}
         </template>
         <template v-slot:model="{ row: payment }">
           {{ payment.model }}

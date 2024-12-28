@@ -13,7 +13,7 @@
           <input
             type="text"
             v-model="search"
-            @input="searchItems"
+            @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
             :placeholder="$t('searchBrands')"
           />
@@ -63,9 +63,14 @@
         :enable-items-per-page-dropdown="true"
         :checkbox-enabled="true"
         checkbox-label="id"
+        :loading="load"
       >
-        <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{ brand.name.ar }}</template>
-        <template v-else v-slot:name="{ row: brand }">{{ brand.name.en }}</template>
+        <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{
+          brand.name.ar
+        }}</template>
+        <template v-else v-slot:name="{ row: brand }">{{
+          brand.name.en
+        }}</template>
 
         <template v-slot:actions="{ row: brand }">
           <a
@@ -120,13 +125,17 @@ import arraySort from "array-sort";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import Swal from "sweetalert2";
-const { locale } = useI18n();
+import debounce from "lodash.debounce";
+const { locale,t } = useI18n();
+
+const load = ref(false);
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
 const tableData = ref([]);
 const initialBrands = ref([]);
+const initCustomers = ref([]);
 
 const tableHeader = ref([
   {
@@ -146,6 +155,7 @@ const tableHeader = ref([
 
 const fetching = async () => {
   try {
+    load.value = true;
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
       {
@@ -158,7 +168,11 @@ const fetching = async () => {
     ).json();
     tableData.value = [...data.value.data];
     initialBrands.value = [...data.value.data];
+    initCustomers.value = [...initialBrands.value];
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };
@@ -171,36 +185,96 @@ watch(locale, async () => {
   await fetching();
 });
 
-const searchItems = () => {
-  tableData.value = initialBrands.value.filter((item) => {
-    return Object.values(item).some((field) =>
-      typeof field === "string"
-        ? field.toLowerCase().includes(search.value.toLowerCase())
-        : false,
-    );
-  });
-};
+const debouncedSearch = debounce(() => {
+  if (search.value) {
+    const lowerSearch = search.value.toLowerCase();
+    tableData.value = initCustomers.value.filter((brand) => {
+      const nameAr = brand.name?.ar?.toLowerCase() || "";
+      const nameEn = brand.name?.en?.toLowerCase() || "";
+      return nameAr.includes(lowerSearch) || nameEn.includes(lowerSearch);
+    });
+  } else {
+    tableData.value = [...initCustomers.value];
+  }
+}, 300);
 
-const deleteSelectedBrands = () => {
-  selectedIds.value.forEach(deleteBrand);
-  selectedIds.value = [];
+const deleteSelectedBrands = async () => {
+  const result = await Swal.fire({
+    title: t("deleteMultipleConfirmationTitle"),
+    text: t("deleteMultipleConfirmationText", {
+      count: selectedIds.value.length,
+    }),
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: t("confirmDelete"),
+    cancelButtonText: t("cancel"),
+    customClass: {
+      confirmButton: "btn btn-danger",
+      cancelButton: "btn btn-secondary",
+    },
+  });
+
+  if (result.isConfirmed) {
+    for (const id of selectedIds.value) {
+      await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
+        },
+      );
+    }
+    tableData.value = tableData.value.filter(
+      (item) => !selectedIds.value.includes(item.id),
+    );
+    initialBrands.value = initialBrands.value.filter(
+      (item) => !selectedIds.value.includes(item.id),
+    );
+    selectedIds.value = [];
+    Swal.fire({
+      text: t("deleteMultipleSuccess"),
+      icon: "success",
+      confirmButtonText: t("okGotIt"),
+      customClass: { confirmButton: "btn btn-primary" },
+    });
+  }
 };
 
 const deleteBrand = async (id) => {
-  await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+  const result = await Swal.fire({
+    title: t("deleteConfirmationTitle"),
+    text: t("deleteConfirmationText"),
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: t("confirmDelete"),
+    cancelButtonText: t("cancel"),
+    customClass: {
+      confirmButton: "btn btn-danger",
+      cancelButton: "btn btn-secondary",
     },
   });
-  tableData.value = tableData.value.filter((item) => item.id !== id);
-  initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
-  Swal.fire({
-    text: "DELETE Successfully",
-    icon: "success",
-    confirmButtonText: "Ok Got It",
-    customClass: { confirmButton: "btn btn-primary" },
-  });
+
+  if (result.isConfirmed) {
+    await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    );
+    tableData.value = tableData.value.filter((item) => item.id !== id);
+    initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
+    Swal.fire({
+      text: t("deleteSuccess"),
+      icon: "success",
+      confirmButtonText: t("okGotIt"),
+      customClass: { confirmButton: "btn btn-primary" },
+    });
+  }
 };
 
 const sortTable = (sortData) => {

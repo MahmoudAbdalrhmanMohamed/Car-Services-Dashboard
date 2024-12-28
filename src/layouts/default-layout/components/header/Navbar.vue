@@ -51,7 +51,7 @@
         "
       >
         <img
-          v-if="!loading"
+          v-if="!loading && localFormData"
           :src="localFormData"
           class="rounded-3"
           alt="user"
@@ -111,6 +111,8 @@ const fetchData = async () => {
     }
     loading.value = false;
   } catch (error) {
+    localStorage.removeItem("authToken");
+    router.replace({ name: "sign-in" });
     console.error("Error fetching data:", error);
     loading.value = false;
   }

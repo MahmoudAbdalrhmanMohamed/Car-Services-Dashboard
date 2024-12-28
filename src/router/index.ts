@@ -452,19 +452,22 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   document.title = `${to.meta.pageTitle} - ${import.meta.env.VITE_APP_NAME}`;
 
-  if (to.meta.middleware === "auth") {
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      if (to.name === "sign-in") {
-        next({ name: "dashboard" });
-      } else {
-        next();
-      }
+  const token = localStorage.getItem("authToken");
+
+  if (token) {
+    // Prevent authenticated users from visiting the sign-in page
+    if (to.name === "sign-in") {
+      next({ name: "dashboard" });
     } else {
-      next({ name: "sign-in" });
+      next();
     }
   } else {
-    next();
+    // Avoid redirecting to sign-in if already there
+    if (to.name === "sign-in") {
+      next(); // Already on the sign-in page
+    } else {
+      next({ name: "sign-in" }); // Redirect to sign-in for other routes
+    }
   }
 });
 

@@ -13,7 +13,7 @@
           <input
             type="text"
             v-model="search"
-            @input="searchItems"
+            @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
             :placeholder="$t('searchServices')"
           />
@@ -25,14 +25,6 @@
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
-          <!-- <button
-            type="button"
-            class="btn btn-light-primary me-3"
-            data-bs-toggle="modal"
-            data-bs-target="#kt_customers_export_modal"
-          >
-            <KTIcon icon-name="exit-up" icon-class="fs-2" /> {{ $t("export") }}
-          </button> -->
           <button
             type="button"
             class="btn btn-primary"
@@ -71,6 +63,7 @@
         :enable-items-per-page-dropdown="true"
         :checkbox-enabled="true"
         checkbox-label="id"
+        :loading="load"
       >
         <template v-slot:name="{ row: customer }">{{ customer.name }}</template>
         <template v-slot:image="{ row: customer }">{{
@@ -131,9 +124,12 @@ import UpdateServiceModal from "@/components/modals/forms/UpdateServiceModal.vue
 import { customers, getData } from "@/core/data/customers.js";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
+import debounce from "lodash.debounce";
+// import { MenuComponent } from "@/assets/ts/components";
 
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 
+const load = ref(false);
 const currentCustomer = ref(null);
 const selectedIds = ref(new Set());
 const search = ref("");
@@ -163,10 +159,13 @@ const tableHeader = ref([
 
 const fetching = async () => {
   try {
+    load.value = true;
     await getData(locale);
     tableData.value = [...customers.value];
     initCustomers.value = [...customers.value];
+    load.value = false;
   } catch (error) {
+    load.value = false;
     console.error("Error fetching data:", error);
   }
 };
@@ -204,41 +203,66 @@ const addNewRow = (data) => {
   });
 };
 
-const deleteFewCustomers = () => {
-  selectedIds.value.forEach((id) => deleteCustomer(id));
-  selectedIds.value.clear();
-};
-
 const deleteCustomer = async (id) => {
-  const { data } = await useFetch(
-    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-      },
+  const result = await Swal.fire({
+    text: t("deleteConfirmationText"),
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: t("confirmDelete"),
+    cancelButtonText: "Cancel",
+    customClass: {
+      confirmButton: "btn btn-danger",
+      cancelButton: "btn btn-secondary",
     },
-  ).json();
-  if (data.value.status) {
-    Swal.fire({
-      text: "Service has been successfully deleted!",
-      icon: "success",
-      confirmButtonText: "Ok, got it!",
-      customClass: { confirmButton: "btn btn-primary" },
-    });
-    tableData.value = tableData.value.filter((customer) => customer.id !== id);
-    initCustomers.value = [...tableData.value];
+    buttonsStyling: false,
+  });
+
+  if (result.isConfirmed) {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+
+    if (data.value.status) {
+      Swal.fire({
+        text: "Service has been successfully deleted!",
+        icon: "success",
+        confirmButtonText: "Ok, got it!",
+        customClass: { confirmButton: "btn btn-primary" },
+      });
+
+      tableData.value = tableData.value.filter(
+        (customer) => customer.id !== id,
+      );
+      initCustomers.value = [...tableData.value];
+    }
   }
 };
 
-const searchItems = () => {
-  const query = search.value.toLowerCase();
-  if (query) {
-    tableData.value = initCustomers.value.filter((customer) =>
-      ["name"].some((key) => customer[key]?.toLowerCase().includes(query)),
-    );
-  } else {
-    tableData.value = [...initCustomers.value];
+const deleteFewCustomers = async () => {
+  const result = await Swal.fire({
+    text: "Are you sure you want to delete the selected services?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete them!",
+    cancelButtonText: "Cancel",
+    customClass: {
+      confirmButton: "btn btn-danger",
+      cancelButton: "btn btn-secondary",
+    },
+    buttonsStyling: false,
+  });
+
+  if (result.isConfirmed) {
+    selectedIds.value.forEach(async (id) => {
+      await deleteCustomer(id);
+    });
+    selectedIds.value.clear();
   }
 };
 
@@ -253,6 +277,21 @@ const sort = ({ label, order }) => {
     return reverse * String(valA).localeCompare(String(valB));
   });
 };
+
+const debouncedSearch = debounce(() => {
+  if (search.value) {
+    const lowerSearch = search.value.toLowerCase();
+    tableData.value = initCustomers.value.filter((item) =>
+      Object.values(item).some(
+        (field) =>
+          typeof field === "string" &&
+          field.toLowerCase().includes(lowerSearch),
+      ),
+    );
+  } else {
+    tableData.value = [...initCustomers.value];
+  }
+}, 300);
 
 const onItemSelect = (selectedItems) => {
   selectedIds.value = new Set(selectedItems);

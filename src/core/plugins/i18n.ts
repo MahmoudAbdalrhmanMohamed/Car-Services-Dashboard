@@ -2,6 +2,21 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    confirmDelete: "Confirm Delete",
+    deleteConfirmationText:
+      "Do you really want to delete this item? This action cannot be undone.",
+    deleteConfirmationTitle: "Delete Confirmation",
+    confirmDeleteTitle: "Are you sure?",
+    confirmDeleteMessage:
+      "Do you really want to delete this item? This action cannot be undone.",
+    confirmDeleteSelectedMessage:
+      "Do you really want to delete these {count} items? This action cannot be undone.",
+    yesDelete: "Yes, Delete",
+    cancel: "Cancel",
+    deleteSuccessMessage: "The item was successfully deleted.",
+    deleteSelectedSuccessMessage:
+      "The selected items were successfully deleted.",
+    noDataFound: "No Data Found",
     "Workshops Stats": "Workshops Stats",
     "today’sHeroes": "today’sHeroes",
     zoomOut: "Zoom Out",
@@ -43,7 +58,7 @@ const messages = {
     selectImage: "Select Image",
     "Update Role": "Update Role",
     Roles: "Roles",
-    updateRole: "updateRole",
+    updateRole: "update Role",
     searchRoles: "Search Roles",
     addRole: "Add Role",
     "Add Role": "Add Role",
@@ -52,12 +67,12 @@ const messages = {
     admin: "admin",
     selectRole: "Select Role",
     role: "role",
-    password_confirmation: "password_confirmation",
+    password_confirmation: "Password Confirmation",
     username: "username",
     "Add Admins": "Add Admins",
     searchAdmins: "Search Admins",
-    updateAdmin: "updateAdmin",
-    updateAdmins: "updateAdmins",
+    updateAdmin: "Update Admin",
+    updateAdmins: "Update Admins",
     "Update Admins": "Update Admins",
     updateDuration: "Update Duration",
     Package: "Package",
@@ -274,6 +289,21 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    confirmDelete: "تأكيد الحذف",
+    deleteConfirmationText:
+      "هل تريد حقًا حذف هذا العنصر؟ هذا الإجراء لا يمكن التراجع عنه.",
+    deleteConfirmationTitle: " تأكيد الحذف",
+    confirmDeleteTitle: "هل أنت متأكد؟",
+    confirmDeleteMessage:
+      "هل تريد حقًا حذف هذا العنصر؟ هذا الإجراء لا يمكن التراجع عنه.",
+    confirmDeleteSelectedMessage:
+      "هل تريد حقًا حذف {count} عنصرًا؟ هذا الإجراء لا يمكن التراجع عنه.",
+    yesDelete: "نعم، احذف",
+    cancel: "إلغاء",
+    deleteSuccessMessage: "تم حذف العنصر بنجاح.",
+    deleteSelectedSuccessMessage: "تم حذف العناصر المحددة بنجاح.",
+    ok: "حسنًا",
+    noDataFound: "لم يتم العثور على بيانات",
     "Workshops Stats": "إحصائيات الورش",
     "today’sHeroes": "أبطال اليوم",
     zoomOut: "تصغير",

@@ -106,6 +106,7 @@ const onSubmitRole = async (values) => {
   }
 
   try {
+    console.log(values.nameInEnglish, values.nameInArabic);
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles`,
       {
@@ -115,7 +116,7 @@ const onSubmitRole = async (values) => {
           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
         body: JSON.stringify({
-          name: [{ en: values.nameInEnglish, ar: values.nameInArabic }],
+          name: { en: values.nameInEnglish, ar: values.nameInArabic },
         }),
       },
     ).json();
@@ -131,7 +132,7 @@ const onSubmitRole = async (values) => {
           confirmButton: "btn fw-semibold btn-light-primary",
         },
       }).then(() => {
-        router.push({ name: "apps-admins-all" });
+        router.push({ name: "apps-roles-all" });
       });
     } else {
       throw new Error(data.message || "Failed to add role");

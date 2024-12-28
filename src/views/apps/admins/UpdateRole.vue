@@ -192,10 +192,10 @@ const onSubmitRole = async (values) => {
       Swal.fire({
         text: "Role successfully updated!",
         icon: "success",
-        buttonsStyling: false,
+        buttonsStyling: true,
         confirmButtonText: "Ok, got it!",
       }).then(() => {
-        router.push({ name: "apps-admins-all" });
+        router.replace({ name: "apps-roles-all" });
       });
     } else {
       throw new Error(data.message || "Failed to update role.");

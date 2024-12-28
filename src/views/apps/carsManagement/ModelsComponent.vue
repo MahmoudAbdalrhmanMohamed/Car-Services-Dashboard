@@ -63,6 +63,7 @@
         :enable-items-per-page-dropdown="true"
         :checkbox-enabled="true"
         checkbox-label="id"
+        :loading="load"
       >
         <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{
           brand.name.ar
@@ -140,7 +141,8 @@ import arraySort from "array-sort";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import Swal from "sweetalert2";
-const { locale } = useI18n();
+const { locale, t } = useI18n();
+const load = ref(false);
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
@@ -209,6 +211,8 @@ const tableHeader = ref([
 
 const fetching = async () => {
   try {
+    load.value = true;
+
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models`,
       {
@@ -221,7 +225,10 @@ const fetching = async () => {
     ).json();
     tableData.value = [...data.value.data];
     initialBrands.value = [...data.value.data];
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };
@@ -244,26 +251,73 @@ const searchItems = () => {
   });
 };
 
-const deleteSelectedBrands = () => {
-  selectedIds.value.forEach(deleteBrand);
-  selectedIds.value = [];
+const deleteSelectedBrands = async () => {
+  const result = await Swal.fire({
+    title: t("confirmDeleteTitle"),
+    text: t("confirmDeleteSelectedMessage", {
+      count: selectedIds.value.length,
+    }),
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: t("yesDelete"),
+    cancelButtonText: t("cancel"),
+    customClass: {
+      confirmButton: "btn btn-danger",
+      cancelButton: "btn btn-secondary",
+    },
+    buttonsStyling: false,
+    reverseButtons: locale.value === "ar", // Reverse buttons for Arabic
+  });
+
+  if (result.isConfirmed) {
+    selectedIds.value.forEach(async (id) => {
+      await deleteBrand(id);
+    });
+    selectedIds.value = [];
+    Swal.fire({
+      text: t("deleteSelectedSuccessMessage"),
+      icon: "success",
+      confirmButtonText: t("ok"),
+      customClass: { confirmButton: "btn btn-primary" },
+    });
+  }
 };
 
 const deleteBrand = async (id) => {
-  await useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+  const result = await Swal.fire({
+    title: t("confirmDeleteTitle"),
+    text: t("confirmDeleteMessage"),
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: t("yesDelete"),
+    cancelButtonText: t("cancel"),
+    customClass: {
+      confirmButton: "btn btn-danger",
+      cancelButton: "btn btn-secondary",
     },
+    buttonsStyling: false,
+    reverseButtons: locale.value === "ar", // Reverse buttons for Arabic
   });
-  tableData.value = tableData.value.filter((item) => item.id !== id);
-  initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
-  Swal.fire({
-    text: "DELETE Successfully",
-    icon: "success",
-    confirmButtonText: "Ok Got It",
-    customClass: { confirmButton: "btn btn-primary" },
-  });
+
+  if (result.isConfirmed) {
+    await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    );
+    tableData.value = tableData.value.filter((item) => item.id !== id);
+    initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
+    Swal.fire({
+      text: t("deleteSuccessMessage"),
+      icon: "success",
+      confirmButtonText: t("ok"),
+      customClass: { confirmButton: "btn btn-primary" },
+    });
+  }
 };
 
 const sortTable = (sortData) => {

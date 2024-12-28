@@ -138,6 +138,7 @@ import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
+import { hideModal } from "@/core/helpers/modal";
 
 const { locale } = useI18n();
 const emit = defineEmits(["updateData"]);
@@ -289,6 +290,7 @@ const submit = () => {
 
         emit("updateData", data.value.data); // Emit updated data
         Swal.fire("Model updated successfully!", "", "success");
+        hideModal("#kt_modal_update_model");
         resetForm();
       } catch (error) {
         Swal.fire("Failed to update model", error.message, "error");

@@ -59,6 +59,7 @@
         :checkbox-enabled="true"
         checkbox-label="id"
         ref="pdfTable"
+        :loading="load"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
       >
@@ -151,6 +152,8 @@ import AddCustomerModal from "@/components/modals/forms/AddUserModal.vue";
 import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
 
+const load = ref(false);
+
 const currentUser = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
@@ -164,6 +167,8 @@ loading.value = true;
 // Fetch customers
 const fetching = async (page = 1) => {
   try {
+    load.value = true;
+
     tableData.value = [];
     initCustomers.value = [];
     const { data } = await useFetch(
@@ -179,7 +184,10 @@ const fetching = async (page = 1) => {
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...data.value.data.data];
     dataVal.value = data.value.data.meta.total;
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };
@@ -391,17 +399,21 @@ const updateData = (updatedUser) => {
   currentUser.value = null;
 };
 
-// Debounced search
+
 const debouncedSearch = debounce(() => {
   if (search.value) {
     const lowerSearch = search.value.toLowerCase();
-    tableData.value = initCustomers.value.filter((item) =>
-      Object.values(item).some(
-        (field) =>
-          typeof field === "string" &&
-          field.toLowerCase().includes(lowerSearch),
-      ),
-    );
+    tableData.value = initCustomers.value.filter((item) => {
+      return (
+        (item.first_name &&
+          item.first_name.toLowerCase().includes(lowerSearch)) ||
+        (item.last_name &&
+          item.last_name.toLowerCase().includes(lowerSearch)) ||
+        (item.phone && item.phone.toLowerCase().includes(lowerSearch)) ||
+        (item.type && item.type.toLowerCase().includes(lowerSearch)) ||
+        (item.id && String(item.id).toLowerCase().includes(lowerSearch)) // In case id is part of the search
+      );
+    });
   } else {
     tableData.value = [...initCustomers.value];
   }

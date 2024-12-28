@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!loading">
+  <div v-if="!loading && dataVal">
     <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
       <div class="col-md-6 col-lg-6 col-xl-6 col-xxl-3 mb-md-5 mb-xl-10">
         <Widget1
@@ -104,7 +104,7 @@ const fetching = async () => {
   const authToken = localStorage.getItem("authToken");
   if (!authToken) {
     console.error("No token found, redirecting to login.");
-    router.replace("/"); // Redirect to login if token is missing
+    router.replace({ name: "sign-in" }); // Redirect to login if token is missing
     return;
   }
 
@@ -129,14 +129,14 @@ const fetching = async () => {
     } else if (response?.data.value?.message === "Unauthenticated") {
       console.warn("Unauthenticated, clearing token and redirecting.");
       localStorage.removeItem("authToken");
-      router.replace("/");
+      router.replace({ name: "sign-in" });
     } else {
       throw new Error(response?.data.value?.message);
     }
   } catch (error) {
     console.error("Error:", error.message);
     localStorage.removeItem("authToken");
-    router.replace("/");
+    router.replace({ name: "sign-in" });
   } finally {
     loading.value = false;
     isFetching.value = false;

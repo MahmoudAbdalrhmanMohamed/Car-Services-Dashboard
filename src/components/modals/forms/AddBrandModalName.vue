@@ -86,6 +86,7 @@
 import { ref } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
+import { hideModal } from "@/core/helpers/modal";
 
 const emit = defineEmits(["data"]);
 
@@ -152,6 +153,7 @@ const submit = () => {
       } catch (error) {
         Swal.fire("Error submitting the form!", error.message, "error");
       } finally {
+        hideModal("#kt_modal_add_brand_name");
         loading.value = false;
       }
     }

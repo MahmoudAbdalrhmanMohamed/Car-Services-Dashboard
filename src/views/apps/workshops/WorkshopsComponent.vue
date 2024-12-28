@@ -61,6 +61,7 @@
         ref="pdfTable"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :loading="load"
       >
         <template v-slot:name="{ row: user }">{{ user.name }}</template>
         <template v-slot:address="{ row: user }">{{ user.address }}</template>
@@ -125,6 +126,8 @@ import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import UpdateWorkshopModal from "@/components/modals/forms/UpdateWorkshopModal.vue";
 
+const load = ref(false);
+
 const currentUser = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
@@ -136,6 +139,8 @@ const dataVal = ref();
 // Fetch customers
 const fetching = async (page = 1) => {
   try {
+    load.value = true;
+
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshops?page=${page}`,
       {
@@ -149,7 +154,10 @@ const fetching = async (page = 1) => {
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...data.value.data.data];
     dataVal.value = data.value.data.meta.total;
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };

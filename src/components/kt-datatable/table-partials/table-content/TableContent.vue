@@ -26,15 +26,15 @@
           <slot :name="name" :row="item" />
         </template>
       </TableBodyRow>
-      <template v-else>
+      <template v-if="!loading && data.length === 0">
         <tr class="odd">
           <td colspan="12" class="w-full h-full grid place-items-center">
-            <span class="loader"></span>
+            {{ $t("noDataFound") }}
           </td>
         </tr>
       </template>
 
-      <!-- <Loading v-if="loading" /> -->
+      <Loading v-if="loading" />
     </table>
   </div>
 </template>

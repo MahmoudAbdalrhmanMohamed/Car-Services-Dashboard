@@ -58,7 +58,6 @@
     <!-- Table -->
     <div class="card-body pt-0">
       <Datatable
-        v-if="tableData.length"
         @on-sort="sort"
         @on-items-select="onItemSelect"
         :data="tableData"
@@ -69,6 +68,7 @@
         ref="pdfTable"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :loading="load"
       >
         <template v-slot:name="{ row: user }">{{ user.name }}</template>
 
@@ -136,6 +136,8 @@ import AddCustomerModal from "@/components/modals/forms/AddUserModal.vue";
 import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
 
+const load = ref(false);
+
 const currentUser = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
@@ -147,6 +149,8 @@ const dataVal = ref();
 // Fetch customers
 const fetching = async (page = 1) => {
   try {
+    load.value = true;
+
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles?page=${page}`,
       {
@@ -160,7 +164,10 @@ const fetching = async (page = 1) => {
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...data.value.data.data];
     dataVal.value = data.value.data.meta.total;
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };

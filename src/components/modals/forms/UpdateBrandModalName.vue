@@ -91,6 +91,7 @@ import Swal from "sweetalert2";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 const idRef = ref();
+import { hideModal } from "@/core/helpers/modal";
 
 const { t } = useI18n();
 
@@ -179,6 +180,7 @@ const submit = () => {
           customClass: { confirmButton: "btn btn-danger" },
         });
       } finally {
+        hideModal("#kt_modal_update_brand_name");
         loading.value = false;
       }
     }

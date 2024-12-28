@@ -1,8 +1,8 @@
 <template>
   <!--begin::Layout-->
-  <div v-if="dataVal" class="d-flex flex-column flex-xl-row">
+  <div v-if="dataVal" class="d-flex flex-col">
     <!--begin::Sidebar-->
-    <div class="flex-column flex-lg-row-auto w-100 w-xl-350px mb-10">
+    <div class="flex flex-col w-full mb-10">
       <!--begin::Card-->
       <div class="card mb-5 mb-xl-8">
         <!--begin::Card body-->

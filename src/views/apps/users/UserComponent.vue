@@ -1,10 +1,10 @@
 <template>
   <!--begin::Layout-->
-  <div class="d-flex flex-column flex-xl-row">
+  <div class="flex flex-col">
     <!--begin::Sidebar-->
     <div
       v-if="dataToShow"
-      class="flex-column flex-lg-row-auto w-100 w-xl-350px mb-10"
+      class="flex-column flex-lg-row-auto w-full mb-10"
     >
       <!--begin::Card-->
       <div class="card mb-5 mb-xl-8">
@@ -38,8 +38,6 @@
             </div>
           </div>
           <!--end::Details toggle-->
-
-          <div class="separator separator-dashed my-3"></div>
 
           <!--begin::Details content-->
           <div id="kt_customer_view_details" class="show">
@@ -99,14 +97,13 @@
           card-classes="mb-6 mb-xl-9"
         ></CreditBalance>
 
-        <Invoices card-classes="mb-6 mb-xl-9"></Invoices>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import PaymentRecords from "@/components/customers/cards/overview/PaymentRecords.vue";
+import PaymentRecords from "@/components/customers/cards/overview/PaymentRecordsV15.vue";
 import CreditBalance from "@/components/customers/cards/overview/CreditBalance.vue";
 import Invoices from "@/components/customers/cards/overview/Invoices.vue";
 import { useI18n } from "vue-i18n";

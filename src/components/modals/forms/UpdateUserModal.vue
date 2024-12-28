@@ -245,9 +245,9 @@ const submit = async () => {
       }
 
       const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${props.currentUser.id}?_method="PUT"`,
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${props.currentUser.id}`,
         {
-          method: "POST",
+          method: "PUT",
           body: formDataToSend,
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,

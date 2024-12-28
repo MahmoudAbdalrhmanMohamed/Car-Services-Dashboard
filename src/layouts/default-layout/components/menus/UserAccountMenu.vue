@@ -162,6 +162,9 @@ const fetchData = async () => {
     ).json();
     dataVal.value = response.data?.value?.data;
   } catch (error) {
+    localStorage.removeItem("authToken");
+    router.replace({ name: "sign-in" });
+
     console.error("Error fetching data:", error);
   }
 };

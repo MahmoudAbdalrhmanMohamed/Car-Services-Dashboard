@@ -204,8 +204,6 @@ onMounted(async () => {
 
     roles.value = rolesResponse.value?.data.data || [];
     loading.value = false;
-    localStorage.clear();
-    router.push("/sign-in");
   } catch (error) {
     Swal.fire({
       text: "Failed to fetch data. Please try again.",
@@ -259,7 +257,7 @@ const onSubmitUpdate = async (values) => {
         icon: "success",
         confirmButtonText: "Ok, got it!",
       }).then(() => {
-        router.push({ name: "apps-admins-all" });
+        router.replace({ name: "apps-admins-all" });
       });
     } else if (data.value?.errors) {
       // Handle server-side validation errors

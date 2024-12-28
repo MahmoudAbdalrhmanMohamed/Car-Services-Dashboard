@@ -76,6 +76,7 @@
         :checkbox-enabled="true"
         checkbox-label="id"
         ref="pdfTable"
+        :loading="load"
       >
         <template v-slot:name="{ row: user }" v-if="locale === 'ar'">{{
           user.name.ar
@@ -150,6 +151,8 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import { Dropdown } from "bootstrap";
 
+const load = ref(false);
+
 const { locale } = useI18n();
 const currentUser = ref(null);
 const selectedIds = ref([]);
@@ -160,6 +163,8 @@ const initCustomers = ref([]);
 // Fetch customers
 const fetching = async () => {
   try {
+    load.value = true;
+
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/packages`,
       {
@@ -171,7 +176,10 @@ const fetching = async () => {
     ).json();
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...tableData.value];
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };
@@ -288,18 +296,28 @@ const deleteCustomer = async (id) => {
 const searchItems = () => {
   if (search.value) {
     const lowerSearchValue = search.value.toLowerCase();
+
     tableData.value = initCustomers.value.filter((item) => {
-      return Object.keys(item).some((key) => {
-        const fieldValue = item[key];
-        return (
-          typeof fieldValue === "string" &&
-          fieldValue.toLowerCase().includes(lowerSearchValue)
-        );
-      });
+      // Check if the search value matches the name (ar or en)
+      const matchesName =
+        (item.name?.ar &&
+          item.name.ar.toLowerCase().includes(lowerSearchValue)) ||
+        (item.name?.en &&
+          item.name.en.toLowerCase().includes(lowerSearchValue));
+
+      // Check if the search value matches subscriptions (numeric comparison)
+      const matchesSubscriptions =
+        item.subscriptions !== null && // Ensure subscriptions is not null
+        item.subscriptions.toString().includes(lowerSearchValue);
+
+      return matchesName || matchesSubscriptions; // Match either condition
     });
   } else {
+    // Reset to initial data when search is cleared
     tableData.value = [...initCustomers.value];
   }
+
+  // Reinitialize the dropdown menu
   MenuComponent.reinitialization();
 };
 

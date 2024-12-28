@@ -68,11 +68,12 @@
         ref="pdfTable"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :loading="load"
       >
         <template v-slot:username="{ row: user }">{{ user.username }}</template>
         <template v-slot:email="{ row: user }">{{ user.email }}</template>
         <template v-slot:role="{ row: user }">{{
-          user.role[0]?.name || $t('noRole')
+          user.role[0]?.name || $t("noRole")
         }}</template>
 
         <template v-slot:actions="{ row: user }">
@@ -104,7 +105,7 @@
               }}</a>
             </div>
 
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <button
                 type="button"
                 class="menu-link px-3 w-full"
@@ -114,7 +115,7 @@
               >
                 {{ $t("resetPassword") }}
               </button>
-            </div>
+            </div> -->
           </div>
         </template>
       </Datatable>
@@ -139,6 +140,8 @@ import AddCustomerModal from "@/components/modals/forms/AddUserModal.vue";
 import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
 
+const load = ref(false);
+
 const currentUser = ref(null);
 const selectedIds = ref([]);
 const search = ref("");
@@ -150,6 +153,8 @@ const dataVal = ref();
 // Fetch customers
 const fetching = async (page = 1) => {
   try {
+    load.value = true;
+
     const { data } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins?page=${page}`,
       {
@@ -163,7 +168,10 @@ const fetching = async (page = 1) => {
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...data.value.data.data];
     dataVal.value = data.value.data.meta.total;
+    load.value = false;
   } catch (error) {
+    load.value = false;
+
     console.error("Error fetching data:", error);
   }
 };
