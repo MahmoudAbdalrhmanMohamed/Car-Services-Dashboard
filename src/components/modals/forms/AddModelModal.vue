@@ -39,10 +39,10 @@
                     type="text"
                   >
                     <el-option
-                      v-for="year in tableData"
-                      :key="year.id"
-                      :label="locale === 'ar' ? year.name.ar : year.name.en"
-                      :value="year.id"
+                      v-for="brand in tableData"
+                      :key="brand.id"
+                      :label="locale === 'ar' ? brand.name.ar : brand.name.en"
+                      :value="brand.id"
                     />
                   </el-select>
                 </el-form-item>
@@ -143,10 +143,14 @@ const formData = ref({
   selectedYears: [], // Store selected years
 });
 
-const fetching = async () => {
+const fetchingAllPages = async () => {
   try {
+    // Initialize tableData as an empty array
+    tableData.value = [];
+
+    // Fetch the first page to get the total number of pages
     const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands?page=1`,
       {
         method: "GET",
         headers: {
@@ -155,18 +159,48 @@ const fetching = async () => {
         },
       },
     ).json();
-    tableData.value = [...data.value.data];
+
+    // Extract total pages from metadata
+    const totalPages = data.value.data.meta.total_pages;
+
+    // Add data from the first page
+    tableData.value.push(...data.value.data.data);
+
+    // Fetch the remaining pages
+    const promises = [];
+    for (let page = 2; page <= totalPages; page++) {
+      promises.push(
+        useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands?page=${page}`,
+          {
+            method: "GET",
+            headers: {
+              "X-localization": locale.value,
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+          },
+        ).json(),
+      );
+    }
+
+    // Wait for all promises to resolve
+    const results = await Promise.all(promises);
+
+    // Consolidate data from all pages
+    results.forEach(({ data: pageData }) => {
+      tableData.value.push(...pageData.value.data.data);
+    });
   } catch (error) {
     console.error("Error fetching data:", error);
   }
 };
 
-// Fetching directly without onMounted
-fetching(); // Directly calling the function
+// Call the function to fetch all pages
+fetchingAllPages();
 
 // Watch for locale changes and re-fetch data if needed
 watch(locale, async () => {
-  await fetching();
+  await fetchingAllPages();
 });
 
 // Generate years dynamically
@@ -240,6 +274,7 @@ const submit = () => {
       loading.value = false;
       Swal.fire("Form submitted successfully!", "", "success");
       hideModal("#kt_modal_add_model");
+
       emit("data", data.value.data);
       resetForm();
     }

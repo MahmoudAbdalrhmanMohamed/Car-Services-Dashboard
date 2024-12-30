@@ -64,8 +64,15 @@
         :checkbox-enabled="true"
         checkbox-label="id"
         :loading="load"
+        :totalPages="Number(dataVal2)"
+        @page-change="fetching"
       >
-        <template v-slot:name="{ row: customer }">{{ customer.name }}</template>
+        <template v-if="locale === 'ar'" v-slot:name="{ row: customer }">{{
+          customer.name.ar
+        }}</template>
+        <template v-else v-slot:name="{ row: customer }">{{
+          customer.name.en
+        }}</template>
         <template v-slot:image="{ row: customer }">{{
           customer.image
         }}</template>
@@ -117,17 +124,19 @@
 import { ref, onMounted, watch } from "vue";
 import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Dropdown } from "bootstrap";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddCustomerModal from "@/components/modals/forms/AddCustomerModal.vue";
 import UpdateServiceModal from "@/components/modals/forms/UpdateServiceModal.vue";
-import { customers, getData } from "@/core/data/customers.js";
+import { customers, getData, dataVal } from "@/core/data/customers.js";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import debounce from "lodash.debounce";
 // import { MenuComponent } from "@/assets/ts/components";
 
 const { locale, t } = useI18n();
+
+const dataVal2 = ref();
 
 const load = ref(false);
 const currentCustomer = ref(null);
@@ -157,12 +166,13 @@ const tableHeader = ref([
   },
 ]);
 
-const fetching = async () => {
+const fetching = async (page) => {
   try {
     load.value = true;
-    await getData(locale);
+    await getData(locale, page);
     tableData.value = [...customers.value];
     initCustomers.value = [...customers.value];
+    dataVal2.value = dataVal.value;
     load.value = false;
   } catch (error) {
     load.value = false;
@@ -171,11 +181,11 @@ const fetching = async () => {
 };
 
 // Fetching directly without onMounted
-fetching(); // Directly calling the function
+fetching(1); // Directly calling the function
 
 // Watch for locale changes and re-fetch data if needed
 watch(locale, async () => {
-  await fetching();
+  await fetching(1);
 });
 
 const openEditModal = (customer) => {
@@ -183,14 +193,15 @@ const openEditModal = (customer) => {
 };
 
 const updateData = (data) => {
+
   const index = tableData.value.findIndex(
     (item) => item.id === currentCustomer.value.id,
   );
   if (index !== -1) {
     tableData.value[index] = {
       ...tableData.value[index],
-      name: data.nameAr,
-      image: data.files[0]?.url || "",
+      name: data.name,
+      image: data.image || "",
     };
   }
 };

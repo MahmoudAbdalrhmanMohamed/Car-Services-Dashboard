@@ -2,6 +2,9 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    tryAgain: "Try Again",
+    ok: "Ok",
+    formSubmitSuccess: "Successfully",
     AccpetedUser: "Accpeted User",
     blockedUser: "Blocked User",
     block: "Toggle Block",
@@ -293,6 +296,9 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    tryAgain: "حاول مجددا",
+
+    formSubmitSuccess: "نجاح",
     AcceptedUser: "المستخدم المقبول",
     blockedUser: "مستخدم محظور",
     block: "تبديل الحظر",

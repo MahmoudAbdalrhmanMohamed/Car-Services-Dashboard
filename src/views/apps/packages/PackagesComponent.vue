@@ -26,7 +26,7 @@
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
-          <button
+          <!-- <button
             type="button"
             class="btn btn-light-primary me-3"
             data-bs-toggle="modal"
@@ -34,7 +34,7 @@
           >
             <KTIcon icon-name="exit-up" icon-class="fs-2" />
             {{ $t("export") }}
-          </button>
+          </button> -->
           <button
             type="button"
             class="btn btn-primary"

@@ -201,6 +201,7 @@ const resetForm = () => {
 };
 
 // Submit Form
+
 const submit = async () => {
   if (!formRef.value) return;
 
@@ -209,45 +210,53 @@ const submit = async () => {
 
     loading.value = true;
 
-    const formDataToSend = new FormData();
-    formDataToSend.append("name[ar]", formData.value.nameAr);
-    formDataToSend.append("name[en]", formData.value.nameEn);
+    const formDataToSend = {
+      name: {
+        ar: formData.value.nameAr,
+        en: formData.value.nameEn,
+      },
+    };
+
+    // Include the image data only if applicable
     if (formData.value.files.length > 0 && changeImg.value) {
-      formDataToSend.append("image_file", formData.value.files[0].raw);
+      formDataToSend.image_file = formData.value.files[0].raw; // Adjust based on how the API expects the file reference
     }
 
     try {
-      const { data } = await useFetch(
+      const response = await fetch(
         `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${idRef.value}?_method=PUT`,
         {
           method: "POST",
-          body: formDataToSend,
           headers: {
+            "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             token: localStorage.getItem("authToken"),
           },
+          body: JSON.stringify(formDataToSend),
         },
-      ).json();
+      );
 
+      const data = await response.json();
       loading.value = false;
 
-      if (data.value?.status) {
+      if (response.ok && data.status) {
         resetForm();
         Swal.fire({
-          text: t("formSubmitSuccess"),
+          text: data.message,
           icon: "success",
           confirmButtonText: t("ok"),
           customClass: { confirmButton: "btn btn-primary" },
         });
-        hideModal(addCustomerModalRef.value);
-        emit("updateData", data.value);
+        hideModal("#kt_modal_update_service");
+
+        emit("updateData", data.data);
       } else {
-        throw new Error(t("formSubmitError"));
+        throw new Error(data.message);
       }
     } catch (error) {
       loading.value = false;
       Swal.fire({
-        text: t("formSubmitError"),
+        text: error.message,
         icon: "error",
         confirmButtonText: t("tryAgain"),
         customClass: { confirmButton: "btn btn-danger" },
@@ -256,30 +265,27 @@ const submit = async () => {
   });
 };
 
-const fetchServiceName = async (id, lang) => {
-  loading.value = true;
-  const { data } = await useFetch(
-    `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
-    {
-      headers: {
-        "X-localization": lang,
-        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-      },
-    },
-  ).json();
-  loading.value = false;
+// const fetchServiceName = async (id, lang) => {
+//   loading.value = true;
+//   const { data } = await useFetch(
+//     `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services/${id}`,
+//     {
+//       headers: {
+//         "X-localization": lang,
+//         Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+//       },
+//     },
+//   ).json();
+//   loading.value = false;
 
-  return data.value.data.name;
-};
+//   return data.value.data.name;
+// };
 
 watch(
   () => props.currentService,
   async (newService) => {
     idRef.value = newService.id || null;
-    const [nameAr, nameEn] = await Promise.all([
-      fetchServiceName(newService.id, "ar"),
-      fetchServiceName(newService.id, "en"),
-    ]);
+    const [nameAr, nameEn] = [newService.name.ar, newService.name.en];
     formData.value = {
       nameAr,
       nameEn,

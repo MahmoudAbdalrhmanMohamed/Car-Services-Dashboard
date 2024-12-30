@@ -2,12 +2,13 @@ import { useFetch } from "@vueuse/core";
 import { ref } from "vue";
 
 const customers = ref([]);
+const dataVal = ref();
 
-const getData = async (locale) => {
+const getData = async (locale, page) => {
   try {
     // Fetch data with proper headers
     const { data, error } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services`,
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/services?page=${page}`,
       {
         headers: {
           "X-localization": locale.value,
@@ -18,7 +19,8 @@ const getData = async (locale) => {
 
     // Check for errors and update the customers list
     if (!error.value && data.value) {
-      customers.value = data.value.data;
+      customers.value = data.value.data.data;
+      dataVal.value = data.value.data.meta.total;
     } else {
       console.error("Failed to fetch customers:", error.value);
       customers.value = [];
@@ -29,4 +31,4 @@ const getData = async (locale) => {
   }
 };
 
-export { customers, getData };
+export { customers, getData, dataVal };

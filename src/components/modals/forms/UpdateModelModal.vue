@@ -193,12 +193,14 @@ const rules = {
   ],
 };
 
-// Fetch brands for dropdown
-const fetchBrands = async () => {
-  loadingBrands.value = true;
+const fetchingAllPages = async () => {
   try {
+    // Initialize tableData as an empty array
+    brands.value = [];
+
+    // Fetch the first page to get the total number of pages
     const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands?page=1`,
       {
         method: "GET",
         headers: {
@@ -207,25 +209,19 @@ const fetchBrands = async () => {
         },
       },
     ).json();
-    brands.value = data.value.data || [];
-  } catch (error) {
-    console.error("Error fetching brands:", error);
-  } finally {
-    loadingBrands.value = false;
-  }
-};
 
-// Populate form with current model data
-watch(
-  () => props.currentBrand,
-  async (newBrand) => {
-    if (newBrand?.id) {
-      loading.value = true;
-      idRef.value = newBrand.id;
+    // Extract total pages from metadata
+    const totalPages = data.value.data.meta.total_pages;
 
-      try {
-        const { data } = await useFetch(
-          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${idRef.value}`,
+    // Add data from the first page
+    brands.value.push(...data.value.data.data);
+
+    // Fetch the remaining pages
+    const promises = [];
+    for (let page = 2; page <= totalPages; page++) {
+      promises.push(
+        useFetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands?page=${page}`,
           {
             method: "GET",
             headers: {
@@ -233,20 +229,45 @@ watch(
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
           },
-        ).json();
+        ).json(),
+      );
+    }
 
-        // Pre-fill form data
-        formData.value = {
-          brandName: data.value.data.brand.id, // Ensure dropdown matches the fetched brand_id
-          nameAr: data.value.data.name.ar,
-          nameEn: data.value.data.name.en,
-          selectedYears: data.value.data.years.map((year) => year.year),
-        };
-      } catch (error) {
-        console.error("Error fetching model data:", error);
-      } finally {
-        loading.value = false;
-      }
+    // Wait for all promises to resolve
+    const results = await Promise.all(promises);
+
+    // Consolidate data from all pages
+    results.forEach(({ data: pageData }) => {
+      brands.value.push(...pageData.value.data.data);
+    });
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  } finally {
+    loadingBrands.value = false;
+  }
+};
+
+fetchingAllPages();
+
+watch(locale, async () => {
+  await fetchingAllPages();
+});
+// Populate form with current model data
+watch(
+  () => props.currentBrand,
+  async (newBrand) => {
+    if (newBrand?.id) {
+      idRef.value = newBrand.id;
+      loading.value = true;
+
+      formData.value = {
+        brandName: newBrand.brand,
+        nameAr: newBrand.name.ar,
+        nameEn: newBrand.name.en,
+        selectedYears: newBrand.years,
+      };
+
+      loading.value = false;
     }
   },
 );
@@ -263,16 +284,21 @@ const resetForm = () => {
 };
 
 // Submit updated model
-const submit = () => {
+const submit = async () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
 
       try {
-        const { data } = await useFetch(
+
+        const response = await fetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${idRef.value}`,
           {
             method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
             body: JSON.stringify({
               name: {
                 ar: formData.value.nameAr,
@@ -281,14 +307,16 @@ const submit = () => {
               brand_id: formData.value.brandName, // Send the selected brand_id
               years: formData.value.selectedYears,
             }),
-            headers: {
-              "Content-type": "application/json",
-              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-            },
           },
-        ).json();
+        );
 
-        emit("updateData", data.value.data); // Emit updated data
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to update model");
+        }
+
+        emit("updateData", data.data); // Emit updated data
         Swal.fire("Model updated successfully!", "", "success");
         hideModal("#kt_modal_update_model");
         resetForm();
@@ -300,7 +328,4 @@ const submit = () => {
     }
   });
 };
-
-// Fetch brands on component load
-fetchBrands();
 </script>

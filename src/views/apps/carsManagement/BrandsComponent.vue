@@ -64,6 +64,8 @@
         :checkbox-enabled="true"
         checkbox-label="id"
         :loading="load"
+        :totalPages="Number(dataVal)"
+        @page-change="fetching"
       >
         <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{
           brand.name.ar
@@ -117,7 +119,7 @@
 import { ref, watch, onMounted } from "vue";
 import { Dropdown } from "bootstrap";
 
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddBrandModal from "@/components/modals/forms/AddBrandModalName.vue";
 import UpdateBrandModalName from "@/components/modals/forms/UpdateBrandModalName.vue";
@@ -169,10 +171,10 @@ const fetching = async (page) => {
       },
     ).json();
 
-    tableData.value = [...data.value.data];
+    tableData.value = [...data.value.data.data];
     initialBrands.value = [...tableData.value];
     initCustomers.value = [...initialBrands.value];
-    // dataVal.value = data.value.data.meta.total;
+    dataVal.value = data.value.data.meta.total;
 
     load.value = false;
   } catch (error) {

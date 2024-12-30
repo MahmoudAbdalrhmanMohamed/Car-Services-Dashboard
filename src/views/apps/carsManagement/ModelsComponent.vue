@@ -223,8 +223,9 @@ const fetching = async () => {
         },
       },
     ).json();
+
     tableData.value = [...data.value.data];
-    initialBrands.value = [...data.value.data];
+    initialBrands.value = [...tableData.value];
     load.value = false;
   } catch (error) {
     load.value = false;
@@ -333,8 +334,11 @@ const openEditModal = (brand) => {
   currentBrand.value = { ...brand };
 };
 
-const addNewBrand = async () => {
+const addNewBrand = async (data) => {
   await fetching();
+  // console.log(data);
+
+  // tableData.value.push({ ...data });
 };
 
 const updateData = async () => {
