@@ -2,6 +2,10 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    AccpetedUser: "Accpeted User",
+    blockedUser: "Blocked User",
+    block: "Toggle Block",
+    okGotIt: "ok Got It",
     confirmDelete: "Confirm Delete",
     deleteConfirmationText:
       "Do you really want to delete this item? This action cannot be undone.",
@@ -289,6 +293,11 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    AcceptedUser: "المستخدم المقبول",
+    blockedUser: "مستخدم محظور",
+    block: "تبديل الحظر",
+    okGotIt: "حسنا فهمت",
+
     confirmDelete: "تأكيد الحذف",
     deleteConfirmationText:
       "هل تريد حقًا حذف هذا العنصر؟ هذا الإجراء لا يمكن التراجع عنه.",

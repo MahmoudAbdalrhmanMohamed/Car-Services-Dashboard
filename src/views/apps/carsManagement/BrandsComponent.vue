@@ -126,9 +126,11 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import Swal from "sweetalert2";
 import debounce from "lodash.debounce";
-const { locale,t } = useI18n();
+const { locale, t } = useI18n();
 
 const load = ref(false);
+
+const dataVal = ref();
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
@@ -153,11 +155,11 @@ const tableHeader = ref([
   },
 ]);
 
-const fetching = async () => {
+const fetching = async (page) => {
   try {
     load.value = true;
     const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands`,
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -166,9 +168,12 @@ const fetching = async () => {
         },
       },
     ).json();
+
     tableData.value = [...data.value.data];
-    initialBrands.value = [...data.value.data];
+    initialBrands.value = [...tableData.value];
     initCustomers.value = [...initialBrands.value];
+    // dataVal.value = data.value.data.meta.total;
+
     load.value = false;
   } catch (error) {
     load.value = false;
@@ -178,11 +183,11 @@ const fetching = async () => {
 };
 
 // Fetching directly without onMounted
-fetching(); // Directly calling the function
+fetching(1); // Directly calling the function
 
 // Watch for locale changes and re-fetch data if needed
 watch(locale, async () => {
-  await fetching();
+  await fetching(1);
 });
 
 const debouncedSearch = debounce(() => {
@@ -269,7 +274,7 @@ const deleteBrand = async (id) => {
     tableData.value = tableData.value.filter((item) => item.id !== id);
     initialBrands.value = initialBrands.value.filter((item) => item.id !== id);
     Swal.fire({
-      text: t("deleteSuccess"),
+      text: t("deleteSuccessMessage"),
       icon: "success",
       confirmButtonText: t("okGotIt"),
       customClass: { confirmButton: "btn btn-primary" },
@@ -292,7 +297,10 @@ const openEditModal = (brand) => {
 
 const addNewBrand = (newData) => {
   const newBrand = {
-    name: locale.value === "ar" ? newData.nameAr : newData.nameEn,
+    name: {
+      ar: newData.name.ar,
+      en: newData.name.en,
+    },
     id: newData.id,
   };
 
@@ -303,8 +311,7 @@ const addNewBrand = (newData) => {
 const updateData = (updatedData) => {
   tableData.value.some((el) => {
     if (el.id === currentBrand.value.id) {
-      el.name = locale.value === "ar" ? updatedData.nameAr : updatedData.nameEn;
-
+      el.name = updatedData.name;
       return true;
     }
   });
@@ -358,3 +365,6 @@ onMounted(() => {
   border-radius: 0.2em;
 }
 </style>
+
+<!-- :totalPages="Number(dataVal)"
+        @page-change="fetching" -->

@@ -146,7 +146,7 @@ const submit = () => {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
           },
-        );
+        ).json();
         emit("data", data.value.data);
         Swal.fire("Form submitted successfully!", "", "success");
         resetForm();

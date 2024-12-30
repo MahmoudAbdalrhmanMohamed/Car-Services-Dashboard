@@ -33,8 +33,13 @@
           </td>
         </tr>
       </template>
-
-      <Loading v-if="loading" />
+      <template v-if="loading">
+        <tr class="odd">
+          <td colspan="12" class="w-full h-full grid place-items-center">
+            <Loading />
+          </td>
+        </tr>
+      </template>
     </table>
   </div>
 </template>

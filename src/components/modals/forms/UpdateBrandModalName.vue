@@ -141,7 +141,6 @@ const submit = () => {
     if (valid) {
       loading.value = true;
       // Emit update event with current form data
-      emit("updateData", formData.value);
 
       // Prepare JSON payload
       const payload = {
@@ -152,7 +151,7 @@ const submit = () => {
       };
 
       try {
-        await useFetch(
+        const { data } = await useFetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/brands/${idRef.value}`,
           {
             method: "PUT", // Direct PUT request
@@ -162,8 +161,8 @@ const submit = () => {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
           },
-        );
-
+        ).json();
+        emit("updateData", data.value.data);
         Swal.fire({
           text: "Form Submitted",
           icon: "success",

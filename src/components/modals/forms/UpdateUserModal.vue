@@ -236,20 +236,22 @@ const submit = async () => {
     loading.value = true;
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("first_name", formData.value.first_name);
-      formDataToSend.append("last_name", formData.value.last_name);
-
-      if (formData.value.files.length && changeImg.value) {
-        formDataToSend.append("photo", formData.value.files[0].raw);
-      }
+      const payload = {
+        first_name: formData.value.first_name,
+        last_name: formData.value.last_name,
+        image:
+          changeImg.value && formData.value.files.length
+            ? formData.value.files[0].raw
+            : null,
+      };
 
       const { data } = await useFetch(
         `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${props.currentUser.id}`,
         {
           method: "PUT",
-          body: formDataToSend,
+          body: JSON.stringify(payload),
           headers: {
+            "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
         },

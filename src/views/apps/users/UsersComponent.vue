@@ -73,6 +73,17 @@
         <template v-slot:image="{ row: user }">{{ user.image }}</template>
 
         <template v-slot:type="{ row: user }">{{ user.type }}</template>
+        <template v-slot:block="{ row: user }">
+          <div
+            class="bg-red-500 p-2 rounded w-fit text-white"
+            v-if="user.block"
+          >
+            {{ $t("blockedUser") }}
+          </div>
+          <div class="bg-green-500 p-2 rounded w-fit text-white" v-else>
+            {{ $t("AccpetedUser") }}
+          </div>
+        </template>
 
         <template v-slot:date="{ row: user }">{{ user.created_at }}</template>
 
@@ -104,7 +115,7 @@
 
             <div class="menu-item px-3">
               <a @click="deleteCustomer(user.id)" class="menu-link px-3">{{
-                $t("delete")
+                $t("block")
               }}</a>
             </div>
             <div class="menu-item px-3">
@@ -114,7 +125,7 @@
                 >{{ $t("view") }}
               </router-link>
             </div>
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <button
                 type="button"
                 class="menu-link px-3 w-full"
@@ -124,7 +135,7 @@
               >
                 rest Password
               </button>
-            </div>
+            </div> -->
           </div>
         </template>
       </Datatable>
@@ -234,6 +245,12 @@ const tableHeader = ref([
     columnWidth: 175,
   },
   {
+    columnName: "block",
+    columnLabel: "block",
+    sortEnabled: true,
+    columnWidth: 175,
+  },
+  {
     columnName: "createdDate",
     columnLabel: "date",
     sortEnabled: true,
@@ -265,22 +282,18 @@ const deleteCustomer = async (id) => {
   if (confirmResult.isConfirmed) {
     try {
       await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${id}`,
+        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${id}/toggle-block`,
         {
-          method: "DELETE",
+          method: "PATCH",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
         },
       );
-
-      tableData.value = tableData.value.filter(
-        (customer) => customer.id !== id,
-      );
-      initCustomers.value = initCustomers.value.filter(
-        (customer) => customer.id !== id,
-      );
-
+      const user = tableData.value.find((data) => data.id === id);
+      if (user) {
+        user.block = true;
+      }
       Swal.fire({
         title: "Blocked!",
         text: "The customer has been blocked.",
@@ -322,22 +335,25 @@ const deleteSelectedCustomers = async () => {
     try {
       await Promise.all(
         selectedIds.value.map((id) =>
-          useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${id}`, {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          useFetch(
+            `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${id}/toggle-block`,
+            {
+              method: "PATCH",
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+              },
             },
-          }),
+          ),
         ),
       );
 
-      tableData.value = tableData.value.filter(
-        (customer) => !selectedIds.value.includes(customer.id),
-      );
-      initCustomers.value = initCustomers.value.filter(
-        (customer) => !selectedIds.value.includes(customer.id),
-      );
-
+      selectedIds.value.forEach((id) => {
+        const user = tableData.value.find((data) => data.id === id);
+        if (user) {
+          user.block = true;
+        }
+      });
+      selectedIds.value = [];
       Swal.fire({
         title: "Blocked!",
         text: "The selected users have been Blocked.",
@@ -345,7 +361,6 @@ const deleteSelectedCustomers = async () => {
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
       });
-      selectedIds.value = [];
     } catch (error) {
       console.error("Error blocking selected users:", error);
       Swal.fire({
@@ -390,15 +405,11 @@ const addNewRow = (data) => {
 
 // Update user data
 const updateData = (updatedUser) => {
-  const index = tableData.value.findIndex(
-    (user) => user.id === currentUser.value.id,
-  );
+  const index = tableData.value.findIndex((user) => user.id === updatedUser.id);
   if (index !== -1) {
-    tableData.value[index] = { ...currentUser.value, ...updatedUser };
+    tableData.value[index] = { ...updatedUser };
   }
-  currentUser.value = null;
 };
-
 
 const debouncedSearch = debounce(() => {
   if (search.value) {
