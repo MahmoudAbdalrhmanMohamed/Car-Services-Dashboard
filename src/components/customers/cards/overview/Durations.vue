@@ -129,7 +129,7 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
 import UpdateDuration from "@/components/modals/forms/UpdateDuration.vue";
 import AddDuration from "../../../modals/forms/AddDuration.vue";
 
@@ -218,7 +218,7 @@ const deleteCustomer = async (id) => {
 
       Swal.fire({
         title: "Deleted!",
-        text: "The socials has been deleted.",
+        text: "The durations has been deleted.",
         icon: "success",
         confirmButtonText: "OK",
         customClass: {
@@ -318,7 +318,8 @@ const updateData = (updatedUser) => {
     (user) => user.id === currentUser.value.id,
   );
   if (index !== -1) {
-    tableData.value[index].url = updatedUser.url;
+    tableData.value[index].duration_months = updatedUser.duration_months;
+    tableData.value[index].points = updatedUser.points;
   }
   currentUser.value = null;
 };

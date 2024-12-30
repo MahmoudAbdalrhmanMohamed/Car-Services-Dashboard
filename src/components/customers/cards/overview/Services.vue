@@ -124,7 +124,7 @@
 import { ref, watch } from "vue";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
 import UpdateWorkshopServicesModal from "@/components/modals/forms/UpdateWorkshopServicesModal.vue";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";

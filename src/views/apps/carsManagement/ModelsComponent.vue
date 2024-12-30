@@ -64,6 +64,8 @@
         :checkbox-enabled="true"
         checkbox-label="id"
         :loading="load"
+        :totalPages="Number(dataVal)"
+        @page-change="fetching"
       >
         <template v-if="locale === 'ar'" v-slot:name="{ row: brand }">{{
           brand.name.ar
@@ -133,7 +135,7 @@
 <script setup>
 import { ref, watch, onMounted } from "vue";
 import { Dropdown } from "bootstrap";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddModelModal from "@/components/modals/forms/AddModelModal.vue";
 import UpdateModelModal from "@/components/modals/forms/UpdateModelModal.vue";
@@ -143,6 +145,8 @@ import { useFetch } from "@vueuse/core";
 import Swal from "sweetalert2";
 const { locale, t } = useI18n();
 const load = ref(false);
+
+const dataVal = ref();
 
 const currentBrand = ref(null);
 const selectedIds = ref([]);
@@ -209,12 +213,12 @@ const tableHeader = ref([
   },
 ]);
 
-const fetching = async () => {
+const fetching = async (page) => {
   try {
     load.value = true;
 
     const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models`,
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -224,8 +228,10 @@ const fetching = async () => {
       },
     ).json();
 
-    tableData.value = [...data.value.data];
+    tableData.value = [...data.value.data.data];
     initialBrands.value = [...tableData.value];
+    dataVal.value = data.value.data.meta.total;
+
     load.value = false;
   } catch (error) {
     load.value = false;
@@ -235,11 +241,11 @@ const fetching = async () => {
 };
 
 // Fetching directly without onMounted
-fetching(); // Directly calling the function
+fetching(1); // Directly calling the function
 
 // Watch for locale changes and re-fetch data if needed
 watch(locale, async () => {
-  await fetching();
+  await fetching(1);
 });
 
 const searchItems = () => {
@@ -334,15 +340,12 @@ const openEditModal = (brand) => {
   currentBrand.value = { ...brand };
 };
 
-const addNewBrand = async (data) => {
-  await fetching();
-  // console.log(data);
-
-  // tableData.value.push({ ...data });
+const addNewBrand = async () => {
+  await fetching(1);
 };
 
 const updateData = async () => {
-  await fetching();
+  await fetching(1);
 };
 
 onMounted(() => {

@@ -21,9 +21,9 @@
         <template v-slot:year="{ row: payment }">
           {{ payment.year.year }}
         </template>
-        <template v-slot:date="{ row: payment }">
+        <!-- <template v-slot:date="{ row: payment }">
           {{ payment.date }}
-        </template>
+        </template> -->
       </Datatable>
     </div>
     <!--end::Card body-->
@@ -33,7 +33,7 @@
 
 <script setup>
 import { ref } from "vue";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
 
 const props = defineProps(["cardClasses", "data"]);
 
@@ -53,11 +53,11 @@ const tableHeader = ref([
     columnLabel: "year",
     sortEnabled: false,
   },
-  {
-    columnName: "date",
-    columnLabel: "date",
-    sortEnabled: false,
-  },
+  // {
+  //   columnName: "date",
+  //   columnLabel: "date",
+  //   sortEnabled: false,
+  // },
 ]);
 
 const tableData = ref([...props.data]);

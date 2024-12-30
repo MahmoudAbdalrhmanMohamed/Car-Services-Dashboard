@@ -77,6 +77,8 @@
         checkbox-label="id"
         ref="pdfTable"
         :loading="load"
+        :totalPages="Number(dataVal)"
+        @page-change="fetching"
       >
         <template v-slot:name="{ row: user }" v-if="locale === 'ar'">{{
           user.name.ar
@@ -140,7 +142,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.vue";
 import AddPackageModal from "@/components/modals/forms/AddPackageModal.vue";
 import UpdatePackageModal from "@/components/modals/forms/UpdatePackageModal.vue";
@@ -153,6 +155,8 @@ import { Dropdown } from "bootstrap";
 
 const load = ref(false);
 
+const dataVal = ref();
+
 const { locale } = useI18n();
 const currentUser = ref(null);
 const selectedIds = ref([]);
@@ -161,7 +165,7 @@ const tableData = ref([]);
 const initCustomers = ref([]);
 
 // Fetch customers
-const fetching = async () => {
+const fetching = async (page) => {
   try {
     load.value = true;
 
@@ -176,6 +180,8 @@ const fetching = async () => {
     ).json();
     tableData.value = [...data.value.data.data];
     initCustomers.value = [...tableData.value];
+    dataVal.value = data.value.data.meta.total;
+
     load.value = false;
   } catch (error) {
     load.value = false;
@@ -185,7 +191,7 @@ const fetching = async () => {
 };
 
 // Fetch initial data
-fetching();
+fetching(1);
 
 // Watch locale and refetch data on change
 

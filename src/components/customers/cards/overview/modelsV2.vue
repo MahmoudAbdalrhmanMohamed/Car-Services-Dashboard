@@ -129,7 +129,7 @@ import { ref } from "vue";
 import debounce from "lodash.debounce";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
 import UpdateImg from "@/components/modals/forms/UpdateImg.vue";
 import AddImg from "@/components/modals/forms/AddImg.vue";
 import { useFetch } from "@vueuse/core";

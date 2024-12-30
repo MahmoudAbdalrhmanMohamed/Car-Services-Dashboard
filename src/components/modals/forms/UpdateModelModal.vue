@@ -91,6 +91,7 @@
                     placeholder="Select Years"
                     multiple
                     filterable
+                    value-key="id"
                   >
                     <el-option
                       v-for="year in years"
@@ -189,6 +190,13 @@ const rules = {
       required: true,
       message: "Please select at least one year",
       trigger: "change",
+      validator: (_, value, callback) => {
+        if (!value || value.length === 0) {
+          callback(new Error("Please select at least one year"));
+        } else {
+          callback();
+        }
+      },
     },
   ],
 };
@@ -255,18 +263,17 @@ watch(locale, async () => {
 // Populate form with current model data
 watch(
   () => props.currentBrand,
-  async (newBrand) => {
+  (newBrand) => {
     if (newBrand?.id) {
-      idRef.value = newBrand.id;
       loading.value = true;
+      idRef.value = newBrand.id;
 
       formData.value = {
         brandName: newBrand.brand,
         nameAr: newBrand.name.ar,
         nameEn: newBrand.name.en,
-        selectedYears: newBrand.years,
+        selectedYears: newBrand.years.map((y) => Number(y.year)), // Assuming `newBrand.years` is an array of numbers
       };
-
       loading.value = false;
     }
   },
@@ -290,6 +297,14 @@ const submit = async () => {
       loading.value = true;
 
       try {
+        console.log({
+          name: {
+            ar: formData.value.nameAr,
+            en: formData.value.nameEn,
+          },
+          brand_id: formData.value.brandName.id, // Send the selected brand_id
+          years: formData.value.selectedYears, // Directly send array of numbers
+        });
 
         const response = await fetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models/${idRef.value}`,
@@ -304,8 +319,8 @@ const submit = async () => {
                 ar: formData.value.nameAr,
                 en: formData.value.nameEn,
               },
-              brand_id: formData.value.brandName, // Send the selected brand_id
-              years: formData.value.selectedYears,
+              brand_id: formData.value.brandName.id, // Send the selected brand_id
+              years: formData.value.selectedYears, // Directly send array of numbers
             }),
           },
         );

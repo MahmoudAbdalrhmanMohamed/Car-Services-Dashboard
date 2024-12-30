@@ -117,7 +117,7 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
 import UpdateWorkshopSocialsModal from "@/components/modals/forms/UpdateWorkshopSocialsModal.vue";
 
 const currentUser = ref();
