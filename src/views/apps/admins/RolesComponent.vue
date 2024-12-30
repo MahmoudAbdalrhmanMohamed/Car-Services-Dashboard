@@ -101,7 +101,7 @@
               }}</a>
             </div>
 
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <button
                 type="button"
                 class="menu-link px-3 w-full"
@@ -111,7 +111,7 @@
               >
                 {{ $t("resetPassword") }}
               </button>
-            </div>
+            </div> -->
           </div>
         </template>
       </Datatable>

@@ -158,16 +158,19 @@ const resetForm = () => {
 };
 
 // Submit form
-const submit = () => {
+const submit = async () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
+
       const payload = {
         duration_months: formData.value.duration_months,
         points: formData.value.points,
       };
+
       try {
-        const { data } = await useFetch(
+        // Make the API request using fetch
+        const response = await fetch(
           `${import.meta.env.VITE_APP_API_URL_MEGATRON}/durations/${props.initialData?.id}`,
           {
             method: "PUT",
@@ -177,9 +180,13 @@ const submit = () => {
             },
             body: JSON.stringify(payload),
           },
-        ).json();
+        );
 
-        if (data.value.status) {
+        // Parse the JSON response
+        const data = await response.json();
+
+        // Check for success
+        if (response.ok && data?.status) {
           emit("data", formData.value); // Emit updated data
           Swal.fire({
             text: "Duration has been successfully updated!",
@@ -189,14 +196,16 @@ const submit = () => {
           });
           hideModal("#kt_modal_update_duration");
         } else {
+          // Handle API errors
           Swal.fire({
-            text: data.value.message || "Failed to update the duration!",
+            text: data?.message || "Failed to update the duration!",
             icon: "error",
             confirmButtonText: "Try Again",
             customClass: { confirmButton: "btn btn-danger" },
           });
         }
       } catch (error) {
+        // Handle network or other errors
         console.error("Error submitting the form:", error);
         Swal.fire({
           text: "Something went wrong!",

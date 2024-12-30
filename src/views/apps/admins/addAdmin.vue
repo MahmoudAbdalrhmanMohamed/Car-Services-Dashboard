@@ -93,7 +93,7 @@
       </div>
 
       <!-- Role Dropdown -->
-      <div class="fv-row mb-10">
+      <!-- <div class="fv-row mb-10">
         <label class="form-label fs-6 fw-bold text-gray-900">{{
           $t("role")
         }}</label>
@@ -118,6 +118,37 @@
             <ErrorMessage name="role" />
           </div>
         </div>
+      </div> -->
+
+      <!-- Role Dropdown -->
+      <div class="fv-row mb-10">
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("role")
+        }}</label>
+        <Field name="role" v-slot="{ field }">
+          <el-select
+            v-model="formValues.role"
+            v-bind="field"
+            placeholder="Select Role"
+            size="large"
+            class="form-control-solid"
+            :clearable="true"
+            tabindex="5"
+            name="role"
+          >
+            <el-option
+              v-for="role in roles?.data?.data"
+              :key="role.id"
+              :label="role.name"
+              :value="role.id"
+            />
+          </el-select>
+          <div class="fv-plugins-message-container">
+            <div class="fv-help-block">
+              <ErrorMessage name="role" />
+            </div>
+          </div>
+        </Field>
       </div>
 
       <!-- Actions -->
@@ -161,6 +192,9 @@ const roles = ref(null);
 const loading = ref(true);
 const router = useRouter();
 const submitButton = ref(null);
+const formValues = ref({
+  role: "",
+});
 
 // Create form validation schema
 const loginSchema = Yup.object().shape({
@@ -188,7 +222,10 @@ const onSubmitLogin = async (values) => {
   }
 
   try {
-    const { data } = await useFetch(
+    loading.value = true;
+
+    // Make the API request using fetch
+    const response = await fetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins`,
       {
         method: "POST",
@@ -198,14 +235,16 @@ const onSubmitLogin = async (values) => {
         },
         body: JSON.stringify(values),
       },
-    ).json();
+    );
 
-    // Log the response for debugging
-    console.log("API Response:", data.value);
+    // Parse the JSON response
+    const data = await response.json();
 
-    if (data.value?.status) {
+    // Handle the success case
+    if (data?.status) {
+      loading.value = false;
       Swal.fire({
-        text: data.value?.message || "Admin successfully added!",
+        text: data.message || "Admin successfully added!",
         icon: "success",
         buttonsStyling: false,
         confirmButtonText: "Ok, got it!",
@@ -217,9 +256,22 @@ const onSubmitLogin = async (values) => {
         router.push({ name: "apps-admins-all" });
       });
     } else {
-      throw new Error(data.value?.message || "Failed to add admin.");
+      loading.value = false;
+      // Handle the error case
+      Swal.fire({
+        text: data?.message || "Failed to add admin.",
+        icon: "error",
+        buttonsStyling: false,
+        confirmButtonText: "Try again!",
+        heightAuto: false,
+        customClass: {
+          confirmButton: "btn fw-semibold btn-light-danger",
+        },
+      });
     }
   } catch (error) {
+    loading.value = false;
+    // Catch and display errors
     Swal.fire({
       text: error.message || "Something went wrong!",
       icon: "error",
@@ -234,6 +286,7 @@ const onSubmitLogin = async (values) => {
     if (submitButton.value) {
       submitButton.value.removeAttribute("data-kt-indicator");
       submitButton.value.disabled = false;
+      loading.value = false;
     }
   }
 };
@@ -252,5 +305,6 @@ const fetchRoles = async () => {
   roles.value = data.value;
   loading.value = false;
 };
-onMounted(fetchRoles);
+
+fetchRoles();
 </script>
