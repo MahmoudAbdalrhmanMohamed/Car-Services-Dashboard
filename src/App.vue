@@ -81,4 +81,7 @@ export default defineComponent({
 .fade-leave-active {
   transition: 0.3s;
 }
+.el-upload-list__item + .el-upload--picture-card {
+  display: none !important;
+}
 </style>
