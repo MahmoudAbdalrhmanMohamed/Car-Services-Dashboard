@@ -103,6 +103,9 @@ import { ref, watch } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
 import { hideModal } from "../../../core/helpers/modal.ts";
+import { useI18n } from "vue-i18n";
+
+const { locale } = useI18n();
 
 const props = defineProps({
   currentUser: {
@@ -122,13 +125,13 @@ const formData = ref({
 });
 
 const daysOfWeek = [
-  { label: "السبت", value: "السبت" },
-  { label: "الاحد", value: "الاحد" },
-  { label: "الاثنين", value: "الاثنين" },
-  { label: "الثلاثاء", value: "الثلاثاء" },
-  { label: "الأربعاء", value: "الأربعاء" },
-  { label: "الخميس", value: "الخميس" },
-  { label: "الجمعة", value: "الجمعة" },
+  { label: locale === "ar" ? "السبت" : "saturday", value: "saturday" },
+  { label: locale === "ar" ? "الاحد" : "sunday", value: "sunday" },
+  { label: locale === "ar" ? "الاثنين" : "monday", value: "monday" },
+  { label: locale === "ar" ? "الثلاثاء" : "tuesday", value: "tuesday" },
+  { label: locale === "ar" ? "الأربعاء" : "wednesday", value: "wednesday" },
+  { label: locale === "ar" ? "الخميس" : "thursday", value: "thursday" },
+  { label: locale === "ar" ? "الجمعة" : "friday", value: "friday" },
 ];
 
 const rules = {
@@ -181,7 +184,7 @@ const resetForm = () => {
   formRef.value.resetFields();
 };
 
-const submit = () => {
+const submit = async () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true;
@@ -190,37 +193,45 @@ const submit = () => {
         const hours = String(date.getHours()).padStart(2, "0");
         const minutes = String(date.getMinutes()).padStart(2, "0");
         const seconds = String(date.getSeconds()).padStart(2, "0");
-        return `${hours}:${minutes}:${seconds}`;
+        return `${hours}:${minutes}`;
       };
 
       const updatedData = ref({
-        id: props.currentUser.id,
+        // id: props.currentUser.id,
         day_week: formData.value.day_week,
         opening_time: formatTime(formData.value.openingCloseTime[0]),
         closing_time: formatTime(formData.value.openingCloseTime[1]),
       });
 
-      const dataTo = new FormData();
+      try {
+        console.log(props.currentUser.id);
 
-      dataTo.append("day_week", updatedData.day_week);
-      dataTo.append("opening_time", updatedData.opening_time);
-      dataTo.append("closing_time", updatedData.closing_time);
-      const { data } = await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/schedules/${props.currentUser.id}`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        const response = await fetch(
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/schedules/${props.currentUser.id}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
+            body: JSON.stringify(updatedData.value),
           },
-          body: dataTo,
-        },
-      ).json();
-      if (data.value.status) {
-        emit("updateData", updatedData.value);
+        );
+
+        const data = await response.json();
+
+        if (response.ok && data.status) {
+          emit("updateData", updatedData);
+          Swal.fire("Schedule updated successfully!", "", "success");
+          resetForm();
+          hideModal("#kt_modal_update_schedule");
+        } else {
+          throw new Error(data.message);
+        }
+      } catch (error) {
+        Swal.fire({ icon: "error", text: error.data.message });
+      } finally {
         loading.value = false;
-        Swal.fire("Schedule updated successfully!", "", "success");
-        resetForm();
-        hideModal("#kt_modal_update_schedule");
       }
     }
   });
