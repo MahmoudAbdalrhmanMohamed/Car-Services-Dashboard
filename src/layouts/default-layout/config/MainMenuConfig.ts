@@ -51,18 +51,7 @@ const MainMenuConfig: Array<MenuItem> = [
           // },
         ],
       },
-      {
-        sectionTitle: "users",
-        route: "/users",
-        keenthemesIcon: "chart",
-        bootstrapIcon: "bi-printer",
-        sub: [
-          {
-            heading: "users",
-            route: "/apps/users",
-          },
-        ],
-      },
+
       {
         sectionTitle: "workshops",
         route: "/workshops",
@@ -75,6 +64,12 @@ const MainMenuConfig: Array<MenuItem> = [
           },
         ],
       },
+    ],
+  },
+  {
+    heading: "payment",
+    route: "/payment",
+    pages: [
       {
         sectionTitle: "packages",
         route: "/packages",
@@ -87,6 +82,30 @@ const MainMenuConfig: Array<MenuItem> = [
           },
         ],
       },
+    ],
+  },
+  {
+    heading: "user",
+    route: "/users",
+    pages: [
+      {
+        sectionTitle: "users",
+        route: "/users",
+        keenthemesIcon: "chart",
+        bootstrapIcon: "bi-printer",
+        sub: [
+          {
+            heading: "users",
+            route: "/apps/users",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    heading: "admins",
+    route: "/admins",
+    pages: [
       {
         sectionTitle: "admins",
         route: "/admins",
