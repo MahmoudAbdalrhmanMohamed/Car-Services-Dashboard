@@ -23,12 +23,34 @@
 
       <!--begin::Text-->
       <div
+        v-if="!isWorkshop"
         class="p-5 rounded bg-light-info text-gray-900 fw-semibold mw-lg-400px text-start"
         data-kt-element="message-text"
       >
         {{ text }}
       </div>
       <!--end::Text-->
+
+      <!--begin::Workshop Info-->
+      <div v-if="isWorkshop" data-kt-element="message-text">
+        <a
+          :href="workshopLink"
+          class="text-decoration-none p-5 block rounded bg-light-info text-gray-900 fw-semibold mw-lg-400px text-start hover:bg-lime-600"
+        >
+          <div class="flex items-center">
+            <img
+              :src="workshopLogo"
+              alt="Workshop Logo"
+              class="symbol symbol-50px symbol-circle me-3 w-[80px] h-[80px]"
+            />
+            <div>
+              <div class="fs-5 fw-bold text-gray-900">{{ workshopName }}</div>
+              <div class="fs-7 text-muted">{{ workshopAddress }}</div>
+            </div>
+          </div>
+        </a>
+      </div>
+      <!--end::Workshop Info-->
     </div>
   </div>
   <!--end::Wrapper-->
@@ -38,12 +60,29 @@
 import { defineComponent } from "vue";
 
 export default defineComponent({
-  name: "message-out",
+  name: "message-in",
   props: {
     name: String,
     image: String,
     time: String,
     text: String,
+    isWorkshop: Boolean,
+    workshopLogo: String,
+    workshopName: String,
+    workshopAddress: String,
+    workshopId: String,
+  },
+  computed: {
+    workshopLink() {
+      return `/apps/workshops/workshop/${this.workshopId}`;
+    },
   },
 });
 </script>
+
+<style scoped>
+.workshop-message:hover {
+  background-color: #f0f0f0; /* Change this to your desired hover background color */
+  cursor: pointer;
+}
+</style>

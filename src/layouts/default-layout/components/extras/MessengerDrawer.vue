@@ -18,7 +18,7 @@
             <a
               href="#"
               class="fs-4 fw-bold text-gray-900 text-hover-primary me-1 mb-2 lh-1"
-              >Brian Cox</a
+              >{{ $t("chatbot") }}</a
             >
 
             <div class="mb-0 lh-1">
@@ -53,43 +53,27 @@
           data-kt-scroll-offset="0px"
         >
           <template v-for="(item, index) in messages" :key="index">
+            <MessageOut
+              ref="messagesOutRef"
+              v-if="item.type === 'out'"
+              :image="img"
+              :time="item.time"
+              :text="item.text"
+            ></MessageOut>
             <MessageIn
               ref="messagesInRef"
               v-if="item.type === 'in'"
               :name="item.name"
-              :image="item.image"
+              :image="'/media/Floating Robot.jpg'"
               :time="item.time"
               :text="item.text"
+              :isWorkshop="item.isWorkshop"
+              :workshopLogo="item.workshopLogo"
+              :workshopName="item.workshopName"
+              :workshopAddress="item.workshopAddress"
+              :workshopId="String(item.workshopId)"
             ></MessageIn>
-            <MessageOut
-              ref="messagesOutRef"
-              v-if="item.type === 'out'"
-              :image="item.image"
-              :time="item.time"
-              :text="item.text"
-            ></MessageOut>
           </template>
-        </div>
-      </div>
-
-      <div class="card-footer pt-4" id="kt_drawer_chat_messenger_footer">
-        <input
-          class="form-control form-control-flush mb-3"
-          data-kt-element="input"
-          placeholder="Type a message"
-          v-model="newMessageText"
-          @keydown.enter="addNewMessage"
-        />
-
-        <div class="d-flex flex-stack">
-          <button
-            @click="addNewMessage"
-            class="btn btn-primary"
-            type="button"
-            data-kt-element="send"
-          >
-            Send
-          </button>
         </div>
       </div>
     </div>
@@ -101,94 +85,63 @@ import { getAssetPath } from "@/core/helpers/assets";
 import { ref } from "vue";
 import MessageIn from "@/components/messenger-parts/MessageIn.vue";
 import MessageOut from "@/components/messenger-parts/MessageOut.vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
 
+const route = useRoute();
+const { t, locale } = useI18n();
 const messagesRef = ref();
 const messagesInRef = ref();
 const messagesOutRef = ref();
+const img = ref();
+const messages = ref([]);
 
-const messages = ref([
-  {
-    type: "in",
-    name: "Brian Cox",
-    image: getAssetPath("media/avatars/300-25.jpg"),
-    time: "5 Hours",
-    text: "How likely are you to recommend our company to your friends and family ?",
-  },
-  {
-    type: "out",
-    image: getAssetPath("media/avatars/300-1.jpg"),
-    time: "2 Hours",
-    text: "Hey there, we’re just writing to let you know that you’ve been subscribed to a repository on GitHub.",
-  },
-  {
-    type: "in",
-    name: "Brian Cox",
-    image: getAssetPath("media/avatars/300-25.jpg"),
-    time: "2 Hour",
-    text: "Ok, Understood!",
-  },
-  {
-    type: "out",
-    image: getAssetPath("media/avatars/300-1.jpg"),
-    time: "2 Hours",
-    text: "You’ll receive notifications for all issues, pull requests!",
-  },
-  {
-    type: "in",
-    name: "Brian Cox",
-    image: getAssetPath("media/avatars/300-25.jpg"),
-    time: "1 Hour",
-    text: "You can unwatch this repository immediately by clicking here: Keenthemes.com",
-  },
-  {
-    type: "out",
-    image: getAssetPath("media/avatars/300-1.jpg"),
-    time: "4 mins",
-    text: "Most purchased Business courses during this sale!",
-  },
-  {
-    type: "in",
-    name: "Brian Cox",
-    image: getAssetPath("media/avatars/300-25.jpg"),
-    time: "2 mins",
-    text: "Company BBQ to celebrate the last quater achievements and goals. Food and drinks provided",
-  },
-]);
+const fetchChatData = async () => {
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/users/${route.params.id}/chatbot`,
+      {
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    );
+    const data = await response.json();
 
-const newMessageText = ref("");
-
-const addNewMessage = () => {
-  if (!newMessageText.value) {
-    return;
-  }
-  messages.value.push({
-    type: "out",
-    image: getAssetPath("media/avatars/300-1.jpg"),
-    time: "Just now",
-    text: newMessageText.value,
-  });
-
-  setTimeout(() => {
-    if (messagesRef.value) {
-      messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
+    if (data.status && data.data) {
+      img.value = data.data.image_user;
+      messages.value = data.data.messages.map((chat) => {
+        if (chat.sender_type === "bot" && chat.workshop_is) {
+          return {
+            type: "in",
+            name: t("chatbot"),
+            image: getAssetPath("media/avatars/300-25.jpg"),
+            time: chat.created_at,
+            isWorkshop: true,
+            workshopLogo: chat.response.logo,
+            workshopName: chat.response.name,
+            workshopAddress: chat.response.address,
+            workshopId: chat.response.id,
+          };
+        } else {
+          return {
+            type: chat.sender_type === "user" ? "out" : "in",
+            image: getAssetPath(
+              chat.sender_type === "user"
+                ? "media/avatars/300-1.jpg"
+                : "media/avatars/300-25.jpg",
+            ),
+            time: chat.created_at,
+            text: chat.response.message,
+          };
+        }
+      });
     }
-  }, 1);
-
-  newMessageText.value = "";
-  setTimeout(() => {
-    messages.value.push({
-      type: "in",
-      name: "Ja Morant",
-      image: getAssetPath("media/avatars/300-25.jpg"),
-      time: "Just now",
-      text: "Thank you for your awesome support!",
-    });
-
-    setTimeout(() => {
-      if (messagesRef.value) {
-        messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
-      }
-    }, 1);
-  }, 2000);
+  } catch (error) {
+    console.error("Failed to fetch chat data:", error);
+  }
 };
+
+fetchChatData();
 </script>

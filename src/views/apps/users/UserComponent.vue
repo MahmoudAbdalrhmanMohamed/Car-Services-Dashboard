@@ -2,10 +2,7 @@
   <!--begin::Layout-->
   <div class="flex flex-col">
     <!--begin::Sidebar-->
-    <div
-      v-if="dataToShow"
-      class="flex-column flex-lg-row-auto w-full mb-10"
-    >
+    <div v-if="dataToShow" class="flex-column flex-lg-row-auto w-full mb-10">
       <!--begin::Card-->
       <div class="card mb-5 mb-xl-8">
         <!--begin::Card body-->
@@ -43,8 +40,8 @@
           <div id="kt_customer_view_details" class="show">
             <div class="py-5 fs-6">
               <!--begin::Badge-->
-              <div class="badge badge-light-info d-inline">
-                {{ dataToShow.data.type }} {{ $t("user") }}
+              <div class="badge capitalize badge-light-info d-inline">
+                {{ dataToShow.data.type }}
               </div>
               <!--end::Badge-->
 
@@ -66,6 +63,20 @@
               <div class="text-gray-600">{{ dataToShow.data.phone }}</div>
               <div class="fw-bold mt-5">{{ $t("createdDate") }}</div>
               <div class="text-gray-600">{{ dataToShow.data.created_at }}</div>
+              <div class="fw-bold mt-5">{{ $t("chat") }}</div>
+              <div class="app-navbar-item mt-2">
+                <!--begin::Menu wrapper-->
+                <div
+                  class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px position-relative"
+                  id="kt_drawer_chat_toggle"
+                >
+                  <KTIcon icon-name="message-text-2" icon-class="fs-2" />
+                  <span
+                    class="bullet bullet-dot bg-success h-6px w-6px position-absolute translate-middle top-0 start-50 animation-blink"
+                  ></span>
+                </div>
+                <!--end::Menu wrapper-->
+              </div>
             </div>
           </div>
           <!--end::Details content-->
@@ -96,13 +107,15 @@
           :data="dataToShow.data.workshop"
           card-classes="mb-6 mb-xl-9"
         ></CreditBalance>
-
       </div>
     </div>
+
+    <KTMessengerDrawer />
   </div>
 </template>
 
 <script setup>
+import KTMessengerDrawer from "@/layouts/default-layout/components/extras/MessengerDrawer.vue";
 import PaymentRecords from "@/components/customers/cards/overview/PaymentRecordsV15.vue";
 import CreditBalance from "@/components/customers/cards/overview/CreditBalance.vue";
 import Invoices from "@/components/customers/cards/overview/Invoices.vue";

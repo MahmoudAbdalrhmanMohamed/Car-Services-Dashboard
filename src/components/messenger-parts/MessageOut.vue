@@ -7,8 +7,10 @@
         <!--begin::Details-->
         <div class="me-3">
           <span class="text-muted fs-7 mb-1">{{ time }}</span>
-          <a href="#" class="fs-5 fw-bold text-gray-900 text-hover-primary ms-1"
-            >You</a
+          <a
+            href="#"
+            class="fs-5 fw-bold text-gray-900 text-hover-primary ms-1"
+            >{{ $t("user") }}</a
           >
         </div>
         <!--end::Details-->

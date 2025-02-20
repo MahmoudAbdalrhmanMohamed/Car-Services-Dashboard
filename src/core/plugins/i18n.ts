@@ -2,6 +2,7 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    chatbot: "Chatbot",
     tryAgain: "Try Again",
     ok: "Ok",
     formSubmitSuccess: "Successfully",
@@ -296,14 +297,13 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    chatbot: "الدردشة الآلية",
     tryAgain: "حاول مجددا",
-
     formSubmitSuccess: "نجاح",
     AcceptedUser: "المستخدم المقبول",
     blockedUser: "مستخدم محظور",
     block: "تبديل الحظر",
     okGotIt: "حسنا فهمت",
-
     confirmDelete: "تأكيد الحذف",
     deleteConfirmationText:
       "هل تريد حقًا حذف هذا العنصر؟ هذا الإجراء لا يمكن التراجع عنه.",
