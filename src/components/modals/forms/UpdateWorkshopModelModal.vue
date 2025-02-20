@@ -28,14 +28,21 @@
             <div class="scroll-y me-n7 pe-7">
               <div class="fv-row mb-7">
                 <label class="required fs-6 fw-semibold mb-2 capitalize">
-                  {{ $t("newId") }}
+                  {{ $t("updateModel") }}
                 </label>
                 <el-form-item prop="id">
-                  <el-input
-                    v-model="formData.id"
-                    type="text"
-                    :placeholder="$t('newId')"
-                  />
+                  <el-select
+                    v-model="formData.model_id"
+                    filterable
+                    placeholder="Select a model"
+                  >
+                    <el-option
+                      v-for="model in models"
+                      :key="model.id"
+                      :label="model.name[locale]"
+                      :value="model.id"
+                    />
+                  </el-select>
                 </el-form-item>
               </div>
             </div>
@@ -77,11 +84,14 @@ import { useFetch } from "@vueuse/core/index.cjs";
 import { useI18n } from "vue-i18n";
 import { hideModal } from "../../../core/helpers/modal.ts";
 
+const { locale } = useI18n();
+
 const loading = ref(false);
 const formRef = ref(null);
-const modalRef = ref(null); // Reference to the modal element
+const modalRef = ref(null);
 const formData = ref({
   id: "",
+  model_id: "",
 });
 
 const rules = ref({
@@ -97,26 +107,57 @@ const props = defineProps({
 });
 
 formData.value.id = props.currentUser.id;
+formData.value.model_id = props.currentUser.model_id;
 
 watch(
   () => props.currentUser,
   (newData) => {
     formData.value.id = newData.id;
+    formData.value.model_id = newData.model_id;
   },
 );
 
 let modal = ref(null);
 
-// Initialize the modal programmatically
 onMounted(() => {
   if (modalRef.value) {
-    modal.value = new Modal(modalRef.value); // Bootstrap modal initialization
+    modal.value = new Modal(modalRef.value);
   }
+  fetchAllModels();
 });
 
-/**
- * Reset form fields
- */
+const models = ref([]);
+
+const fetchAllModels = async () => {
+  let page = 1;
+  let allModels = [];
+  let hasMorePages = true;
+
+  while (hasMorePages) {
+    const { data } = await useFetch(
+      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/models?page=${page}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    ).json();
+
+    if (data.value.status) {
+      allModels = allModels.concat(data.value.data.data);
+      if (data.value.data.meta.link_next) {
+        page++;
+      } else {
+        hasMorePages = false;
+      }
+    } else {
+      hasMorePages = false;
+    }
+  }
+
+  models.value = allModels;
+};
+
 const resetForm = () => {
   formData.value = {
     id: "",
@@ -126,9 +167,6 @@ const resetForm = () => {
   }
 };
 
-/**
- * Submit form
- */
 const submit = async () => {
   formRef.value.validate(async (valid) => {
     if (valid) {
@@ -144,7 +182,7 @@ const submit = async () => {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
             body: JSON.stringify({
-              car_model_id: formData.value.id,
+              car_model_id: formData.value.model_id,
             }),
           },
         ).json();

@@ -76,7 +76,6 @@ import { Modal } from "bootstrap";
 import { useFetch } from "@vueuse/core/index.cjs";
 import { useI18n } from "vue-i18n";
 
-
 const loading = ref(false);
 const formRef = ref(null);
 const modalRef = ref(null);
@@ -144,18 +143,20 @@ const submit = async () => {
       loading.value = true;
 
       try {
-        const formDataToSend = new FormData();
-        formDataToSend.append("platform", formData.value.platform);
-        formDataToSend.append("url", formData.value.url);
+        const formDataToSend = {
+          platform: formData.value.platform,
+          url: formData.value.url,
+        };
 
         const { data } = await useFetch(
-          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/socials/${props.currentUser.id}?_method=PUT`,
+          `${import.meta.env.VITE_APP_API_URL_MEGATRON}/workshop/socials/${props.currentUser.id}`,
           {
-            method: "POST",
+            method: "PUT",
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+              "Content-Type": "application/json",
             },
-            body: formDataToSend,
+            body: JSON.stringify(formDataToSend),
           },
         ).json();
 

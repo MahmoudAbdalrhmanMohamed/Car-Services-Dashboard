@@ -30,7 +30,16 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        ></div>
+        >
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#kt_modal_add_so"
+          >
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("add") }}
+          </button>
+        </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -109,6 +118,7 @@
     @updateData="updateData"
     :currentUser="currentUser"
   />
+  <AddWorkshopSocialsModal @updateData="newRow" :currentUser="currentUser" />
 </template>
 <script setup>
 import { ref, watch, onMounted } from "vue";
@@ -119,6 +129,7 @@ import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
 import UpdateWorkshopSocialsModal from "@/components/modals/forms/UpdateWorkshopSocialsModal.vue";
+import AddWorkshopSocialsModal from "@/components/modals/forms/AddWorkshopSocialsModal.vue";
 
 const currentUser = ref();
 const selectedIds = ref([]);
@@ -296,6 +307,9 @@ const updateData = (updatedUser) => {
     tableData.value[index].url = updatedUser.url;
   }
   currentUser.value = null;
+};
+const newRow = (updatedUser) => {
+  tableData.value.push(updatedUser);
 };
 
 const debouncedSearch = debounce(() => {

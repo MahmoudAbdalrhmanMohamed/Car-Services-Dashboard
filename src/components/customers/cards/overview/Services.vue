@@ -30,7 +30,16 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        ></div>
+        >
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#kt_modal_add_serices"
+          >
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addService") }}
+          </button>
+        </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -87,7 +96,7 @@
             aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
-              <button
+              <!-- <button
                 type="button"
                 class="menu-link px-3 w-full"
                 data-bs-toggle="modal"
@@ -95,7 +104,7 @@
                 @click="openEditModal(user)"
               >
                 {{ $t("edit") }}
-              </button>
+              </button> -->
             </div>
             <div class="menu-item px-3">
               <a @click="deleteCustomer(user.id)" class="menu-link px-3">{{
@@ -114,10 +123,11 @@
   </div>
 
   <!-- Update Socials Modal -->
-  <UpdateWorkshopServicesModal
+  <!-- <UpdateWorkshopServicesModal
     @updateData="updateData"
     :currentUser="currentUser"
-  />
+  /> -->
+  <AddWorkshopServices @newRow="addNewRow" />
 </template>
 
 <script setup>
@@ -125,7 +135,8 @@ import { ref, watch } from "vue";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
-import UpdateWorkshopServicesModal from "@/components/modals/forms/UpdateWorkshopServicesModal.vue";
+import AddWorkshopServices from "@/components/modals/forms/AddWorkshopServices.vue";
+// import UpdateWorkshopServicesModal from "@/components/modals/forms/UpdateWorkshopServicesModal.vue";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 const { locale } = useI18n();
@@ -227,6 +238,14 @@ const openEditModal = (user) => {
 };
 const onItemSelect = (selectedItems) => {
   selectedIds.value = selectedItems;
+};
+
+const addNewRow = (data) => {
+  tableData.value.push({
+    id: data.data.id,
+    name: data.data.name,
+    image: data.data.image,
+  });
 };
 
 // Update Data

@@ -2,6 +2,10 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    add: "Add",
+    addSocials: "Add Socials",
+    serviceSelectionError: "Service Selection Error",
+    selectService: "Select Service",
     chatbot: "Chatbot",
     tryAgain: "Try Again",
     ok: "Ok",
@@ -297,6 +301,10 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    add: "إضافة",
+    addSocials: "إضافة وسائل التواصل",
+    serviceSelectionError: "خطأ في اختيار الخدمة",
+    selectService: "اختر الخدمة",
     chatbot: "الدردشة الآلية",
     tryAgain: "حاول مجددا",
     formSubmitSuccess: "نجاح",

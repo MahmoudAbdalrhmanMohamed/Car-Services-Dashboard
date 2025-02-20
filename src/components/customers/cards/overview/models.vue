@@ -30,7 +30,16 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        ></div>
+        >
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#kt_modal_add_worksop_model"
+          >
+            <KTIcon icon-name="plus" icon-class="fs-2" /> {{ $t("addModel") }}
+          </button>
+        </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -115,6 +124,7 @@
     @updateData="updateData"
     :currentUser="currentUser"
   />
+  <AddWorkshopModelModal @updateData="updateData" :currentUser="currentUser" />
 </template>
 
 <script setup>
@@ -123,6 +133,7 @@ import debounce from "lodash.debounce";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV3.vue";
+import AddWorkshopModelModal from "@/components/modals/forms/AddWorkshopModelModal.vue";
 import UpdateWorkshopModelModal from "@/components/modals/forms/UpdateWorkshopModelModal.vue";
 import { useFetch } from "@vueuse/core";
 
@@ -147,6 +158,7 @@ const props = defineProps({
 });
 
 tableData.value = [...props.models];
+
 initCustomers.value = [...tableData.value];
 
 watch(
