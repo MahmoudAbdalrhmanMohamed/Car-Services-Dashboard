@@ -2,6 +2,7 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    locationMap: "Location Map",
     add: "Add",
     addSocials: "Add Socials",
     serviceSelectionError: "Service Selection Error",
@@ -301,6 +302,7 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    locationMap: "خريطة الموقع",
     add: "إضافة",
     addSocials: "إضافة وسائل التواصل",
     serviceSelectionError: "خطأ في اختيار الخدمة",

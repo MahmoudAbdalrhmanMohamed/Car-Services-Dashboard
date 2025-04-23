@@ -109,6 +109,24 @@
         />
       </div>
     </div>
+
+    <div class="card mb-5 mb-xl-8">
+      <div class="card-body">
+        <h3 class="fw-bold mb-5">{{ $t("locationMap") }}</h3>
+
+        <MapboxMap
+          style="height: 400px"
+          :zoom="8"
+          :center="[Number(dataVal.longitude), Number(dataVal.latitude)]"
+          map-style="mapbox://styles/yasta/cm6f68so800ao01r5dbboe5o5"
+          access-token="pk.eyJ1IjoieWFzdGEiLCJhIjoiY200cmhta2h1MDUxdzJ2c2J1Z2d4Z3VlcCJ9.DpzpUq61dpH0mYXqPYZjdw"
+        >
+          <MapboxMarker
+            :lng-lat="[Number(dataVal.longitude), Number(dataVal.latitude)]"
+          />
+        </MapboxMap>
+      </div>
+    </div>
     <!--end::Content-->
   </div>
   <div v-else class="w-full h-screen grid place-items-center">
@@ -117,6 +135,8 @@
 </template>
 
 <script setup>
+import { MapboxMap, MapboxMarker } from "@studiometa/vue-mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css"; // Import GoogleMap and Marker components
 import { ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -155,5 +175,5 @@ const fetchData = async () => {
 fetchData();
 
 // Re-fetch data on locale change
-watch(() => locale.value, fetchData);
+watch(locale, fetchData);
 </script>
