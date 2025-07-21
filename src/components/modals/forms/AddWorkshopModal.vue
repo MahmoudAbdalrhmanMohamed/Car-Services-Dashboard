@@ -417,11 +417,11 @@
                           v-model="schedule.opening_time"
                           style="width: 240px"
                           :max-time="schedule.closing_time"
-                          class="mr-4"
+                          class="me-4"
                           placeholder="Start time"
-                          start="08:30"
+                          start="00:00"
                           step="00:15"
-                          end="18:30"
+                          end="23:45"
                           @change="updateScheduleTimes(index)"
                         />
                         <el-time-select
@@ -429,9 +429,9 @@
                           style="width: 240px"
                           :min-time="schedule.opening_time"
                           placeholder="End time"
-                          start="08:30"
+                          start="00:00"
                           step="00:15"
-                          end="18:30"
+                          end="23:45"
                           @change="updateScheduleTimes(index)"
                         />
                       </div>
@@ -620,7 +620,58 @@ const socialRules = {
   platform: [
     { required: false, message: "Platform is required", trigger: "blur" },
   ],
-  url: [{ required: false, message: "URL is required", trigger: "blur" }],
+  url: [
+    {
+      validator: (rule, value, callback) => {
+        if (!value) {
+          callback();
+          return;
+        }
+
+        // Strict https://www. validation
+        const strictUrlPattern =
+          /^https:\/\/www\.[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?$/i;
+
+        if (!strictUrlPattern.test(value)) {
+          callback(
+            new Error(
+              "URL must start with https://www. (e.g., https://www.example.com)",
+            ),
+          );
+          return;
+        }
+
+        // Platform-specific validation (optional)
+        const socialIndex = rule.field.split(".")[1];
+        const social = formData.socials[socialIndex];
+
+        if (social?.platform) {
+          const platformDomains = {
+            facebook: "facebook.com",
+            instagram: "instagram.com",
+            twitter: "twitter.com",
+            linkedin: "linkedin.com",
+            youtube: "youtube.com",
+          };
+
+          if (
+            platformDomains[social.platform] &&
+            !value.includes(platformDomains[social.platform])
+          ) {
+            callback(
+              new Error(
+                `URL must be a ${social.platform} URL (https://www.${platformDomains[social.platform]}/...)`,
+              ),
+            );
+            return;
+          }
+        }
+
+        callback();
+      },
+      trigger: ["blur", "change"],
+    },
+  ],
 };
 
 const scheduleRules = {
@@ -688,8 +739,9 @@ const prevStep = () => {
 
 const validateStep = async (fields) => {
   return new Promise((resolve) => {
-    formRef.value.validateField(fields, (valid) => {
+    formRef.value?.validateField(fields, (valid) => {
       if (valid) {
+        tyestPhone();
         resolve(true);
       } else {
         resolve(false);
