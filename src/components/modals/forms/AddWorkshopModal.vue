@@ -166,7 +166,19 @@
 
                 <div class="fv-row mb-7">
                   <label class="required fs-6 fw-semibold mb-2">Location</label>
-                  <div class="d-flex gap-4 hidden">
+                  <button
+                    class="bg-blue-500 rounded-xl px-4 py-2 flex items-center justify-center gap-2"
+                    @click="getCurrentLocation"
+                    type="button"
+                    :disabled="loading"
+                  >
+                    <span
+                      v-if="loading"
+                      class="spinner-border spinner-border-sm"
+                    ></span>
+                    {{ loading ? "Getting Location..." : "Current Location" }}
+                  </button>
+                  <div class="gap-4 hidden">
                     <el-form-item prop="latitude" class="flex-1">
                       <el-input
                         v-model="formData.latitude"
@@ -1113,6 +1125,65 @@ const tyestPhone = async () => {
     Swal.fire({ icon: "error", text: error.data.message });
   } finally {
     loading.value = false;
+  }
+};
+
+const getCurrentLocation = () => {
+  if (navigator.geolocation) {
+    loading.value = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // Success callback
+        formData.latitude = position.coords.latitude;
+        formData.longitude = position.coords.longitude;
+        loading.value = false;
+
+        Swal.fire({
+          icon: "success",
+          title: "Location updated!",
+          text: "Your current location has been set.",
+          timer: 2000,
+          showConfirmButton: false,
+        });
+      },
+      (error) => {
+        // Error callback
+        loading.value = false;
+        let errorMessage = "Unable to retrieve your location";
+
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage =
+              "Location access was denied. Please enable location permissions in your browser settings.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "Location information is unavailable.";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "The request to get user location timed out.";
+            break;
+        }
+
+        Swal.fire({
+          icon: "error",
+          title: "Location Error",
+          text: errorMessage,
+        });
+      },
+      {
+        // Options
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0,
+      },
+    );
+  } else {
+    Swal.fire({
+      icon: "error",
+      title: "Not Supported",
+      text: "Geolocation is not supported by your browser.",
+    });
   }
 };
 </script>
