@@ -123,6 +123,44 @@ const routes: Array<RouteRecordRaw> = [
         },
       },
       {
+        path: "/forms/contacts/v2",
+        name: "apps-contacts-v2",
+        component: () =>
+          import("@/views/apps/contactsv2/PublishersComponent.vue"),
+        meta: {
+          pageTitle: "contacts",
+          breadcrumbs: ["forms", "contacts"],
+        },
+      },
+      {
+        path: "/forms/contacts",
+        name: "apps-contacts",
+        component: () =>
+          import("@/views/apps/contacts/PublishersComponent.vue"),
+        meta: {
+          pageTitle: "contacts",
+          breadcrumbs: ["forms", "contacts"],
+        },
+      },
+      {
+        path: "/forms/contacts/v2/:id",
+        name: "apps-contacts-one-v2",
+        component: () => import("@/views/apps/contactsv2/ContactUser.vue"),
+        meta: {
+          pageTitle: "contacts",
+          breadcrumbs: ["forms", "contacts", "one"],
+        },
+      },
+      {
+        path: "/forms/contacts/:id",
+        name: "apps-contacts-one",
+        component: () => import("@/views/apps/contacts/ContactUser.vue"),
+        meta: {
+          pageTitle: "contacts",
+          breadcrumbs: ["forms", "contacts", "one"],
+        },
+      },
+      {
         path: "/apps/workshops/workshop/:workshop",
         name: "apps-workshops-workshop",
         component: () => import("@/views/apps/workshops/WorkshopComponent.vue"),

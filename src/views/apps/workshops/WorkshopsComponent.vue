@@ -16,7 +16,7 @@
             v-model="search"
             @input="debouncedSearch"
             class="form-control form-control-solid w-250px ps-15"
-            :placeholder="$t('searchUsers')"
+            :placeholder="$t('search')"
           />
         </div>
       </div>
@@ -27,7 +27,17 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        ></div>
+        >
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#kt_modal_add_workshop"
+          >
+            <KTIcon icon-name="plus" icon-class="fs-2" />
+            {{ $t("addWorkshop") }}
+          </button>
+        </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -114,6 +124,7 @@
     @updateData="updateData"
     :currentWorkshop="currentUser"
   />
+  <AddWorkshopModal @data="addNewRow" />
 </template>
 
 <script setup>
@@ -125,6 +136,7 @@ import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import UpdateWorkshopModal from "@/components/modals/forms/UpdateWorkshopModal.vue";
+import AddWorkshopModal from "@/components/modals/forms/AddWorkshopModal.vue";
 
 const load = ref(false);
 
@@ -327,27 +339,8 @@ const openEditModal = (user) => {
 };
 
 // Add new row
-const addNewRow = (data) => {
-  const newUser = {
-    id: data.id,
-    first_name: data.firstName,
-    last_name: data.lastName,
-    phone: data.phoneNum,
-    image: data.files[0]?.url || "",
-    date: new Date()
-      .toLocaleString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      })
-      .replace(",", "")
-      .replace(" ", "-"),
-  };
-  tableData.value.push(newUser);
-  initCustomers.value.push(newUser);
+const addNewRow = async (data) => {
+  await fetching(1);
 };
 
 // Update user data

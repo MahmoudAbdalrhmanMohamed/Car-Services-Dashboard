@@ -11,6 +11,27 @@ const MainMenuConfig: Array<MenuItem> = [
       },
     ],
   },
+  // {
+  //   pages: [
+  //     {
+  //       heading: "contacts",
+  //       route: "/forms/contacts",
+  //       keenthemesIcon: "abstract-38",
+  //       bootstrapIcon: "bi-printer",
+  //     },
+  //   ],
+  // },
+  // {
+  //   pages: [
+  //     {
+  //       heading: "contacts",
+  //       route: "/forms/contacts/v2",
+  //       keenthemesIcon: "abstract-38",
+  //       bootstrapIcon: "bi-printer",
+  //     },
+  //   ],
+  // },
+
   {
     heading: "apps",
     route: "/apps",
@@ -102,6 +123,7 @@ const MainMenuConfig: Array<MenuItem> = [
       },
     ],
   },
+
   {
     heading: "admins",
     route: "/admins",

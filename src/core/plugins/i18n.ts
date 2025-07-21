@@ -2,6 +2,13 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    quickShow: "Quick Show",
+    contacts: "Contacts",
+    searchContacts: "Search Contacts",
+    company: "Company",
+    city: "City",
+    message: "Message",
+    noMessage: "No message available",
     locationMap: "Location Map",
     add: "Add",
     addSocials: "Add Socials",
@@ -302,6 +309,13 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    quickShow: "Quick Show",
+    contacts: "جهات الاتصال",
+    searchContacts: "البحث في جهات الاتصال",
+    company: "الشركة",
+    city: "المدينة",
+    message: "الرسالة",
+    noMessage: "لا توجد رسالة",
     locationMap: "خريطة الموقع",
     add: "إضافة",
     addSocials: "إضافة وسائل التواصل",
