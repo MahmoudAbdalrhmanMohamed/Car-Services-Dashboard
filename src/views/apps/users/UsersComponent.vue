@@ -27,7 +27,17 @@
           v-if="!selectedIds.length"
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
-        ></div>
+        >
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#kt_modal_add_userV2"
+          >
+            <KTIcon icon-name="plus" icon-class="fs-2" />
+            {{ $t("addUser") }}
+          </button>
+        </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
@@ -148,6 +158,7 @@
   <AddCustomerModal @newRow="addNewRow" />
   <RestUserPasswordModal :userId="currentUser" />
   <UpdateUserModal @updateData="updateData" :currentUser="currentUser" />
+  <AddUserModal @userAdded="newData" />
 </template>
 
 <script setup>
@@ -162,6 +173,7 @@ import ExportCustomerModal from "@/components/modals/forms/ExportCustomerModal.v
 import AddCustomerModal from "@/components/modals/forms/AddUserModal.vue";
 import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
+import AddUserModal from "@/components/modals/forms/AddUserModalV2.vue";
 
 const load = ref(false);
 
@@ -205,6 +217,10 @@ const fetching = async (page = 1) => {
 
 // Fetch initial data
 fetching(1);
+
+const newData = () => {
+  fetching(1);
+};
 
 // Watch locale and refetch data on change
 watch(
